@@ -1,18 +1,18 @@
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { useMutation } from '@tanstack/react-query'
 import { Lock, Settings2 } from 'lucide-react'
-import { useCallback, useEffect, useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Link, Navigate, useNavigate, useParams } from 'react-router'
 import { useAuthStore } from '@/features/auth/auth-store'
+import { startMockGame } from '@/features/game/mock-game'
 import { ApiError } from '@/lib/api'
+import { env } from '@/lib/env'
 import {
-  joinRoom,
   leaveRoom,
   MIN_PLAYERS,
   startGame,
   updateSettings,
   type Narrator,
   type RoleCounts,
-  type RoomDetail,
 } from '../api'
 import { ChatPanel } from '../components/ChatPanel'
 import { CopyButton } from '../components/CopyButton'
@@ -24,11 +24,10 @@ import { PlayerList } from '../components/PlayerList'
 import { SpectatorList } from '../components/SpectatorList'
 import { narratorLabel } from '../lib/narrator-label'
 import { normalizeRoomCode } from '../lib/parse-room-input'
-import { readRoomPassword, saveRoomPassword } from '../lib/room-password'
 import { roleCountsError, totalRoles } from '../lib/roles'
 import { RoleCountsEditor } from '../components/RoleCountsEditor'
 import { useRoomStore } from '../room-store'
-import { useRoomEvents } from '../use-room-events'
+import { useJoinedRoom } from '../use-joined-room'
 import { Button } from '@/components/ui/button'
 
 const JOIN_ERRORS: Record<string, string> = {
@@ -61,42 +60,11 @@ export function RoomLobbyPage() {
 
 function Lobby({ code }: { code: string }) {
   const navigate = useNavigate()
-  const queryClient = useQueryClient()
   const me = useAuthStore((s) => s.user)
   const { room, setRoom, narration } = useRoomStore()
   const [editing, setEditing] = useState(false)
 
-  // POST join is idempotent (REST.md), so it doubles as "load room" on refresh/reconnect.
-  // Members rejoin without a password; others send the one remembered for this session, if any.
-  const join = useQuery({
-    queryKey: ['room', code],
-    queryFn: async () => {
-      const password = readRoomPassword(code)
-      try {
-        const detail = await joinRoom(code, password)
-        setRoom(detail)
-        return detail
-      } catch (error) {
-        if (password && isCode(error, 'WRONG_PASSWORD')) saveRoomPassword(code, null)
-        throw error
-      }
-    },
-    staleTime: Infinity,
-    retry: false,
-  })
-  const { refetch } = join
-  const joined = useCallback(
-    (detail: RoomDetail) => {
-      setRoom(detail)
-      queryClient.setQueryData(['room', code], detail)
-    },
-    [code, queryClient, setRoom],
-  )
-  const sendChat = useRoomEvents(
-    code,
-    join.isSuccess,
-    useCallback(() => void refetch(), [refetch]),
-  )
+  const { join, joined, sendChat } = useJoinedRoom(code)
   useEffect(
     () => () => {
       setRoom(null)
@@ -104,7 +72,13 @@ function Lobby({ code }: { code: string }) {
     [setRoom],
   )
 
-  const start = useMutation({ mutationFn: () => startGame(code) })
+  const start = useMutation({
+    mutationFn: async () => {
+      const current = useRoomStore.getState().room
+      if (env.mockGame && current && me) startMockGame(current, me.id)
+      else await startGame(code)
+    },
+  })
   const changeNarrator = useMutation({
     mutationFn: (narrator: Narrator) => updateSettings(code, { narrator }),
     onSuccess: setRoom,

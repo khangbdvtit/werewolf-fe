@@ -7,7 +7,9 @@ import { renderRoutes } from '@/test/render'
 import { useRoomStore } from '../room-store'
 import { RoomLobbyPage } from './RoomLobbyPage'
 
-vi.mock('../use-room-events', () => ({ useRoomEvents: vi.fn(() => () => true) }))
+vi.mock('../use-room-events', () => ({
+  useRoomEvents: vi.fn(() => ({ sendChat: () => true, sendAction: () => true })),
+}))
 
 const me = {
   id: 'me',
