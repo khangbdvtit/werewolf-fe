@@ -5,11 +5,8 @@ import { Link, useNavigate } from 'react-router'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
-import { createRoom, MAX_PLAYERS, MIN_PLAYERS, type RoomSettings } from '../api'
+import { createRoom } from '../api'
 import { PasswordInput } from '../components/PasswordInput'
-import { RoleCountsEditor } from '../components/RoleCountsEditor'
-import { Stepper } from '../components/Stepper'
-import { roleCountsError, suggestRoles } from '../lib/roles'
 import { useRoomStore } from '../room-store'
 
 // Design S1 asks 3–30; BE accepts 1–40, so the stricter FE rule always passes.
@@ -18,23 +15,17 @@ const NAME_MAX = 30
 const PASSWORD_MIN = 4
 const PASSWORD_MAX = 32
 
-const DEALING = [
-  { value: 'AUTO', label: 'Tự chia' },
-  { value: 'PICK', label: 'Tự lật' },
-] as const
-
-/** Design S1: one scrolling form, sticky footer with the create button. */
+/**
+ * Step 1 of creating a room (Kam 03/12): name and optional password only. The host then lands in
+ * the lobby, which is the role-assignment screen where they wait for players and start.
+ */
 export function CreateRoomPage() {
   const navigate = useNavigate()
   const [name, setName] = useState('')
   const [password, setPassword] = useState('')
-  const [maxPlayers, setMaxPlayers] = useState(12)
-  const [roleDealing, setRoleDealing] = useState<RoomSettings['roleDealing']>('AUTO')
-  const [roleCounts, setRoleCounts] = useState(() => suggestRoles(12))
   const [touched, setTouched] = useState(false)
   const nameRef = useRef<HTMLInputElement>(null)
   const passwordRef = useRef<HTMLInputElement>(null)
-  const rolesRef = useRef<HTMLDivElement>(null)
 
   const trimmed = name.trim()
   const nameError =
@@ -43,15 +34,13 @@ export function CreateRoomPage() {
     password && password.length < PASSWORD_MIN
       ? `Mật khẩu cần ${String(PASSWORD_MIN)}–${String(PASSWORD_MAX)} ký tự`
       : null
-  const rolesError = roleCountsError(roleCounts, maxPlayers)
-  const valid = !nameError && !passwordError && !rolesError
+  const valid = !nameError && !passwordError
 
   const create = useMutation({
     mutationFn: () =>
       createRoom({
         name: trimmed,
         ...(password && { password }),
-        settings: { maxPlayers, roleDealing, roleCounts },
       }),
     onSuccess: (room) => {
       useRoomStore.getState().setRoom(room)
@@ -67,16 +56,12 @@ export function CreateRoomPage() {
       return
     }
     // Button stays clickable (aria-disabled): take the user to the first problem.
-    const first = nameError
-      ? nameRef.current
-      : passwordError
-        ? passwordRef.current
-        : rolesRef.current
+    const first = nameError ? nameRef.current : passwordRef.current
     first?.focus()
   }
 
   return (
-    <main className="mx-auto flex min-h-svh max-w-sm flex-col lg:max-w-4xl">
+    <main className="mx-auto flex min-h-svh max-w-sm flex-col">
       <header className="flex items-center gap-3 p-4">
         <Button asChild variant="ghost" size="icon" className="size-11">
           <Link to="/" aria-label="Về trang chủ">
@@ -94,103 +79,59 @@ export function CreateRoomPage() {
         }}
         className="flex flex-1 flex-col"
       >
-        <div className="grid flex-1 gap-6 px-4 pb-4 lg:grid-cols-2 lg:gap-10">
-          <div className="flex flex-col gap-5">
-            <div className="flex flex-col gap-2">
-              <div className="flex justify-between">
-                <Label htmlFor="room-name">Tên phòng *</Label>
-                <span className="text-xs text-muted-foreground" aria-hidden>
-                  {trimmed.length}/{NAME_MAX}
-                </span>
-              </div>
-              <Input
-                id="room-name"
-                ref={nameRef}
-                value={name}
-                maxLength={NAME_MAX}
-                required
-                aria-invalid={touched && !!nameError}
-                aria-describedby={touched && nameError ? 'room-name-error' : undefined}
-                onChange={(e) => {
-                  setName(e.target.value)
-                }}
-                onBlur={() => {
-                  if (name) setTouched(true)
-                }}
-                placeholder="Làng Sói Đêm Rằm"
-                className="h-11"
-              />
-              {touched && nameError && (
-                <p id="room-name-error" className="text-sm text-destructive">
-                  {nameError}
-                </p>
-              )}
-            </div>
-
-            <div className="flex flex-col gap-2">
-              <Label htmlFor="room-password">Mật khẩu (không bắt buộc)</Label>
-              <PasswordInput
-                id="room-password"
-                ref={passwordRef}
-                value={password}
-                maxLength={PASSWORD_MAX}
-                aria-invalid={!!passwordError}
-                aria-describedby="room-password-hint"
-                onChange={(e) => {
-                  setPassword(e.target.value)
-                }}
-              />
-              <p
-                id="room-password-hint"
-                className={
-                  passwordError ? 'text-sm text-destructive' : 'text-sm text-muted-foreground'
-                }
-              >
-                {passwordError ?? 'Để trống thì ai có link cũng vào được.'}
-              </p>
-            </div>
-
-            <div className="flex items-center justify-between">
-              <span className="font-medium">Số người chơi</span>
-              <Stepper
-                label="Số người chơi"
-                value={maxPlayers}
-                min={MIN_PLAYERS}
-                max={MAX_PLAYERS}
-                onChange={setMaxPlayers}
-              />
-            </div>
-
-            <div className="flex items-center justify-between gap-3">
-              <span id="dealing-label" className="font-medium">
-                Chia vai
+        <div className="flex flex-1 flex-col gap-5 px-4 pb-4">
+          <div className="flex flex-col gap-2">
+            <div className="flex justify-between">
+              <Label htmlFor="room-name">Tên phòng *</Label>
+              <span className="text-xs text-muted-foreground" aria-hidden>
+                {trimmed.length}/{NAME_MAX}
               </span>
-              <div
-                role="radiogroup"
-                aria-labelledby="dealing-label"
-                className="flex rounded-md border border-border p-0.5"
-              >
-                {DEALING.map((d) => (
-                  <Button
-                    key={d.value}
-                    type="button"
-                    role="radio"
-                    aria-checked={roleDealing === d.value}
-                    variant={roleDealing === d.value ? 'default' : 'ghost'}
-                    onClick={() => {
-                      setRoleDealing(d.value)
-                    }}
-                    className="h-10"
-                  >
-                    {d.label}
-                  </Button>
-                ))}
-              </div>
             </div>
+            <Input
+              id="room-name"
+              ref={nameRef}
+              value={name}
+              maxLength={NAME_MAX}
+              required
+              aria-invalid={touched && !!nameError}
+              aria-describedby={touched && nameError ? 'room-name-error' : undefined}
+              onChange={(e) => {
+                setName(e.target.value)
+              }}
+              onBlur={() => {
+                if (name) setTouched(true)
+              }}
+              placeholder="Làng Sói Đêm Rằm"
+              className="h-11"
+            />
+            {touched && nameError && (
+              <p id="room-name-error" className="text-sm text-destructive">
+                {nameError}
+              </p>
+            )}
           </div>
 
-          <div ref={rolesRef} tabIndex={-1} className="outline-none">
-            <RoleCountsEditor value={roleCounts} maxPlayers={maxPlayers} onChange={setRoleCounts} />
+          <div className="flex flex-col gap-2">
+            <Label htmlFor="room-password">Mật khẩu (không bắt buộc)</Label>
+            <PasswordInput
+              id="room-password"
+              ref={passwordRef}
+              value={password}
+              maxLength={PASSWORD_MAX}
+              aria-invalid={!!passwordError}
+              aria-describedby="room-password-hint"
+              onChange={(e) => {
+                setPassword(e.target.value)
+              }}
+            />
+            <p
+              id="room-password-hint"
+              className={
+                passwordError ? 'text-sm text-destructive' : 'text-sm text-muted-foreground'
+              }
+            >
+              {passwordError ?? 'Để trống thì ai có link cũng vào được.'}
+            </p>
           </div>
         </div>
 

@@ -56,7 +56,7 @@ export const MAX_PLAYERS = 20
 export const createRoom = (body: {
   name: string
   password?: string
-  settings: Partial<RoomSettings>
+  settings?: Partial<RoomSettings>
 }) => api<RoomDetail>('/rooms', { method: 'POST', body })
 
 /** Members rejoin without a password; others need it when the room has one (403 WRONG_PASSWORD). */

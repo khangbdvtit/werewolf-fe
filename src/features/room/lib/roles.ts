@@ -31,13 +31,20 @@ export function suggestRoles(players: number): RoleCounts {
   return counts
 }
 
-/** Blocking problem with the role set, or null. Mirrors the BE check on save (GAME_RULES §2). */
+/**
+ * Blocking problem with the role set, or null (GAME_RULES §2). Kam 03/12 dropped the "wolves under
+ * half" rule: wolves only need to be fewer than players, which a villager minimum of 1 guarantees.
+ */
 export function roleCountsError(counts: RoleCounts, maxPlayers: number): string | null {
   const total = totalRoles(counts)
   if (count(counts, 'WEREWOLF') < 1 || count(counts, 'VILLAGER') < 1)
     return 'Cần ít nhất 1 Ma sói và 1 Dân làng'
-  if (2 * (count(counts, 'WEREWOLF') + count(counts, 'CURSED_WOLF')) >= total)
-    return 'Quá nhiều Sói, ván kết thúc ngay'
   if (total > maxPlayers) return `Thừa ${String(total - maxPlayers)} vai`
   return null
 }
+
+/** "3 Ma sói · 1 Tiên tri · 5 Dân làng" in design order, skipping roles at 0. */
+export const roleSummary = (counts: RoleCounts) =>
+  ROLES.filter(({ role }) => count(counts, role) > 0)
+    .map(({ role, label }) => `${String(count(counts, role))} ${label}`)
+    .join(' · ')
