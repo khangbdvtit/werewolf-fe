@@ -21,5 +21,9 @@ export default defineConfig([
       globals: globals.browser,
       parserOptions: { projectService: true, tsconfigRootDir: import.meta.dirname },
     },
+    rules: {
+      // @stomp/stompjs types its plain option bags (StompConfig, StompHeaders) as classes.
+      '@typescript-eslint/no-unsafe-class-instance-assignment': 'off',
+    },
   },
 ])
