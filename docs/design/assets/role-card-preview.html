@@ -1,0 +1,485 @@
+<!doctype html>
+<html lang="vi">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Thẻ vai trò — bản xem thử</title>
+    <link
+      href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=Lora:wght@500;700&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      /* Token thẻ: giữ đồng bộ với src/styles/tokens/tokens.css (bản xem thử độc lập nên chép lại). */
+      :root {
+        --font-ui: 'Be Vietnam Pro', system-ui, sans-serif;
+        --font-title: 'Lora', Georgia, serif;
+        --card-radius: 0.75rem;
+        --ease-standard: cubic-bezier(0.22, 1, 0.36, 1);
+        --dur-base: 220ms;
+        --dur-flip: 600ms;
+        --dur-flip-reduced: 120ms;
+        --rc-bg: #0a0a0f;
+        --rc-bg-2: #15151d;
+        --rc-gold: #e8c25a;
+        --rc-gold-dim: #a08a4a;
+        --rc-text: #d9d6cf;
+        --rc-frame: rgba(232, 194, 90, 0.35);
+        --rc-section-bg: rgba(255, 255, 255, 0.03);
+        --rc-section-border: rgba(255, 255, 255, 0.1);
+        --rc-wolf: #ff8a94;
+        --rc-wolf-bg: #2a0f16;
+        --rc-village: #6fd6a6;
+        --rc-village-bg: #0f2a20;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        min-height: 100dvh;
+        background: #05050a;
+        color: var(--rc-text);
+        font-family: var(--font-ui);
+        display: grid;
+        place-items: center;
+        padding: 24px 16px;
+      }
+      .stage {
+        display: grid;
+        gap: 20px;
+        justify-items: center;
+        width: 100%;
+      }
+      .eyebrow {
+        margin: 0;
+        color: var(--rc-gold-dim);
+        font-size: 11px;
+        letter-spacing: 0.28em;
+        text-transform: uppercase;
+      }
+      .tabs {
+        display: flex;
+        gap: 6px;
+        flex-wrap: wrap;
+        justify-content: center;
+      }
+      .tabs button,
+      .reseal {
+        font: inherit;
+        font-size: 13px;
+        color: var(--rc-gold);
+        background: transparent;
+        border: 1px solid var(--rc-frame);
+        border-radius: 999px;
+        padding: 8px 14px;
+        min-height: 44px;
+        cursor: pointer;
+      }
+      .tabs button[aria-pressed='true'] {
+        background: rgba(232, 194, 90, 0.14);
+      }
+      :focus-visible {
+        outline: 2px solid var(--rc-gold);
+        outline-offset: 3px;
+      }
+
+      /* ---- Thẻ ---- */
+      .rc {
+        width: min(100%, 320px);
+        aspect-ratio: 5/7;
+        perspective: 1200px;
+        position: relative;
+        cursor: pointer;
+        border-radius: var(--card-radius);
+      }
+      .rc__inner {
+        position: absolute;
+        inset: 0;
+        transform-style: preserve-3d;
+        transition: transform var(--dur-flip) var(--ease-standard);
+      }
+      .rc[data-state='back'] .rc__inner {
+        transform: rotateY(180deg);
+      }
+      .rc__face {
+        position: absolute;
+        inset: 0;
+        backface-visibility: hidden;
+        -webkit-backface-visibility: hidden;
+        border-radius: var(--card-radius);
+        background: radial-gradient(120% 70% at 50% 0, #1a1a26 0, var(--rc-bg) 60%);
+        border: 1px solid var(--rc-frame);
+        box-shadow:
+          0 18px 40px rgba(0, 0, 0, 0.6),
+          0 0 0 1px rgba(0, 0, 0, 0.6);
+        padding: 10px;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        overflow: hidden;
+      }
+      .rc__face::after {
+        content: '';
+        position: absolute;
+        inset: 6px;
+        border-radius: 8px;
+        pointer-events: none;
+        background:
+          linear-gradient(var(--rc-gold), var(--rc-gold)) top left/10px 1px no-repeat,
+          linear-gradient(var(--rc-gold), var(--rc-gold)) top left/1px 10px no-repeat,
+          linear-gradient(var(--rc-gold), var(--rc-gold)) top right/10px 1px no-repeat,
+          linear-gradient(var(--rc-gold), var(--rc-gold)) top right/1px 10px no-repeat,
+          linear-gradient(var(--rc-gold), var(--rc-gold)) bottom left/10px 1px no-repeat,
+          linear-gradient(var(--rc-gold), var(--rc-gold)) bottom left/1px 10px no-repeat,
+          linear-gradient(var(--rc-gold), var(--rc-gold)) bottom right/10px 1px no-repeat,
+          linear-gradient(var(--rc-gold), var(--rc-gold)) bottom right/1px 10px no-repeat;
+        opacity: 0.7;
+      }
+      .rc__back {
+        transform: rotateY(180deg);
+        padding: 18px 16px 12px;
+      }
+      .rc__art {
+        width: 100%;
+        flex: 0 0 62%;
+        border-radius: 8px;
+        overflow: hidden;
+        border: 1px solid rgba(232, 194, 90, 0.25);
+      }
+      .rc__art svg {
+        display: block;
+        width: 100%;
+        height: 100%;
+      }
+      .rc__name {
+        margin: 12px 0 0;
+        font-family: var(--font-title);
+        font-weight: 700;
+        font-size: 26px;
+        letter-spacing: 0.16em;
+        text-transform: uppercase;
+        color: var(--rc-gold);
+        text-align: center;
+        line-height: 1.1;
+      }
+      .rc__divider {
+        width: 70%;
+        height: 9px;
+        margin: 8px 0;
+        background: linear-gradient(90deg, transparent, var(--rc-frame) 40%, transparent)
+          center/100% 1px no-repeat;
+        position: relative;
+      }
+      .rc__divider::after {
+        content: '';
+        position: absolute;
+        left: 50%;
+        top: 50%;
+        width: 6px;
+        height: 6px;
+        background: var(--rc-gold);
+        transform: translate(-50%, -50%) rotate(45deg);
+      }
+      .rc__line {
+        margin: 0;
+        font-size: 13px;
+        line-height: 1.45;
+        text-align: center;
+        color: var(--rc-text);
+        text-wrap: balance;
+        padding: 0 8px;
+      }
+      .rc__hint {
+        margin-top: auto;
+        padding-top: 6px;
+        font-size: 10px;
+        letter-spacing: 0.16em;
+        text-transform: uppercase;
+        color: var(--rc-gold-dim);
+      }
+      .rc__badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        font-size: 10px;
+        font-weight: 600;
+        letter-spacing: 0.16em;
+        text-transform: uppercase;
+        border-radius: 999px;
+        padding: 4px 12px;
+        border: 1px solid currentColor;
+      }
+      .rc__badge i {
+        width: 6px;
+        height: 6px;
+        border-radius: 50%;
+        background: currentColor;
+      }
+      .rc__badge--wolf {
+        color: var(--rc-wolf);
+        background: var(--rc-wolf-bg);
+      }
+      .rc__badge--village {
+        color: var(--rc-village);
+        background: var(--rc-village-bg);
+      }
+      .rc__back .rc__name {
+        margin-top: 10px;
+      }
+      .rc__sec {
+        width: 100%;
+        margin-top: 8px;
+        padding: 9px 11px;
+        background: var(--rc-section-bg);
+        border: 1px solid var(--rc-section-border);
+        border-radius: 8px;
+      }
+      .rc__sec h3 {
+        margin: 0 0 4px;
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        font-size: 10.5px;
+        letter-spacing: 0.1em;
+        text-transform: uppercase;
+        color: var(--rc-gold);
+      }
+      .rc__sec h3 svg {
+        width: 13px;
+        height: 13px;
+        flex: none;
+      }
+      .rc__sec p {
+        margin: 0;
+        font-size: 12px;
+        line-height: 1.5;
+      }
+      .rc__sec b {
+        color: var(--rc-gold);
+        font-weight: 600;
+      }
+
+      /* Úp thẻ: lớp phủ mờ dần khi mở */
+      .rc__cover {
+        position: absolute;
+        inset: 0;
+        border-radius: var(--card-radius);
+        z-index: 2;
+        display: grid;
+        place-content: center;
+        gap: 10px;
+        text-align: center;
+        background: radial-gradient(circle at 50% 38%, #1c1a2e 0, var(--rc-bg) 70%);
+        border: 1px solid var(--rc-frame);
+        transition:
+          opacity var(--dur-base) var(--ease-standard),
+          transform var(--dur-base) var(--ease-standard);
+      }
+      .rc__cover svg {
+        width: 72px;
+        height: 72px;
+        margin: auto;
+      }
+      .rc__cover span {
+        font-size: 11px;
+        letter-spacing: 0.2em;
+        text-transform: uppercase;
+        color: var(--rc-gold);
+      }
+      .rc:not([data-state='sealed']) .rc__cover {
+        opacity: 0;
+        transform: scale(1.03);
+        pointer-events: none;
+      }
+
+      /* Giảm chuyển động: không xoay, chỉ đổi mặt bằng mờ dần ngắn */
+      @media (prefers-reduced-motion: reduce) {
+        .rc__inner,
+        .rc[data-state='back'] .rc__inner {
+          transform: none;
+          transition: none;
+        }
+        .rc__face {
+          transition: opacity var(--dur-flip-reduced) linear;
+        }
+        .rc__back {
+          transform: none;
+          opacity: 0;
+        }
+        .rc[data-state='back'] .rc__back {
+          opacity: 1;
+        }
+        .rc[data-state='back'] .rc__front {
+          opacity: 0;
+        }
+        .rc__cover {
+          transition: opacity var(--dur-flip-reduced) linear;
+          transform: none !important;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main class="stage">
+      <p class="eyebrow">Bộ bài huyền bí</p>
+      <div class="tabs" id="tabs" role="group" aria-label="Chọn vai để xem thử"></div>
+      <div
+        class="rc"
+        id="card"
+        data-state="sealed"
+        role="button"
+        tabindex="0"
+        aria-pressed="false"
+      ></div>
+      <button class="reseal" id="reseal" type="button">Úp thẻ lại</button>
+    </main>
+    <script type="application/json" id="roles">
+      [
+        {
+          "id": "villager",
+          "name": "Dân làng",
+          "faction": "Phe Dân Làng",
+          "team": "village",
+          "art": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 320 360\" role=\"img\" aria-label=\"Dân làng (hình tạm)\" preserveAspectRatio=\"xMidYMin slice\">\n<defs>\n<radialGradient id=\"skyv\" cx=\"50%\" cy=\"38%\" r=\"75%\"><stop offset=\"0\" stop-color=\"#241a5e\"/><stop offset=\"1\" stop-color=\"#0c0a1f\"/><\/radialGradient>\n<radialGradient id=\"glowv\" cx=\"50%\" cy=\"50%\" r=\"50%\"><stop offset=\".7\" stop-color=\"#f5b82e\" stop-opacity=\".35\"/><stop offset=\"1\" stop-color=\"#f5b82e\" stop-opacity=\"0\"/><\/radialGradient>\n<clipPath id=\"mcv\"><circle cx=\"160\" cy=\"150\" r=\"128\"/><\/clipPath>\n<\/defs>\n<rect width=\"320\" height=\"360\" fill=\"url(#skyv)\"/>\n<circle cx=\"160\" cy=\"150\" r=\"160\" fill=\"url(#glowv)\"/>\n<circle cx=\"160\" cy=\"150\" r=\"128\" fill=\"#f5b82e\"/>\n<g clip-path=\"url(#mcv)\" fill=\"#ffd24d\" opacity=\".75\"><path d=\"M60 70c30-30 70-40 100-38-10 22-40 36-60 48-14 8-30 6-40-10z\"/><path d=\"M214 40c30 12 54 40 60 74-24-6-46-22-54-44-4-10-6-20-6-30z\"/><path d=\"M250 180c14 8 22 24 20 44-14-4-24-16-26-30 0-6 2-10 6-14z\"/><\/g>\n<g clip-path=\"url(#mcv)\" fill=\"#d99a14\" opacity=\".55\"><ellipse cx=\"96\" cy=\"190\" rx=\"22\" ry=\"12\"/><ellipse cx=\"228\" cy=\"96\" rx=\"14\" ry=\"8\"/><ellipse cx=\"112\" cy=\"110\" rx=\"9\" ry=\"5\"/><\/g>\n<g fill=\"#0a0818\"><path d=\"M0 360V300l14-30 8 14 12-40 14 44 10-18 12 30v60z\"/><path d=\"M320 360V292l-12-26-8 14-12-44-14 46-10-16-10 34v60z\"/><\/g>\n<path fill=\"#0a0818\" d=\"M110 330V220l50-50 50 50v110z\"/><path fill=\"#0a0818\" d=\"M96 226l64-64 64 64z\"/><rect x=\"150\" y=\"270\" width=\"20\" height=\"60\" fill=\"#f5b82e\"/>\n<\/svg>",
+          "line": "Một lá phiếu, một đôi tai tinh tường.",
+          "night": "Bạn không có kỹ năng ban đêm. Hãy ngủ yên và chờ trời sáng.",
+          "win": "Giành chiến thắng khi **toàn bộ Ma Sói** bị loại khỏi làng.",
+          "tactic": "Lắng nghe, đối chiếu lời của mọi người. **Bỏ phiếu có lý lẽ** thay vì theo cảm tính hay đám đông."
+        },
+        {
+          "id": "wolf",
+          "name": "Ma sói",
+          "faction": "Phe Ma Sói",
+          "team": "wolf",
+          "art": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 320 360\" role=\"img\" aria-label=\"Ma sói hú dưới trăng\" preserveAspectRatio=\"xMidYMin slice\">\n<defs>\n<radialGradient id=\"skyw\" cx=\"50%\" cy=\"38%\" r=\"75%\"><stop offset=\"0\" stop-color=\"#241a5e\"/><stop offset=\"1\" stop-color=\"#0c0a1f\"/><\/radialGradient>\n<radialGradient id=\"gloww\" cx=\"50%\" cy=\"50%\" r=\"50%\"><stop offset=\".7\" stop-color=\"#f5b82e\" stop-opacity=\".35\"/><stop offset=\"1\" stop-color=\"#f5b82e\" stop-opacity=\"0\"/><\/radialGradient>\n<clipPath id=\"mcw\"><circle cx=\"160\" cy=\"150\" r=\"128\"/><\/clipPath>\n<\/defs>\n<rect width=\"320\" height=\"360\" fill=\"url(#skyw)\"/>\n<circle cx=\"160\" cy=\"150\" r=\"160\" fill=\"url(#gloww)\"/>\n<circle cx=\"160\" cy=\"150\" r=\"128\" fill=\"#f5b82e\"/>\n<g clip-path=\"url(#mcw)\" fill=\"#ffd24d\" opacity=\".75\"><path d=\"M60 70c30-30 70-40 100-38-10 22-40 36-60 48-14 8-30 6-40-10z\"/><path d=\"M214 40c30 12 54 40 60 74-24-6-46-22-54-44-4-10-6-20-6-30z\"/><path d=\"M250 180c14 8 22 24 20 44-14-4-24-16-26-30 0-6 2-10 6-14z\"/><\/g>\n<g clip-path=\"url(#mcw)\" fill=\"#d99a14\" opacity=\".55\"><ellipse cx=\"96\" cy=\"190\" rx=\"22\" ry=\"12\"/><ellipse cx=\"228\" cy=\"96\" rx=\"14\" ry=\"8\"/><ellipse cx=\"112\" cy=\"110\" rx=\"9\" ry=\"5\"/><\/g>\n<g fill=\"#0a0818\"><path d=\"M0 360V300l14-30 8 14 12-40 14 44 10-18 12 30v60z\"/><path d=\"M320 360V292l-12-26-8 14-12-44-14 46-10-16-10 34v60z\"/><\/g>\n<path fill=\"#0a0818\" d=\"M228 32 L238 40 L234 54 L230 46 L224 58 L220 52 L208 64 L196 74 L198 82 L222 78 L246 70 L248 74 L240 84 L214 96 L202 104 L208 122 L224 150 L244 176 L262 196 L284 226 L292 252 L300 266 L290 266 L290 280 L280 268 L274 276 L266 254 L250 238 L246 256 L268 288 L262 330 L270 360 L100 360 L98 330 L104 292 L96 254 L104 222 L84 216 L102 202 L90 192 L106 178 L94 170 L116 158 L106 148 L128 140 L118 130 L142 122 L132 110 L154 102 L152 80 L138 32 L176 62 Z\"/>\n<path fill=\"#f5b82e\" d=\"M194 60 L206 58 L200 66 Z\"/>\n<\/svg>",
+          "line": "Săn mồi trong bóng tối, giả làm dân lành dưới ánh ngày.",
+          "night": "Mỗi đêm, bạn thức dậy cùng đồng bọn, nhận diện nhau trong bóng tối và thống nhất chọn **1 nạn nhân** để hạ sát.",
+          "win": "Giành chiến thắng khi số **Ma Sói bằng hoặc nhiều hơn** tổng số Dân Làng còn sống sót.",
+          "tactic": "Ban ngày hãy hòa nhập như một dân làng vô tội, dẫn dắt thảo luận khéo léo và ưu tiên loại bỏ **Tiên Tri** hoặc **Bác Sĩ**."
+        },
+        {
+          "id": "seer",
+          "name": "Tiên tri",
+          "faction": "Phe Dân Làng",
+          "team": "village",
+          "art": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 320 360\" role=\"img\" aria-label=\"Tiên tri (hình tạm)\" preserveAspectRatio=\"xMidYMin slice\">\n<defs>\n<radialGradient id=\"skys\" cx=\"50%\" cy=\"38%\" r=\"75%\"><stop offset=\"0\" stop-color=\"#241a5e\"/><stop offset=\"1\" stop-color=\"#0c0a1f\"/><\/radialGradient>\n<radialGradient id=\"glows\" cx=\"50%\" cy=\"50%\" r=\"50%\"><stop offset=\".7\" stop-color=\"#f5b82e\" stop-opacity=\".35\"/><stop offset=\"1\" stop-color=\"#f5b82e\" stop-opacity=\"0\"/><\/radialGradient>\n<clipPath id=\"mcs\"><circle cx=\"160\" cy=\"150\" r=\"128\"/><\/clipPath>\n<\/defs>\n<rect width=\"320\" height=\"360\" fill=\"url(#skys)\"/>\n<circle cx=\"160\" cy=\"150\" r=\"160\" fill=\"url(#glows)\"/>\n<circle cx=\"160\" cy=\"150\" r=\"128\" fill=\"#f5b82e\"/>\n<g clip-path=\"url(#mcs)\" fill=\"#ffd24d\" opacity=\".75\"><path d=\"M60 70c30-30 70-40 100-38-10 22-40 36-60 48-14 8-30 6-40-10z\"/><path d=\"M214 40c30 12 54 40 60 74-24-6-46-22-54-44-4-10-6-20-6-30z\"/><path d=\"M250 180c14 8 22 24 20 44-14-4-24-16-26-30 0-6 2-10 6-14z\"/><\/g>\n<g clip-path=\"url(#mcs)\" fill=\"#d99a14\" opacity=\".55\"><ellipse cx=\"96\" cy=\"190\" rx=\"22\" ry=\"12\"/><ellipse cx=\"228\" cy=\"96\" rx=\"14\" ry=\"8\"/><ellipse cx=\"112\" cy=\"110\" rx=\"9\" ry=\"5\"/><\/g>\n<g fill=\"#0a0818\"><path d=\"M0 360V300l14-30 8 14 12-40 14 44 10-18 12 30v60z\"/><path d=\"M320 360V292l-12-26-8 14-12-44-14 46-10-16-10 34v60z\"/><\/g>\n<path fill=\"#0a0818\" d=\"M60 160C100 100 220 100 260 160 220 220 100 220 60 160z\"/><circle cx=\"160\" cy=\"160\" r=\"30\" fill=\"#f5b82e\"/><circle cx=\"160\" cy=\"160\" r=\"14\" fill=\"#0a0818\"/>\n<\/svg>",
+          "line": "Mỗi đêm nhìn thấu một linh hồn.",
+          "night": "Mỗi đêm, bạn chọn **1 người** để biết họ có phải Ma Sói hay không.",
+          "win": "Giành chiến thắng khi **toàn bộ Ma Sói** bị loại khỏi làng.",
+          "tactic": "Đừng lộ diện quá sớm. Chia sẻ thông tin vừa đủ để dẫn dắt làng mà **không thành mục tiêu** của Ma Sói."
+        },
+        {
+          "id": "doctor",
+          "name": "Bác sĩ",
+          "faction": "Phe Dân Làng",
+          "team": "village",
+          "art": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 320 360\" role=\"img\" aria-label=\"Bác sĩ (hình tạm)\" preserveAspectRatio=\"xMidYMin slice\">\n<defs>\n<radialGradient id=\"skyd\" cx=\"50%\" cy=\"38%\" r=\"75%\"><stop offset=\"0\" stop-color=\"#241a5e\"/><stop offset=\"1\" stop-color=\"#0c0a1f\"/><\/radialGradient>\n<radialGradient id=\"glowd\" cx=\"50%\" cy=\"50%\" r=\"50%\"><stop offset=\".7\" stop-color=\"#f5b82e\" stop-opacity=\".35\"/><stop offset=\"1\" stop-color=\"#f5b82e\" stop-opacity=\"0\"/><\/radialGradient>\n<clipPath id=\"mcd\"><circle cx=\"160\" cy=\"150\" r=\"128\"/><\/clipPath>\n<\/defs>\n<rect width=\"320\" height=\"360\" fill=\"url(#skyd)\"/>\n<circle cx=\"160\" cy=\"150\" r=\"160\" fill=\"url(#glowd)\"/>\n<circle cx=\"160\" cy=\"150\" r=\"128\" fill=\"#f5b82e\"/>\n<g clip-path=\"url(#mcd)\" fill=\"#ffd24d\" opacity=\".75\"><path d=\"M60 70c30-30 70-40 100-38-10 22-40 36-60 48-14 8-30 6-40-10z\"/><path d=\"M214 40c30 12 54 40 60 74-24-6-46-22-54-44-4-10-6-20-6-30z\"/><path d=\"M250 180c14 8 22 24 20 44-14-4-24-16-26-30 0-6 2-10 6-14z\"/><\/g>\n<g clip-path=\"url(#mcd)\" fill=\"#d99a14\" opacity=\".55\"><ellipse cx=\"96\" cy=\"190\" rx=\"22\" ry=\"12\"/><ellipse cx=\"228\" cy=\"96\" rx=\"14\" ry=\"8\"/><ellipse cx=\"112\" cy=\"110\" rx=\"9\" ry=\"5\"/><\/g>\n<g fill=\"#0a0818\"><path d=\"M0 360V300l14-30 8 14 12-40 14 44 10-18 12 30v60z\"/><path d=\"M320 360V292l-12-26-8 14-12-44-14 46-10-16-10 34v60z\"/><\/g>\n<path fill=\"#0a0818\" d=\"M136 90h48v52h52v48h-52v52h-48v-52H84v-48h52z\"/><path fill=\"#f5b82e\" d=\"M154 112h12v38h38v12h-38v38h-12v-38h-38v-12h38z\"/>\n<\/svg>",
+          "line": "Đêm đêm cứu một mạng người khỏi nanh sói.",
+          "night": "Mỗi đêm, bạn chọn **1 người** để bảo vệ: nếu bị Ma Sói tấn công, người đó vẫn sống sót. Bạn không được bảo vệ cùng một người 2 đêm liên tiếp.",
+          "win": "Giành chiến thắng khi **toàn bộ Ma Sói** bị loại khỏi làng.",
+          "tactic": "Đoán xem Ma Sói nhắm vào ai: thường là người nói chuẩn. **Giữ kín vai trò** để không thành mục tiêu."
+        }
+      ]
+    </script>
+    <script>
+      const ROLES = JSON.parse(document.getElementById('roles').textContent)
+      const ic = (d) =>
+        `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`
+      const MOON = ic('<path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9z"/>')
+      const STAR = ic('<path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9z"/>')
+      const EYE = ic(
+        '<path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',
+      )
+      const bold = (s) => s.replace(/\*\*(.+?)\*\*/g, '<b>$1</b>')
+      const card = document.getElementById('card')
+      const tabs = document.getElementById('tabs')
+      let role = ROLES[1]
+
+      function render() {
+        const r = role
+        const faceAttr = (hidden) => (hidden ? 'aria-hidden="true" inert' : '')
+        const showBack = card.dataset.state === 'back'
+        card.setAttribute('aria-pressed', String(showBack))
+        card.setAttribute(
+          'aria-label',
+          card.dataset.state === 'sealed'
+            ? 'Thẻ vai đang úp. Nhấn để mở'
+            : `Thẻ ${r.name}. Nhấn để lật`,
+        )
+        card.innerHTML = `
+  <div class="rc__inner">
+    <section class="rc__face rc__front" ${faceAttr(showBack)}>
+      <div class="rc__art">${r.art}</div>
+      <h2 class="rc__name">${r.name}</h2><div class="rc__divider"></div>
+      <p class="rc__line">${r.line}</p>
+      <div class="rc__hint">Chạm để lật</div>
+    </section>
+    <section class="rc__face rc__back" ${faceAttr(!showBack)}>
+      <span class="rc__badge rc__badge--${r.team}"><i></i>${r.faction}</span>
+      <h2 class="rc__name">${r.name}</h2><div class="rc__divider"></div>
+      <div class="rc__sec"><h3>${MOON}Kỹ năng ban đêm</h3><p>${bold(r.night)}</p></div>
+      <div class="rc__sec"><h3>${STAR}Điều kiện thắng</h3><p>${bold(r.win)}</p></div>
+      <div class="rc__sec"><h3>${EYE}Chiến thuật cơ bản</h3><p>${bold(r.tactic)}</p></div>
+      <div class="rc__hint">Chạm để quay lại mặt trước</div>
+    </section>
+  </div>
+  <div class="rc__cover" ${card.dataset.state === 'sealed' ? '' : 'aria-hidden="true"'}>
+    ${ic('<path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9z"/>').replace('<svg', '<svg style="color:var(--rc-gold)"')}
+    <span>Chạm để mở vai</span>
+  </div>`
+      }
+      // sealed -> front -> back -> front ...; giữ DOM để chuyển động chạy, chỉ đổi thuộc tính
+      function setState(s) {
+        card.dataset.state = s
+        const back = s === 'back'
+        card.setAttribute('aria-pressed', String(back))
+        card.setAttribute(
+          'aria-label',
+          s === 'sealed' ? 'Thẻ vai đang úp. Nhấn để mở' : `Thẻ ${role.name}. Nhấn để lật`,
+        )
+        const f = card.querySelector('.rc__front'),
+          b = card.querySelector('.rc__back')
+        f.toggleAttribute('inert', back)
+        f.setAttribute('aria-hidden', String(back))
+        b.toggleAttribute('inert', !back)
+        b.setAttribute('aria-hidden', String(!back))
+        card.querySelector('.rc__cover').setAttribute('aria-hidden', String(s !== 'sealed'))
+      }
+      function flip() {
+        setState(
+          card.dataset.state === 'sealed'
+            ? 'front'
+            : card.dataset.state === 'front'
+              ? 'back'
+              : 'front',
+        )
+      }
+      card.addEventListener('click', flip)
+      card.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault()
+          flip()
+        }
+      })
+      document.getElementById('reseal').addEventListener('click', () => setState('sealed'))
+      ROLES.forEach((r) => {
+        const b = document.createElement('button')
+        b.type = 'button'
+        b.textContent = r.name
+        b.addEventListener('click', () => {
+          role = r
+          card.dataset.state = 'sealed'
+          render()
+          sync()
+        })
+        tabs.append(b)
+      })
+      const sync = () =>
+        [...tabs.children].forEach((b, i) =>
+          b.setAttribute('aria-pressed', String(ROLES[i] === role)),
+        )
+      render()
+      sync()
+    </script>
+  </body>
+</html>

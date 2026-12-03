@@ -85,8 +85,8 @@ Mobile                                  Desktop
 │   Vai của bạn             │
 │   ┌──────────────────┐    │
 │   │                  │    │
-│   │   Giữ để xem     │    │  ← mặt sau thẻ, nhấn giữ để lật
-│   │      🂠           │    │     thả tay là úp lại
+│   │   Chạm để mở     │    │  ← mặt sau thẻ, chạm để mở và lật
+│   │      🂠           │    │     xem chi tiết C3
 │   │                  │    │
 │   └──────────────────┘    │
 │ Đảm bảo không ai nhìn     │

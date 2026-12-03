@@ -43,23 +43,105 @@ Số cột theo số người **và** bề rộng. Lưới luôn vừa màn hìn
 
 ## C3. Thẻ vai trò (`RoleCard`)
 
+Thẻ luôn tối, chủ đạo đen, phong cách huyền bí, **không đổi theo pha ngày/đêm** (dùng token `--rc-*`). Bo góc 12px (`--card-radius`), tỉ lệ 5:7, rộng tối đa 320px. Bản chạy thử: [`assets/role-card-preview.html`](assets/role-card-preview.html) (mở thẳng bằng trình duyệt, có 4 vai, hỗ trợ bàn phím và giảm chuyển động).
+
+### Ba trạng thái
+
+| Trạng thái          | Thấy gì                                                                   | Chuyển                                |
+| ------------------- | ------------------------------------------------------------------------- | ------------------------------------- |
+| `sealed` (úp)       | lớp phủ đen, trăng vàng, chữ "Chạm để mở vai"                             | chạm → `front` (lớp phủ mờ dần 220ms) |
+| `front` (mặt trước) | hình nhân vật giữa thẻ, tên vai, 1 dòng mô tả, gợi ý "Chạm để lật"        | chạm → `back`                         |
+| `back` (mặt sau)    | huy hiệu phe, tên vai, 3 mục chi tiết, gợi ý "Chạm để quay lại mặt trước" | chạm → `front`                        |
+
+Mỗi người chơi được chia 1 thẻ ngẫu nhiên: màn nhận vai bắt đầu ở `sealed`. Nút "Úp thẻ lại" (hoặc tự úp khi chuyển pha) đưa về `sealed` để người ngồi cạnh không thấy vai.
+
+### Mặt trước
+
 ```
-┌───────────────────┐   tỉ lệ 5:7, bo góc --card-radius
-│ SÓI          🐺   │   ← tên vai: Lora 700, màu phe
-│                   │
-│     [minh hoạ]    │   ← MVP: icon lucide 64px trên nền --wolf-surface
-│                   │
-│ Phe: Sói          │   ← chữ, không chỉ màu
-│ Mỗi đêm cùng bầy  │
-│ chọn 1 người để   │
-│ loại.             │   ← mô tả ≤ 2 câu
-└───────────────────┘
+┌─────────────────────┐  nền đen, viền vàng 35%, 4 góc ngoặc vàng
+│ ┌─────────────────┐ │
+│ │   (trăng vàng)  │ │  ← minh hoạ chiếm ~62% chiều cao, bo 8px
+│ │  🐺 hú dưới trăng │ │
+│ └─────────────────┘ │
+│      M A  S Ó I     │  ← Lora 700 26px, hoa, giãn chữ .16em, vàng --rc-gold
+│        ──◆──        │  ← đường chia: vạch mờ + thoi vàng 6px
+│  Săn mồi trong bóng │  ← 1 dòng mô tả, 13px, --rc-text (tối đa 2 dòng khi hẹp)
+│  tối, giả làm dân…  │
+│    CHẠM ĐỂ LẬT      │  ← 10px, hoa, --rc-gold-dim
+└─────────────────────┘
 ```
 
-- Mặt sau: hoa văn trăng + đèn lồng đơn sắc, giống nhau cho mọi vai.
-- Lật: nhấn **giữ** để xem (thả là úp), `rotateY` 180° trong `--dur-base`; reduced-motion thì đổi ngay. Bàn phím: giữ Space.
-- Nút "Vai tôi" trong game mở lại thẻ ở dạng sheet, cùng cơ chế giữ để xem.
-- Màu phe: Sói `--wolf`/`--wolf-surface`, Dân làng `--village`/`--village-surface`, Phe thứ ba `--neutral-team`/`--neutral-surface`.
+### Mặt sau (cấu trúc theo ảnh tham khảo)
+
+```
+┌─────────────────────┐
+│    ● PHE MA SÓI     │  ← huy hiệu viên thuốc: chấm + chữ hoa 10px, màu phe
+│      M A  S Ó I     │
+│        ──◆──        │
+│ ┌─────────────────┐ │  ← 3 hộp: nền trắng 3%, viền trắng 10%, bo 8px,
+│ │☾ KỸ NĂNG BAN ĐÊM│ │     đệm 9×11, cách nhau 8px
+│ │ nội dung…       │ │     tiêu đề vàng 10.5px hoa + icon 13px
+│ └─────────────────┘ │     nội dung 12px/1.5, từ khoá in đậm màu vàng
+│ ┌ ✧ ĐIỀU KIỆN THẮNG ┐│
+│ ┌ 👁 CHIẾN THUẬT CƠ BẢN┐│
+│ CHẠM ĐỂ QUAY LẠI MẶT TRƯỚC │
+└─────────────────────┘
+```
+
+Huy hiệu phe: Sói `--rc-wolf` trên `--rc-wolf-bg`, Dân làng `--rc-village` trên `--rc-village-bg`. Phe thứ ba (sau MVP) thêm token tím tương tự.
+
+### Hiệu ứng lật
+
+- Bố cục: `.rc` có `perspective: 1200px`; `.rc__inner` có `transform-style: preserve-3d`; hai mặt `position:absolute; inset:0; backface-visibility:hidden`, mặt sau xoay sẵn `rotateY(180deg)`.
+- Lật: `transform: rotateY(180deg)` trên `.rc__inner`, `var(--dur-flip)` (600ms), easing `var(--ease-standard)`. Bóng đổ giữ nguyên, không phóng to.
+- Mở từ `sealed`: lớp phủ `opacity 1→0` và `scale 1→1.03` trong `--dur-base` (220ms), sau đó `pointer-events:none`.
+- **Giảm chuyển động** (`prefers-reduced-motion: reduce`): không xoay, không scale. Hai mặt xếp chồng, đổi mặt bằng mờ dần `--dur-flip-reduced` (120ms). Lớp phủ cũng chỉ mờ dần.
+- Trợ năng: thẻ là `role="button"` + `tabindex="0"`, Enter/Space để lật, `aria-pressed` = đang ở mặt sau, `aria-label` đổi theo trạng thái ("Thẻ vai đang úp. Nhấn để mở" / "Thẻ Ma sói. Nhấn để lật"). Mặt đang ẩn có `aria-hidden="true"` và `inert` để trình đọc màn hình và Tab không chui vào nội dung bị che. Vùng chạm là cả thẻ.
+
+### Hình minh hoạ
+
+- Phong cách: phẳng, khối đậm, bóng nhân vật gần đen (`#0a0818`) trước trăng vàng `#f5b82e`, nền tím đêm, rừng thông phía dưới. Bản gốc, vẽ riêng cho dự án.
+- `assets/wolf.svg`: viewBox 320×360, tự chứa, không phụ thuộc font. Dùng `<img>` với `object-fit: cover; object-position: top` để đầu sói không bị cắt khi khung ngắn hơn tỉ lệ.
+- Ba vai còn lại (Dân làng, Tiên tri, Bác sĩ) trong bản xem thử đang dùng **hình tạm** (nhà, mắt, chữ thập trước trăng). Cần vẽ nhân vật thật trước khi phát hành, cùng bảng màu trên.
+
+### Nội dung 4 vai MVP
+
+Nguồn sự thật cho văn bản thẻ: FE đưa vào dữ liệu vai trò, không viết lại. `**…**` là chữ in đậm màu vàng.
+
+| Vai      | Phe          | Mô tả 1 dòng (mặt trước)                                |
+| -------- | ------------ | ------------------------------------------------------- |
+| Dân làng | Phe Dân Làng | Một lá phiếu, một đôi tai tinh tường.                   |
+| Ma sói   | Phe Ma Sói   | Săn mồi trong bóng tối, giả làm dân lành dưới ánh ngày. |
+| Tiên tri | Phe Dân Làng | Mỗi đêm nhìn thấu một linh hồn.                         |
+| Bác sĩ   | Phe Dân Làng | Đêm đêm cứu một mạng người khỏi nanh sói.               |
+
+**Dân làng**
+
+- Kỹ năng ban đêm: Bạn không có kỹ năng ban đêm. Hãy ngủ yên và chờ trời sáng.
+- Điều kiện thắng: Giành chiến thắng khi **toàn bộ Ma Sói** bị loại khỏi làng.
+- Chiến thuật cơ bản: Lắng nghe, đối chiếu lời của mọi người. **Bỏ phiếu có lý lẽ** thay vì theo cảm tính hay đám đông.
+
+**Ma sói**
+
+- Kỹ năng ban đêm: Mỗi đêm, bạn thức dậy cùng đồng bọn, nhận diện nhau trong bóng tối và thống nhất chọn **1 nạn nhân** để hạ sát.
+- Điều kiện thắng: Giành chiến thắng khi số **Ma Sói bằng hoặc nhiều hơn** tổng số Dân Làng còn sống sót.
+- Chiến thuật cơ bản: Ban ngày hãy hòa nhập như một dân làng vô tội, dẫn dắt thảo luận khéo léo và ưu tiên loại bỏ **Tiên Tri** hoặc **Bác Sĩ**.
+
+**Tiên tri**
+
+- Kỹ năng ban đêm: Mỗi đêm, bạn chọn **1 người** để biết họ có phải Ma Sói hay không.
+- Điều kiện thắng: Giành chiến thắng khi **toàn bộ Ma Sói** bị loại khỏi làng.
+- Chiến thuật cơ bản: Đừng lộ diện quá sớm. Chia sẻ thông tin vừa đủ để dẫn dắt làng mà **không thành mục tiêu** của Ma Sói.
+
+**Bác sĩ**
+
+- Kỹ năng ban đêm: Mỗi đêm, bạn chọn **1 người** để bảo vệ: nếu bị Ma Sói tấn công, người đó vẫn sống sót. Bạn không được bảo vệ cùng một người 2 đêm liên tiếp.
+- Điều kiện thắng: Giành chiến thắng khi **toàn bộ Ma Sói** bị loại khỏi làng.
+- Chiến thuật cơ bản: Đoán xem Ma Sói nhắm vào ai: thường là người nói chuẩn. **Giữ kín vai trò** để không thành mục tiêu.
+
+> Luật "không bảo vệ cùng một người 2 đêm liên tiếp" của Bác sĩ là mặc định do Designer đề xuất; Tech Lead chốt luật cuối cùng và báo để sửa thẻ.
+
+- Nút "Vai tôi" trong ván mở lại thẻ ở dạng sheet, bắt đầu ở `sealed`, cùng cơ chế lật.
 
 ## C4. Bỏ phiếu
 

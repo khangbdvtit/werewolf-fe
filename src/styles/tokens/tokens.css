@@ -90,7 +90,7 @@
 
   /* radius */
   --radius: 0.75rem; /* shadcn reads this */
-  --card-radius: 1rem; /* role card */
+  --card-radius: 0.75rem; /* role card, 12px */
   --tile-radius: 0.875rem; /* video tile */
 
   /* motion */
@@ -98,6 +98,22 @@
   --dur-fast: 120ms;
   --dur-base: 220ms;
   --dur-phase: 900ms; /* night <-> day crossfade */
+  --dur-flip: 600ms; /* role card flip */
+  --dur-flip-reduced: 120ms; /* reduced motion: crossfade instead of rotate */
+
+  /* role card: always dark/black, independent of phase (see docs/design/components.md C3) */
+  --rc-bg: #0a0a0f;
+  --rc-bg-2: #15151d;
+  --rc-gold: #e8c25a; /* 11.6:1 on rc-bg */
+  --rc-gold-dim: #a08a4a; /* hints, 5.9:1 on rc-bg */
+  --rc-text: #d9d6cf; /* 12.5:1 on section bg */
+  --rc-frame: rgba(232, 194, 90, 0.35);
+  --rc-section-bg: rgba(255, 255, 255, 0.03);
+  --rc-section-border: rgba(255, 255, 255, 0.1);
+  --rc-wolf: #ff8a94; /* faction badge text on rc-wolf-bg, 7.9:1 */
+  --rc-wolf-bg: #2a0f16;
+  --rc-village: #6fd6a6; /* on rc-village-bg, 8.6:1 */
+  --rc-village-bg: #0f2a20;
 
   /* layout */
   --tile-gap: 0.5rem;
