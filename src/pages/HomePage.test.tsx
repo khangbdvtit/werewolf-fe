@@ -5,7 +5,12 @@ import { player, room } from '@/test/fixtures'
 import { renderRoutes } from '@/test/render'
 import { HomePage } from './HomePage'
 
-const me = { id: 'me', displayName: 'Tôi', avatarUrl: null, kind: 'GUEST' as const }
+const me = {
+  id: 'me',
+  displayName: 'Tôi',
+  avatarUrl: '/avatars/default.png',
+  kind: 'GUEST' as const,
+}
 
 describe('HomePage', () => {
   it('offers to go back to the room the user is in', async () => {

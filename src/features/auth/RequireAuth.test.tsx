@@ -9,7 +9,7 @@ const session = (displayName: string, kind = 'GUEST') => ({
   accessToken: 'A',
   refreshToken: 'R',
   expiresIn: 900,
-  user: { id: 'u1', displayName, avatarUrl: null, kind },
+  user: { id: 'u1', displayName, avatarUrl: '/avatars/default.png', kind },
 })
 
 // Opening an invite link while signed out: the dialog shows over the room page.

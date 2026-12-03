@@ -6,31 +6,46 @@ export type Narrator = {
   playerId: string | null
 }
 
+export type Role =
+  'WEREWOLF' | 'CURSED_WOLF' | 'SEER' | 'BODYGUARD' | 'WITCH' | 'HUNTER' | 'SILENCER' | 'VILLAGER'
+
+/** Cards per role; a missing role means 0. Always sent as a whole object. */
+export type RoleCounts = Partial<Record<Role, number>>
+
 export type RoomSettings = {
   maxPlayers: number
   nightSeconds: number
   discussionSeconds: number
   voteSeconds: number
   revealRoleOnDeath: boolean
+  roleCounts: RoleCounts
+  roleDealing: 'AUTO' | 'PICK'
   narrator: Narrator
 }
 
 export type Player = {
   id: string
   displayName: string
-  avatarUrl: string | null
+  avatarUrl: string
   isHost: boolean
+  /** Joined while a game was running: watches only, not counted in playerCount. */
+  isSpectator: boolean
   connected: boolean
 }
 
-export type RoomDetail = {
+/** Public view of a room (GET /rooms/{code} for non-members). */
+export type RoomSummary = {
   code: string
   name: string
   hostId: string
   status: 'LOBBY' | 'IN_GAME'
   playerCount: number
   maxPlayers: number
+  hasPassword: boolean
   inviteUrl: string
+}
+
+export type RoomDetail = RoomSummary & {
   players: Player[]
   settings: RoomSettings
 }
@@ -38,10 +53,17 @@ export type RoomDetail = {
 export const MIN_PLAYERS = 8
 export const MAX_PLAYERS = 20
 
-export const createRoom = (settings: Partial<RoomSettings>) =>
-  api<RoomDetail>('/rooms', { method: 'POST', body: { settings } })
+export const createRoom = (body: {
+  name: string
+  password?: string
+  settings: Partial<RoomSettings>
+}) => api<RoomDetail>('/rooms', { method: 'POST', body })
 
-export const joinRoom = (code: string) => api<RoomDetail>(`/rooms/${code}/join`, { method: 'POST' })
+/** Members rejoin without a password; others need it when the room has one (403 WRONG_PASSWORD). */
+export const joinRoom = (code: string, password?: string) =>
+  api<RoomDetail>(`/rooms/${code}/join`, { method: 'POST', body: password ? { password } : {} })
+
+export const getRoomSummary = (code: string) => api<RoomSummary>(`/rooms/${code}`)
 
 /** Room the user is currently in, or undefined (204) — used to bring them back after a reload. */
 export const getMyRoom = () => api<RoomDetail | undefined>('/me/room')

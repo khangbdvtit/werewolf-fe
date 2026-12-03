@@ -9,7 +9,12 @@ import { RoomLobbyPage } from './RoomLobbyPage'
 
 vi.mock('../use-room-events', () => ({ useRoomEvents: vi.fn() }))
 
-const me = { id: 'me', displayName: 'Tôi', avatarUrl: null, kind: 'GUEST' as const }
+const me = {
+  id: 'me',
+  displayName: 'Tôi',
+  avatarUrl: '/avatars/default.png',
+  kind: 'GUEST' as const,
+}
 
 function renderLobby(path = '/r/ABC123') {
   return renderRoutes(

@@ -2,7 +2,12 @@ import { useAuthStore } from '@/features/auth/auth-store'
 import { mockFetch } from '@/test/fetch-mock'
 import { api, ApiError } from './api'
 
-const user = { id: 'u1', displayName: 'Lan', avatarUrl: null, kind: 'GUEST' as const }
+const user = {
+  id: 'u1',
+  displayName: 'Lan',
+  avatarUrl: '/avatars/default.png',
+  kind: 'GUEST' as const,
+}
 
 beforeEach(() => {
   useAuthStore.getState().clear()
