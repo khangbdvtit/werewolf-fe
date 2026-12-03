@@ -1,6 +1,6 @@
 # Wireframes low-fi
 
-Mobile (390px) trước, desktop sau. `[ ]` = nút, `( )` = ô nhập, `▓` = video.
+Mobile (390px) trước, desktop sau. `[ ]` = nút, `( )` = ô nhập, `▓` = ô người chơi (MVP: avatar, chưa có video).
 
 ## W1. Trang chủ
 
@@ -10,7 +10,7 @@ Mobile                                  Desktop
 │ 🌙 Ma Sói        [Đăng nhập]│          │ 🌙 Ma Sói                         [Đăng nhập] │
 │                          │            │                                               │
 │     Làng dưới trăng      │  ← Lora    │              Làng dưới trăng                  │
-│  Chơi Ma sói qua video   │            │       Chơi Ma sói qua video với bạn bè        │
+│  Chơi Ma sói qua giọng nói│            │       Chơi Ma sói cùng bạn bè qua giọng nói        │
 │                          │            │                                               │
 │ ┌──────────────────────┐ │            │   ┌───────────────────────────────┐ [Vào]     │
 │ │(Nhập mã hoặc dán link)│ │            │   │(Nhập mã phòng hoặc dán link)  │           │
@@ -60,24 +60,9 @@ Mobile                                  Desktop
 └──────────────────────────┘
 ```
 
-## W4. Sảnh chờ + mời
+## W4. Sảnh chờ
 
-```
-Mobile                                  Desktop
-┌──────────────────────────┐            ┌─────────────────────────────────┬─────────────┐
-│ Phòng ABC123 [⧉]  7/12 👤 │            │ Phòng ABC123 [⧉ link] 7/12      │ Người chơi  │
-├──────────────────────────┤            ├─────────────────────────────────┤ ● Lan  ✓    │
-│ ▓▓▓▓▓▓▓▓ ▓▓▓▓▓▓▓▓         │            │ ▓▓▓▓▓▓ ▓▓▓▓▓▓ ▓▓▓▓▓▓ ▓▓▓▓▓▓       │ ● Minh ✓    │
-│ Lan ✓    Minh ✓          │            │ ▓▓▓▓▓▓ ▓▓▓▓▓▓ ▓▓▓▓▓▓              │ ○ Hà        │
-│ ▓▓▓▓▓▓▓▓ ▓▓▓▓▓▓▓▓         │            │                                 │ ...         │
-│ Hà       Bạn (chủ) 👑     │            │  ┌ Mời bạn bè ───────────────┐  │─────────────│
-│ ...                       │            │  │[Sao chép link][Mã][Email] │  │ Chat        │
-├──────────────────────────┤            │  └───────────────────────────┘  │             │
-│ [🎤][📷] [Mời] [Sẵn sàng] │            │ [🎤][📷]        [Bắt đầu (chủ)] │ (nhập...)   │
-└──────────────────────────┘            └─────────────────────────────────┴─────────────┘
-```
-
-- Chủ phòng: nút chính là **Bắt đầu** (khoá kèm lý do nếu chưa đủ). Người chơi: nút chính là **Sẵn sàng**.
+Không còn sảnh riêng: người chơi chờ ngay trên màn Phân vai, xem S1b trong `screens.md`.
 
 ## W5. Nhận vai
 
@@ -107,7 +92,7 @@ Xem sơ đồ và quy tắc ở C3, mục "Màn hình Chọn thẻ trên bàn".
 │ 🌙 Đêm 2        ⏱ 0:24    │
 │ Chọn người để tấn công    │  ← 1 dòng hướng dẫn
 ├──────────────────────────┤
-│ ▓▓▓▓▓▓▓▓ ▓▓▓▓▓▓▓▓ ▓▓▓▓▓▓  │  video mờ + avatar, chạm để chọn
+│ ▓▓▓▓▓▓▓▓ ▓▓▓▓▓▓▓▓ ▓▓▓▓▓▓  │  avatar mờ, chạm để chọn
 │ Lan      Minh ◎   Hà      │  ◎ = đang chọn (viền --primary)
 │ ▓▓▓▓▓▓▓▓ ▓▓▓▓▓▓▓▓ ▓▓▓▓▓▓  │  đồng đội Sói có huy hiệu nhỏ 🐺
 │ ...                       │  (chỉ Sói thấy)
@@ -131,8 +116,8 @@ Mobile                                  Desktop
 │ ▓▓▓▓▓▓▓▓ ▓▓▓▓▓▓▓▓ ▓▓▓▓▓▓  │            │ ▓▓▓▓ ▓▓▓▓ ░░░░ ▓▓▓▓               │─────────────│
 │ ...       (người nói: viền│            │      (░ = đã chết, xám)         │ Chat        │
 │ ▓▓▓▓▓▓▓▓  xanh --speaking)│            │                                 │             │
-├──────────────────────────┤            │ [🎤][📷]       [Vai tôi] │             │
-│ [🎤][📷]      [Vai tôi]    │            └─────────────────────────────────┴─────────────┘
+├──────────────────────────┤            │ [🎤]           [Vai tôi] │             │
+│ [🎤]          [Vai tôi]    │            └─────────────────────────────────┴─────────────┘
 └──────────────────────────┘
 ```
 
@@ -149,7 +134,7 @@ Xem C7 trong `components.md`: banner "Bạn bị câm lặng" (mic và lá phi�
 ├──────────────────────────┤
 │ ▓▓▓▓▓▓▓▓ ▓▓▓▓▓▓▓▓ ▓▓▓▓▓▓  │
 │ Lan  ●●● Minh ●  Hà       │  ← chip phiếu (avatar nhỏ người vote)
-│ ▓▓▓▓▓▓▓▓ ▓▓▓▓▓▓▓▓ ▓▓▓▓▓▓  │     trên đáy ô video
+│ ▓▓▓▓▓▓▓▓ ▓▓▓▓▓▓▓▓ ▓▓▓▓▓▓  │     trên đáy ô người chơi
 │ Bạn ◎→Lan                 │
 ├──────────────────────────┤
 │ Lan 3 ███████  Minh 1 ██  │  ← bảng đếm thu gọn, sắp xếp giảm dần
@@ -173,6 +158,6 @@ Xem "Pha bỏ phiếu khi bị câm lặng" trong C7 (`components.md`): nút kho
 │ ...                       │
 │ ▸ Nhật ký ván             │
 ├──────────────────────────┤
-│ [Về sảnh]  [ Chơi lại ]   │
+│ [Về phòng chờ]  [ Chơi lại ]   │
 └──────────────────────────┘
 ```

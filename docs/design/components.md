@@ -1,31 +1,33 @@
 # Đặc tả component
 
-## C1. Ô video (`PlayerTile`)
+## C1. Ô người chơi (`PlayerTile`)
+
+MVP chỉ có giọng nói và avatar (chưa có camera/video). Ô hiện avatar lớn; khi có video sau MVP, video thay avatar mà giữ nguyên các trạng thái dưới đây.
 
 ```
 ┌───────────────────────┐  bo góc --tile-radius, tỉ lệ --tile-aspect (4:3)
 │                       │
-│        video          │
+│        avatar         │
 │                       │
 │ 🎤̸  Lan        ●●●    │  ← dải tên: nền đen 60%, chữ trắng, mic tắt, chip phiếu
 └───────────────────────┘
 ```
 
-| Trạng thái                | Thể hiện (luôn có cả hình + chữ/icon, không chỉ màu)         |
-| ------------------------- | ------------------------------------------------------------ |
-| Đang nói                  | viền 3px `--speaking` + icon sóng âm cạnh tên                |
-| Tắt camera                | avatar chữ cái đầu trên nền `--secondary`                    |
-| Mic tắt                   | icon `MicOff`                                                |
-| Đang được chọn (đêm/vote) | viền 3px `--primary` + dấu ◎ góc trên phải                   |
-| Đã chết                   | video grayscale + phủ `--dead` 60% + icon sọ + chữ "Đã loại" |
-| Bị câm lặng               | huy hiệu "Câm" + viền trong nét đứt `--silenced` (xem C7)    |
-| Mất kết nối               | phủ mờ + spinner + "Đang kết nối lại…"                       |
-| Bạn                       | huy hiệu "Bạn" màu `--moon`                                  |
-| Chủ phòng                 | icon vương miện                                              |
+| Trạng thái                | Thể hiện (luôn có cả hình + chữ/icon, không chỉ màu)          |
+| ------------------------- | ------------------------------------------------------------- |
+| Đang nói                  | viền 3px `--speaking` + icon sóng âm cạnh tên                 |
+| Không có video (MVP)      | avatar 96px trên nền `--secondary`                            |
+| Mic tắt                   | icon `MicOff`                                                 |
+| Đang được chọn (đêm/vote) | viền 3px `--primary` + dấu ◎ góc trên phải                    |
+| Đã chết                   | avatar grayscale + phủ `--dead` 60% + icon sọ + chữ "Đã loại" |
+| Bị câm lặng               | huy hiệu "Câm" + viền trong nét đứt `--silenced` (xem C7)     |
+| Mất kết nối               | phủ mờ + spinner + "Đang kết nối lại…"                        |
+| Bạn                       | huy hiệu "Bạn" màu `--moon`                                   |
+| Chủ phòng                 | icon vương miện                                               |
 
 Vùng chạm cả ô (≥ 44px). Bàn phím: Tab qua các ô, Enter/Space để chọn, `aria-pressed` khi đang chọn.
 
-## C2. Lưới video (tối đa 20)
+## C2. Lưới ô người chơi (tối đa 20)
 
 Số cột theo số người **và** bề rộng. Lưới luôn vừa màn hình trên desktop (không cuộn); mobile cho phép cuộn dọc.
 
@@ -58,7 +60,7 @@ Mỗi người chơi được chia 1 thẻ ngẫu nhiên: màn nhận vai bắt 
 
 ### Hai cách chia vai
 
-Chủ phòng chọn khi tạo phòng (mục "Cách chia vai", `ToggleGroup`), mặc định là **Hệ thống tự chia**.
+Chủ phòng chọn ở màn Phân vai (S1b, `ToggleGroup`), mặc định là **Tự lật thẻ trên bàn**.
 
 | Cách                | Điều gì xảy ra                                                                              |
 | ------------------- | ------------------------------------------------------------------------------------------- |
@@ -66,6 +68,8 @@ Chủ phòng chọn khi tạo phòng (mục "Cách chia vai", `ToggleGroup`), m�
 | Tự lật thẻ trên bàn | Cả phòng thấy một **lưới thẻ úp**. Mỗi người chọn 1 thẻ và chỉ được lật 1 lần để nhận vai.  |
 
 #### Màn hình "Chọn thẻ trên bàn" (`CardTable`)
+
+Đây là **màn hình trò chơi** ngay sau khi chủ phòng bấm Bắt đầu ở S1b. Dòng quản trò (S2) nằm dưới lưới thẻ.
 
 ```
 ┌──────────────────────────┐
@@ -82,15 +86,15 @@ Chủ phòng chọn khi tạo phòng (mục "Cách chia vai", `ToggleGroup`), m�
 └──────────────────────────┘
 ```
 
-- Số thẻ = số người chơi, đánh số 1…N. Lưới: 3 cột khi ≤ 9 thẻ, 4 cột khi 10–20 thẻ trên điện thoại; 5–6 cột trên máy tính. Thẻ giữ tỉ lệ 5:7, vùng chạm ≥ 44px.
+- Số thẻ = số người chơi, đánh số 1…N. Lưới 1 cột ở 320–479px, 2 cột ở 480–767px, 3 cột ở 768–1023px, 4 cột từ 1024px (cùng quy tắc với danh sách vai ở S1b). Thẻ giữ tỉ lệ 5:7, bề rộng tối đa 320px, vùng chạm ≥ 44px.
 - **Mỗi người một lượt lật.** Chạm thẻ trống: thẻ lật (hiệu ứng lật C3) và hiện mặt trước vai của bạn ngay trên lưới, phóng to ở giữa màn hình. Từ lúc này mọi thẻ còn lại bị khoá với bạn; chạm thêm chỉ lật mặt trước ↔ mặt sau của thẻ bạn.
 - Thẻ đã có người chọn: mờ, chữ "Đã chọn", avatar nhỏ của người chọn; mọi người khác nhìn thấy nhưng **không thấy vai**. Vai chỉ gửi về máy người chọn khi họ chọn.
 - Hai người chạm cùng một thẻ: máy chủ chấp nhận người đến trước, người kia nhận thông báo nhẹ "Thẻ này vừa có người chọn" và được chọn lại.
 - Sau khi xem xong: nút "Tôi đã nhớ vai" úp thẻ lại (`sealed`) và chờ cả phòng. Khi đủ người, vào ván.
 - Hết giờ mà chưa chọn: hệ thống tự gán một thẻ còn trống (hiển thị "Hệ thống đã chọn giúp bạn" khi bạn mở).
-- Người xem/khán giả: thấy lưới nhưng không chạm được.
+- Người xem/khán giả: thấy lưới nhưng không chạm được; khán giả thấy cả vai của từng thẻ đã được chọn (S3).
 - Trợ năng: lưới `role="grid"`; mỗi thẻ là nút có nhãn "Thẻ số 4, còn trống" hoặc "Thẻ số 4, Lan đã chọn" kèm `aria-disabled`. Giảm chuyển động: mờ dần 120ms thay cho lật.
-- Hình thẻ trên lưới dùng mặt úp chung (trăng vàng + vân huyền bí), **không** dùng bất kỳ dấu hiệu nào phân biệt vai.
+- Hình thẻ trên lưới (cho người chơi) dùng mặt úp chung (trăng vàng + vân huyền bí), **không** dùng bất kỳ dấu hiệu nào phân biệt vai.
 
 ### Mặt trước
 
@@ -211,9 +215,9 @@ Nguồn sự thật cho văn bản thẻ: FE đưa vào dữ liệu vai trò, kh
 
 **Pháp sư câm lặng**
 
-- Kỹ năng ban đêm: Mỗi đêm, bạn chọn **1 người chơi**. Người đó bị **câm lặng** cả ngày hôm sau: mic bị khoá, không thể nói và **không thể bỏ phiếu**.
+- Kỹ năng ban đêm: Mỗi đêm, bạn chọn **1 người chơi**. Người đó bị **câm lặng** cả ngày hôm sau và **không thể làm gì**: không nói, không chat, không bỏ phiếu.
 - Điều kiện thắng: Giành chiến thắng khi **toàn bộ Ma Sói** bị loại khỏi làng.
-- Chiến thuật cơ bản: Câm lặng người **nói nhiều và dẫn dắt làng**: họ mất cả tiếng nói lẫn lá phiếu trong ngày. Đừng lộ vai.
+- Chiến thuật cơ bản: Câm lặng người **nói nhiều và dẫn dắt làng**: họ không thể làm gì suốt cả ngày. Đừng lộ vai.
 
 > **Luật do Designer đoán, Tech Lead cần xác nhận rồi báo để sửa thẻ:**
 >
@@ -221,20 +225,20 @@ Nguồn sự thật cho văn bản thẻ: FE đưa vào dữ liệu vai trò, kh
 > - Sói nguyền: nguyền 1 lần duy nhất trong ván, thay cho việc giết; người bị nguyền thành Ma Sói ngay.
 > - Phù thủy: 2 bình, mỗi bình 1 lần cả ván; được tự cứu mình (Kam đã đồng ý). Việc dùng cả hai bình trong cùng một đêm thẻ chưa nêu.
 > - Thợ săn: bắn khi bị loại bằng bất kỳ cách nào (đêm hoặc treo cổ).
-> - Pháp sư câm lặng: người bị chọn bị khoá mic và quyền bỏ phiếu trong **cả ngày kế tiếp** (thảo luận và bỏ phiếu), không phải ngay trong đêm. Không được câm lặng cùng một người 2 đêm liên tiếp, và không được tự chọn mình.
+> - Pháp sư câm lặng: người bị chọn **không thể làm gì** trong cả ngày kế tiếp (Kam xác nhận): không nói, không chat, không bỏ phiếu, không dùng kỹ năng ban ngày. Không được câm lặng cùng một người 2 đêm liên tiếp, và không được tự chọn mình.
+> - **Đã xác nhận (Tech Lead):** người bị câm vẫn nghe, xem, mở thẻ vai của mình và rời phòng. Không dùng được mic, bất kỳ kênh chat nào, bỏ phiếu hay kỹ năng nào, kể cả Thợ săn bắn trong ngày đó và chủ phòng bỏ qua thảo luận. MVP không có camera.
 > - Câm lặng là **công khai**: mọi người thấy ai bị câm (để hiểu vì sao im lặng), nhưng không biết ai là Pháp sư.
-> - Bị câm lặng khoá mic, lá phiếu và chat chữ (Kam đã xác nhận, xem S2 trong `screens.md`). Người bị câm vẫn thấy bảng đếm phiếu trực tiếp.
 > - **Đã xác nhận (Tech Lead):** câm lặng kéo dài cả ngày kế tiếp (thảo luận và bỏ phiếu). Không có ngưỡng phiếu: người nhiều phiếu nhất bị loại; hoà, hoặc "Bỏ qua" nhiều nhất, thì không ai bị loại. Người bị câm không tính vào số người được quyền bỏ phiếu và điều kiện kết thúc sớm; máy chủ từ chối phiếu của họ với mã `PLAYER_SILENCED`.
 > - Phía RTC phải khoá thật ở máy chủ (SFU ngừng chuyển tiếp âm thanh), UI chỉ hiển thị.
-> - Sói nguyền: danh sách vai (S1) coi là vai duy nhất (tối đa 1) và tính vào số Sói khi kiểm tra "Sói không được từ nửa số người trở lên". Kam chưa nêu giới hạn của vai này.
-> - **Đã xác nhận (Tech Lead):** khán giả thấy vai đã công khai (người chết khi `revealRoleOnDeath` bật), cùng thông tin công khai như người chơi; vai còn ẩn chỉ lộ khi hết ván. Chat khán giả là kênh chung `SPECTATOR` với người chết và quản trò người.
+> - **Đã xác nhận (Kam):** Sói nguyền tối đa 1 và tính riêng với số Ma sói. Số Sói phải ít hơn số người (luật "dưới một nửa" bỏ).
+> - **Đã xác nhận (Kam và Tech Lead):** khán giả thấy đầy đủ thông tin người chơi, kể cả vai còn ẩn (`SPECTATOR_VIEW`: `roles`, `nightChoices`, `silencedId`). Khán giả luôn tắt mic; chat chỉ ở kênh `SPECTATOR`, dùng chung với người chết và quản trò người.
 > - Điều kiện thắng của Sói nguyền tính như Ma Sói; vai Phe Dân Làng thắng khi hết Ma Sói.
 
 - Nút "Vai tôi" trong ván mở lại thẻ ở dạng sheet, bắt đầu ở `sealed`, cùng cơ chế lật.
 
 ## C4. Bỏ phiếu
 
-- Chạm ô video = chọn; chạm lại = bỏ chọn; chạm người khác = đổi phiếu (cho đến khi chốt hoặc hết giờ).
+- Chạm ô người chơi = chọn; chạm lại = bỏ chọn; chạm người khác = đổi phiếu (cho đến khi chốt hoặc hết giờ).
 - Phiếu hiện công khai theo thời gian thực: chip avatar 16px của người vote xếp ở dải tên ô bị vote (tối đa 5 chip, sau đó "+N").
 - Bảng đếm thu gọn phía trên thanh hành động: top 3, thanh ngang màu `--vote`, kèm số.
 - "Chốt" khoá phiếu của bạn (không đổi được nữa); "Bỏ qua" = phiếu trắng, hiện chữ "Bỏ qua" trên bảng.
@@ -256,14 +260,24 @@ Nguồn sự thật cho văn bản thẻ: FE đưa vào dữ liệu vai trò, kh
 
 ## C7. Trạng thái câm lặng (`SilencedState`)
 
-Pháp sư câm lặng khoá **mic và lá phiếu** của một người trong cả ngày kế tiếp (thảo luận và bỏ phiếu). Màu riêng: `--silenced` / `--silenced-surface` (tím ở cả đêm lẫn ngày, khác với màu Sói và màu "tự tắt mic").
+Pháp sư câm lặng khiến một người **không thể làm gì** trong cả ngày kế tiếp (thảo luận và bỏ phiếu): không nói, không chat, không bỏ phiếu, không dùng kỹ năng. Màu riêng: `--silenced` / `--silenced-surface` (tím ở cả đêm lẫn ngày, khác với màu Sói và màu "tự tắt mic").
 
-### Ô video / avatar của người bị câm (mọi người đều thấy)
+### Người bị câm làm được và không làm được gì
+
+| Làm được                         | Không làm được                                                       |
+| -------------------------------- | -------------------------------------------------------------------- |
+| Nghe, xem lưới và bảng đếm phiếu | Nói (mic bị khoá)                                                    |
+| Mở thẻ vai của mình ("Vai tôi")  | Chat ở bất kỳ kênh nào                                               |
+| Rời phòng                        | Bỏ phiếu                                                             |
+|                                  | Dùng kỹ năng, kể cả Thợ săn bắn trong ngày đó                        |
+|                                  | Chủ phòng bị câm: nút "Bỏ qua thảo luận" bị khoá cùng lý do câm lặng |
+
+### Ô người chơi của người bị câm (mọi người đều thấy)
 
 ```
 ┌───────────────────────┐
 │ [🔇 Câm]            ◎ │  ← huy hiệu góc trên trái: icon mic gạch chéo + chữ "Câm"
-│        video          │     nền --silenced-surface, chữ/icon --silenced, viền 1px
+│        avatar         │     nền --silenced-surface, chữ/icon --silenced, viền 1px
 │ ┌───────────────────┐ │  ← viền trong 2px nét đứt --silenced bao quanh ô
 │ 🎤̸ Lan               │
 └───────────────────────┘
@@ -282,13 +296,13 @@ Pháp sư câm lặng khoá **mic và lá phiếu** của một người trong c
 │ ☀ Ngày 2  Thảo luận ⏱2:10│
 ├──────────────────────────┤
 │ 🔇 Bạn bị câm lặng       │  ← banner dưới thanh pha, nền --silenced-surface
-│ Mic và lá phiếu bị khoá  │     chữ --silenced, `role="status"`
-│ đến hết ngày hôm nay.   │
+│ Hôm nay bạn không thể nói,│     chữ --silenced, `role="status"`
+│ chat, bỏ phiếu hay làm gì.│
 ├──────────────────────────┤
 │ ▓▓▓▓▓▓▓▓ ▓▓▓▓▓▓▓▓ ▓▓▓▓▓▓  │
 │ ...                       │
 ├──────────────────────────┤
-│ [🎤̸ khoá] [📷] [Vai tôi]       │  ← nút mic: gạch chéo, mờ 50%, không bấm được
+│ [🎤̸ khoá] [Vai tôi]           │  ← nút mic: gạch chéo, mờ 50%, không bấm được
 └──────────────────────────┘
 ```
 
@@ -305,7 +319,7 @@ Pháp sư câm lặng khoá **mic và lá phiếu** của một người trong c
 │ 🔇 Bạn bị câm lặng, không │  ← dòng lý do thay cho "Chạm vào người bạn nghi",
 │    thể bỏ phiếu           │     nền --silenced-surface, chữ --silenced
 ├──────────────────────────┤
-│ ▓▓▓▓▓▓▓▓ ▓▓▓▓▓▓▓▓ ▓▓▓▓▓▓  │  ← ô video không chọn được (không viền hover/focus chọn)
+│ ▓▓▓▓▓▓▓▓ ▓▓▓▓▓▓▓▓ ▓▓▓▓▓▓  │  ← ô người chơi không chọn được (không viền hover/focus chọn)
 │ Lan  ●●● Minh ●  Hà       │     vẫn thấy chip phiếu và bảng đếm trực tiếp
 ├──────────────────────────┤
 │ Lan 3 ███████  Minh 1 ██  │
@@ -313,7 +327,7 @@ Pháp sư câm lặng khoá **mic và lá phiếu** của một người trong c
 └──────────────────────────┘
 ```
 
-- Lý do luôn hiển thị bằng chữ, không chỉ làm mờ nút: "Bạn bị câm lặng, không thể bỏ phiếu". Chạm vào nút khoá hoặc ô video hiện lại toast cùng nội dung, không rung.
+- Lý do luôn hiển thị bằng chữ, không chỉ làm mờ nút: "Bạn bị câm lặng, không thể bỏ phiếu". Chạm vào nút khoá hoặc ô người chơi hiện lại toast cùng nội dung, không rung.
 - Ở C4: các điều khiển bỏ phiếu của người bị câm bị bỏ qua cả ở máy chủ; UI chỉ hiển thị.
 - Trình đọc màn hình đọc dòng lý do một lần khi vào pha (`role="status"`).
 - Người khác thấy huy hiệu "Câm" trên ô và hiểu vì sao người đó không có phiếu; chip phiếu của người bị câm không bao giờ xuất hiện.

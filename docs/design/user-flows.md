@@ -15,10 +15,13 @@ flowchart TD
   F -->|Chưa| G[Sheet: Đăng nhập Google hoặc Chơi với tư cách khách]
   F -->|Rồi| H(Kiểm tra phòng)
   G --> H
-  H -->|Phòng tồn tại, còn chỗ| I[Kiểm tra mic/camera]
+  H -->|Phòng có mật khẩu| PW[Nhập mật khẩu, xem S5 trong screens.md]
+  PW -->|Đúng| I[Kiểm tra mic]
+  H -->|Phòng tồn tại, còn chỗ| I
   H -->|Không tồn tại| E2[Lỗi: 'Không tìm thấy phòng ABC123']
-  H -->|Đầy / đang chơi| E3[Thông báo + nút Xem như khán giả nếu có, hoặc Về trang chủ]
-  I --> J[Sảnh chờ]
+  H -->|Ván đã bắt đầu| SP[Vào với tư cách khán giả, xem S3 trong screens.md; hết 20 chỗ: Phòng khán giả đã đầy]
+  H -->|Chưa bắt đầu nhưng đã đủ người| FULL[Phòng đã đầy, về trang chủ]
+  I --> J[Màn Phân vai, nơi chờ người chơi]
 ```
 
 Chi tiết:
@@ -38,41 +41,40 @@ flowchart LR
 - Khách có thể nâng cấp lên tài khoản Google sau (trong menu hồ sơ), giữ nguyên tên.
 - Không bắt đăng nhập để xem trang chủ hay nhập mã.
 
-## 3. Tạo phòng và mời
+## 3. Tạo phòng, phân vai và chờ người chơi
 
 ```mermaid
 flowchart TD
   A[Trang chủ: Tạo phòng] --> B{Đã đăng nhập / khách?}
   B -->|Chưa| L[Sheet đăng nhập] --> C
-  B -->|Rồi| C[Tạo phòng: số người 8–20, bộ vai trò gợi ý, tuỳ chọn riêng tư]
-  C --> D(Tạo phòng, cấp mã) --> E[Sảnh chờ với tư cách chủ phòng]
-  E --> F[Mời: Sao chép link / Sao chép mã / Gửi email / Chia sẻ hệ thống]
+  B -->|Rồi| C[Tạo phòng: tên bắt buộc, mật khẩu tuỳ chọn]
+  C --> D(Tạo phòng, cấp mã) --> E[Màn Phân vai và chờ người chơi, xem S1b trong screens.md]
+  E --> F[Chủ phòng chia số lượng từng vai; mời: link, mã, email]
 ```
 
-- Mặc định hợp lý để tạo phòng chỉ với 1 chạm: 12 người, bộ vai trò cơ bản. Tuỳ chỉnh nằm trong mục "Nâng cao" thu gọn.
-- "Gửi email": ô nhập nhiều email (chip), gửi 1 lần.
-
-## 4. Sảnh chờ
+## 4. Từ phân vai đến lật thẻ
 
 ```mermaid
 flowchart TD
-  A[Sảnh chờ: lưới video + danh sách + mã phòng] --> B{Vai trò}
-  B -->|Người chơi| C[Bật/tắt Sẵn sàng]
-  B -->|Chủ phòng| D[Chỉnh vai trò / đuổi người / Bắt đầu]
-  D -->|Đủ người tối thiểu & tất cả sẵn sàng| E(Chia vai)
-  D -->|Chưa đủ| D2[Nút Bắt đầu bị khoá + lý do: 'Cần thêm 3 người']
-  E --> F{Cách chia vai?}
-  F -->|Hệ thống tự chia| F1[Màn hình nhận vai: mở thẻ của mình]
-  F -->|Tự lật thẻ| F2[Bàn thẻ úp: mỗi người chọn và lật 1 thẻ]
+  A[Màn Phân vai: lưới thẻ vai 1 đến 4 cột + người chơi vào chờ ngay tại đây] --> B{Chủ phòng bấm Bắt đầu?}
+  B -->|Số người chơi khác tổng vai| B2[Nút khoá + lý do: 'Cần thêm 3 người']
+  B -->|Đủ người| C[Màn hình trò chơi]
+  C --> D{Cách chia vai?}
+  D -->|Tự lật thẻ, mặc định| D2[Lưới thẻ úp: mỗi người lật 1 thẻ, quản trò nói dưới lưới]
+  D -->|Hệ thống tự chia| D1[Mỗi người mở thẻ của mình]
+  D2 --> E[Ván bắt đầu: đêm đầu tiên]
+  D1 --> E
 ```
+
+- Người vào phòng sau khi ván bắt đầu thành khán giả (S3, tối đa 20). Nếu phòng đã đủ người trước khi bắt đầu thì người vào sau nhận "Phòng đã đầy", không thành khán giả.
 
 ## 5. Vòng lặp một ván
 
 ```mermaid
 flowchart TD
-  R[Nhận vai: chạm để mở thẻ] --> N1
+  R[Nhận vai: lật thẻ trên bàn hoặc mở thẻ của mình] --> N1
   subgraph Đêm
-    N1[Đêm buông: mọi người tắt mic, video mờ] --> N2{Có hành động đêm?}
+    N1[Đêm buông: mọi người tắt mic, avatar mờ] --> N2{Có hành động đêm?}
     N2 -->|Có: Sói, Tiên tri, Bảo vệ...| N3[Chọn mục tiêu trên lưới + Xác nhận]
     N2 -->|Không| N4[Màn hình chờ: 'Làng đang ngủ…' + đồng hồ]
   end
@@ -80,7 +82,7 @@ flowchart TD
   N4 --> D1
   subgraph Ngày
     D1[Bình minh: công bố ai bị loại đêm qua] --> D2[Thảo luận: mic mở, đồng hồ]
-    D2 --> D3[Bỏ phiếu: chạm vào ô video để vote, đếm phiếu trực tiếp. Người bị câm lặng không vote]
+    D2 --> D3[Bỏ phiếu: chạm vào ô người chơi để vote, đếm phiếu trực tiếp. Người bị câm lặng không vote]
     D3 --> D4{Có người bị treo cổ?}
     D4 -->|Có| D5[Lời trăng trối 30s → loại]
     D4 -->|Hoà hoặc Bỏ qua nhiều nhất| D6[Không ai bị loại]
@@ -91,4 +93,4 @@ flowchart TD
   W -->|Có| E[Kết thúc: lật mọi vai, phe thắng, nhật ký ván, Chơi lại]
 ```
 
-Người đã chết: ô video xám, vào chế độ **khán giả** (xem được, không nói trong pha thảo luận, không bỏ phiếu). Có kênh chat chung `SPECTATOR` với khán giả và quản trò người.
+Người đã chết: ô người chơi xám, vào chế độ **khán giả** (xem được, không nói trong pha thảo luận, không bỏ phiếu). Có kênh chat chung `SPECTATOR` với khán giả và quản trò người.

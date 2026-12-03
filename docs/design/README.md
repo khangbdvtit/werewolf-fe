@@ -9,11 +9,11 @@
 | [user-flows.md](user-flows.md) | Luồng người dùng từ trang chủ tới hết ván                                        |
 | [wireframes.md](wireframes.md) | Wireframe low-fi (ASCII), mobile trước, desktop sau                              |
 | [screens.md](screens.md)       | Tạo phòng (số lượng vai), quản trò và chat ngày, khán giả, avatar, nhập mật khẩu |
-| [components.md](components.md) | Đặc tả thành phần: thẻ vai trò, ô video, lưới 20 người, bỏ phiếu                 |
+| [components.md](components.md) | Đặc tả thành phần: thẻ vai trò, ô người chơi, lưới 20 người, bỏ phiếu            |
 
 ## 1. Nguyên tắc thiết kế
 
-1. **Khuôn mặt là trung tâm.** Ma sói là trò chơi đọc biểu cảm. Video luôn chiếm phần lớn màn hình; UI là lớp mỏng nằm trên hoặc quanh nó, không bao giờ che mặt người đang nói.
+1. **Người chơi là trung tâm.** Ma sói là trò chơi của lời nói và sự nghi ngờ. MVP chỉ có **giọng nói và avatar** (chưa có camera/video): mỗi người là một ô avatar lớn với vòng sáng khi đang nói. Sau MVP, khi có video, ô giữ nguyên bố cục và video thay cho avatar.
 2. **Pha game = giao diện.** Đêm và ngày không chỉ là nhãn: cả app đổi theme (`data-phase`). Người chơi biết mình đang ở pha nào mà không cần đọc chữ.
 3. **Một việc cần làm tại một thời điểm.** Mỗi pha chỉ có một hành động chính nổi bật (chọn mục tiêu, bỏ phiếu, xác nhận). Mọi thứ khác lùi về sau.
 4. **Bí mật được bảo vệ bằng thiết kế.** Vai trò chỉ lộ khi người dùng chủ động giữ/nhấn. Không có màu, âm thanh, rung nào làm lộ phe của mình cho người ngồi cạnh.
@@ -56,10 +56,10 @@ Bản sắc riêng, không mô phỏng bất kỳ game Ma sói nào có sẵn. �
 
 ## 4. Quy ước bố cục
 
-| Breakpoint | Bề rộng    | Bố cục                                                      |
-| ---------- | ---------- | ----------------------------------------------------------- |
-| mobile     | < 640px    | 1 cột, thanh hành động dưới, lưới video 2–3 cột cuộn dọc    |
-| tablet     | 640–1023px | lưới video rộng hơn, panel chat dạng sheet trượt            |
-| desktop    | ≥ 1024px   | lưới video + panel phải 320px (chat / nhật ký / người chơi) |
+| Breakpoint | Bề rộng    | Bố cục                                                             |
+| ---------- | ---------- | ------------------------------------------------------------------ |
+| mobile     | < 640px    | 1 cột, thanh hành động dưới, lưới ô người chơi 2–3 cột cuộn dọc    |
+| tablet     | 640–1023px | lưới ô người chơi rộng hơn, panel chat dạng sheet trượt            |
+| desktop    | ≥ 1024px   | lưới ô người chơi + panel phải 320px (chat / nhật ký / người chơi) |
 
 Ngoài phạm vi MVP (ghi lại để không quên): minh hoạ vai trò vẽ tay, âm thanh môi trường theo pha, theme tuỳ chỉnh cho chủ phòng.
