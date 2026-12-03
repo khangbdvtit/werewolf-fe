@@ -9,11 +9,15 @@ const queryClient = new QueryClient({
 })
 
 export function App() {
-  return (
-    <GoogleOAuthProvider clientId={env.googleClientId}>
-      <QueryClientProvider client={queryClient}>
-        <RouterProvider router={router} />
-      </QueryClientProvider>
-    </GoogleOAuthProvider>
+  const app = (
+    <QueryClientProvider client={queryClient}>
+      <RouterProvider router={router} />
+    </QueryClientProvider>
+  )
+  // The Google script is only loaded when real Google login is enabled.
+  return env.googleAuthMock ? (
+    app
+  ) : (
+    <GoogleOAuthProvider clientId={env.googleClientId}>{app}</GoogleOAuthProvider>
   )
 }
