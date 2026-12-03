@@ -9,9 +9,11 @@ const WS_URL = `${env.apiUrl.replace(/^http/, 'ws')}/ws`
 /**
  * Subscribes to `/topic/rooms/{code}` and feeds events into the room store.
  * `onReconnect` runs after every reconnect so the caller can reload the room.
+ * Only members may subscribe, so pass `enabled` once the REST join has succeeded.
  */
-export function useRoomEvents(code: string, onReconnect: () => void) {
+export function useRoomEvents(code: string, enabled: boolean, onReconnect: () => void) {
   useEffect(() => {
+    if (!enabled) return
     let connectedBefore = false
     const client = new Client({
       brokerURL: WS_URL,
@@ -36,5 +38,5 @@ export function useRoomEvents(code: string, onReconnect: () => void) {
     return () => {
       void client.deactivate()
     }
-  }, [code, onReconnect])
+  }, [code, enabled, onReconnect])
 }

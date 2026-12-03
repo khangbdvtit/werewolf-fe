@@ -1,11 +1,12 @@
 import { useMutation, useQuery } from '@tanstack/react-query'
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useEffect } from 'react'
 import { Link, Navigate, useNavigate, useParams } from 'react-router'
 import { useAuthStore } from '@/features/auth/auth-store'
 import { ApiError } from '@/lib/api'
-import { joinRoom, leaveRoom, MIN_PLAYERS, startGame } from '../api'
+import { joinRoom, leaveRoom, MIN_PLAYERS, startGame, updateSettings, type Narrator } from '../api'
 import { CopyButton } from '../components/CopyButton'
-import { NarratorPicker, type NarratorChoice } from '../components/NarratorPicker'
+import { NarratorPicker } from '../components/NarratorPicker'
+import { narratorLabel } from '../lib/narrator-label'
 import { PlayerList } from '../components/PlayerList'
 import { normalizeRoomCode } from '../lib/parse-room-input'
 import { useRoomStore } from '../room-store'
@@ -39,7 +40,6 @@ function Lobby({ code }: { code: string }) {
   const navigate = useNavigate()
   const me = useAuthStore((s) => s.user)
   const { room, setRoom } = useRoomStore()
-  const [narrator, setNarrator] = useState<NarratorChoice>('AUTO')
 
   // POST join is idempotent (REST.md), so it doubles as "load room" on refresh/reconnect.
   const join = useQuery({
@@ -55,6 +55,7 @@ function Lobby({ code }: { code: string }) {
   const { refetch } = join
   useRoomEvents(
     code,
+    join.isSuccess,
     useCallback(() => void refetch(), [refetch]),
   )
   useEffect(
@@ -65,6 +66,10 @@ function Lobby({ code }: { code: string }) {
   )
 
   const start = useMutation({ mutationFn: () => startGame(code) })
+  const changeNarrator = useMutation({
+    mutationFn: (narrator: Narrator) => updateSettings(code, { narrator }),
+    onSuccess: setRoom,
+  })
   const leave = useMutation({
     mutationFn: () => leaveRoom(code),
     onSettled: () => void navigate('/'),
@@ -79,7 +84,10 @@ function Lobby({ code }: { code: string }) {
   if (room?.code !== code) return <p className="p-6 text-muted-foreground">Đang vào phòng…</p>
 
   const isHost = room.hostId === me?.id
-  const missing = MIN_PLAYERS - room.players.length
+  const { narrator } = room.settings
+  // A person narrating (chosen or drawn) does not count as a player (REST.md /start).
+  const playing = room.players.length - (narrator.mode === 'AUTO' ? 0 : 1)
+  const missing = MIN_PLAYERS - playing
 
   return (
     <main className="mx-auto flex min-h-svh max-w-5xl flex-col gap-6 p-4 sm:p-6">
@@ -114,8 +122,21 @@ function Lobby({ code }: { code: string }) {
       <footer className="mt-auto flex flex-col gap-3 border-t border-border pt-4 sm:flex-row sm:items-end sm:justify-between">
         {isHost ? (
           <>
-            {/* shortcut: narrator choice is UI-only; REST.md has no field for it yet (asked Tech Lead). */}
-            <NarratorPicker players={room.players} value={narrator} onChange={setNarrator} />
+            <div className="flex flex-col gap-1">
+              <NarratorPicker
+                players={room.players}
+                value={narrator}
+                disabled={changeNarrator.isPending}
+                onChange={(next) => {
+                  changeNarrator.mutate(next)
+                }}
+              />
+              {changeNarrator.isError && (
+                <p role="alert" className="text-sm text-destructive">
+                  Không đổi được quản trò, thử lại nhé.
+                </p>
+              )}
+            </div>
             <div className="flex flex-col items-stretch gap-1 sm:items-end">
               <button
                 type="button"
@@ -138,7 +159,10 @@ function Lobby({ code }: { code: string }) {
             </div>
           </>
         ) : (
-          <p className="text-muted-foreground">Đang chờ chủ phòng bắt đầu…</p>
+          <div className="flex flex-col gap-1 text-muted-foreground">
+            <p>Quản trò: {narratorLabel(narrator, room.players)}</p>
+            <p>Đang chờ chủ phòng bắt đầu…</p>
+          </div>
         )}
       </footer>
     </main>

@@ -24,5 +24,6 @@ export const room = (players: Player[], hostId = players[0]?.id ?? ''): RoomDeta
     discussionSeconds: 120,
     voteSeconds: 45,
     revealRoleOnDeath: true,
+    narrator: { mode: 'AUTO', playerId: null },
   },
 })
