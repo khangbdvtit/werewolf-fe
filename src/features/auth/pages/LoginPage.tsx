@@ -5,6 +5,9 @@ import { useNavigate, useSearchParams } from 'react-router'
 import { env } from '@/lib/env'
 import { loginAsGuest, loginWithGoogle } from '../api'
 import { safeNext } from '../lib/safe-next'
+import { Button } from '@/components/ui/button'
+import { Input } from '@/components/ui/input'
+import { Label } from '@/components/ui/label'
 
 const NAME_MIN = 2
 const NAME_MAX = 24 // REST.md: displayName 2–24 chars
@@ -48,16 +51,17 @@ export function LoginPage() {
         <h1 className="font-display text-2xl font-bold">Vào làng với tên gì?</h1>
 
         {env.googleAuthMock ? (
-          <button
+          <Button
             type="button"
             disabled={login.isPending}
             onClick={() => {
               login.mutate(() => loginWithGoogle(mockGoogleToken()))
             }}
-            className="min-h-11 rounded-md border border-input px-4 py-2 font-medium hover:bg-secondary disabled:opacity-50"
+            variant="outline"
+            className="h-11"
           >
             Tiếp tục với Google (mock)
-          </button>
+          </Button>
         ) : (
           <div className="flex justify-center">
             <GoogleLogin
@@ -74,10 +78,8 @@ export function LoginPage() {
         <p className="text-center text-sm text-muted-foreground">hoặc</p>
 
         <form onSubmit={handleGuest} noValidate className="flex flex-col gap-2">
-          <label htmlFor="guest-name" className="text-sm font-medium">
-            Tên hiển thị
-          </label>
-          <input
+          <Label htmlFor="guest-name">Tên hiển thị</Label>
+          <Input
             id="guest-name"
             value={name}
             maxLength={NAME_MAX}
@@ -87,20 +89,16 @@ export function LoginPage() {
             }}
             aria-invalid={nameError !== null}
             aria-describedby={nameError ? 'guest-name-error' : undefined}
-            className="min-h-11 rounded-md border border-input bg-background px-3 py-2 outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            className="h-11 bg-background"
           />
           {nameError && (
             <p id="guest-name-error" role="alert" className="text-sm text-destructive">
               {nameError}
             </p>
           )}
-          <button
-            type="submit"
-            disabled={login.isPending}
-            className="min-h-11 rounded-md bg-primary px-4 py-2 font-medium text-primary-foreground hover:opacity-90 disabled:opacity-50"
-          >
+          <Button type="submit" disabled={login.isPending} className="h-11">
             Chơi với tư cách khách
-          </button>
+          </Button>
         </form>
 
         {login.isError && (

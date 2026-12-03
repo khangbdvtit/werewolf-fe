@@ -11,6 +11,7 @@ import { PlayerList } from '../components/PlayerList'
 import { normalizeRoomCode } from '../lib/parse-room-input'
 import { useRoomStore } from '../room-store'
 import { useRoomEvents } from '../use-room-events'
+import { Button } from '@/components/ui/button'
 
 const JOIN_ERRORS: Record<string, string> = {
   ROOM_NOT_FOUND: 'Phòng không tồn tại hoặc đã kết thúc.',
@@ -98,16 +99,17 @@ function Lobby({ code }: { code: string }) {
             {room.players.length}/{room.maxPlayers} người chơi
           </p>
         </div>
-        <button
+        <Button
           type="button"
           onClick={() => {
             leave.mutate()
           }}
           disabled={leave.isPending}
-          className="min-h-11 rounded-md px-4 py-2 text-muted-foreground hover:bg-secondary"
+          variant="ghost"
+          className="h-11 text-muted-foreground"
         >
           Rời phòng
-        </button>
+        </Button>
       </header>
 
       <section aria-label="Mời bạn bè" className="flex flex-wrap gap-2">
@@ -138,17 +140,18 @@ function Lobby({ code }: { code: string }) {
               )}
             </div>
             <div className="flex flex-col items-stretch gap-1 sm:items-end">
-              <button
+              <Button
                 type="button"
                 disabled={missing > 0 || start.isPending}
                 aria-describedby="start-hint"
                 onClick={() => {
                   start.mutate()
                 }}
-                className="min-h-11 rounded-md bg-primary px-6 py-2 font-medium text-primary-foreground hover:opacity-90 disabled:opacity-50"
+                size="lg"
+                className="h-11"
               >
                 Bắt đầu
-              </button>
+              </Button>
               <p id="start-hint" role="status" className="text-sm text-muted-foreground">
                 {start.isError
                   ? errorMessage(start.error, START_ERRORS)
@@ -175,9 +178,9 @@ function LobbyError({ message }: { message: string }) {
       <p role="alert" className="text-lg">
         {message}
       </p>
-      <Link to="/" className="underline">
-        Về trang chủ
-      </Link>
+      <Button asChild variant="outline" className="h-11">
+        <Link to="/">Về trang chủ</Link>
+      </Button>
     </main>
   )
 }
