@@ -1,4 +1,6 @@
-import { useNavigate, useSearchParams } from 'react-router'
+import { ArrowLeft } from 'lucide-react'
+import { Link, useNavigate, useSearchParams } from 'react-router'
+import { Button } from '@/components/ui/button'
 import { GoogleSignIn } from '../components/GoogleSignIn'
 import { safeNext } from '../lib/safe-next'
 
@@ -10,6 +12,11 @@ export function LoginPage() {
   return (
     <main className="flex min-h-svh items-center justify-center p-6">
       <section className="flex w-full max-w-sm flex-col gap-4 rounded-card border border-border bg-card p-6">
+        <Button asChild variant="ghost" className="h-11 self-start">
+          <Link to="/">
+            <ArrowLeft aria-hidden /> Quay lại
+          </Link>
+        </Button>
         <h1 className="font-display text-2xl font-bold">Đăng nhập</h1>
         <GoogleSignIn
           autoPrompt

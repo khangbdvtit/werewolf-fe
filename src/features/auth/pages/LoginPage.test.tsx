@@ -37,6 +37,18 @@ describe('LoginPage', () => {
     const sub = localStorage.getItem('werewolf-mock-google-sub') ?? ''
     expect(idToken).toBe(`mock:${sub}:Google ${sub.slice(0, 4)}`)
   })
+
+  it('has a back button to the home page', async () => {
+    const router = renderRoutes(
+      [
+        { path: '/login', element: <LoginPage /> },
+        { path: '/', element: <p>home</p> },
+      ],
+      '/login',
+    )
+    await userEvent.click(screen.getByRole('link', { name: 'Quay lại' }))
+    expect(router.state.location.pathname).toBe('/')
+  })
 })
 
 describe('safeNext', () => {
