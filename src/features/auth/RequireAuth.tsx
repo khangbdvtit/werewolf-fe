@@ -1,11 +1,18 @@
-import { Navigate, Outlet, useLocation } from 'react-router'
+import { Outlet, useNavigate } from 'react-router'
 import { useAuthStore } from './auth-store'
+import { AuthDialog } from './components/AuthDialog'
 
-/** Route guard: sends signed-out users to /login and brings them back afterwards. */
+/**
+ * Route guard: signed-out users get the sign-in dialog on top of the page they opened
+ * (e.g. an invite link) and continue there once signed in. Closing it goes home.
+ */
 export function RequireAuth() {
   const user = useAuthStore((s) => s.user)
-  const location = useLocation()
+  const navigate = useNavigate()
   if (user) return <Outlet />
-  const next = encodeURIComponent(location.pathname + location.search)
-  return <Navigate to={`/login?next=${next}`} replace />
+  return (
+    <main className="min-h-svh">
+      <AuthDialog onCancel={() => void navigate('/')} />
+    </main>
+  )
 }
