@@ -1,20 +1,46 @@
 import { create } from 'zustand'
+import { persist } from 'zustand/middleware'
 
+/** Matches `User` in werewolf-be docs/api/REST.md. */
 export type User = {
   id: string
-  name: string
-  avatarUrl?: string
-  isGuest: boolean
+  displayName: string
+  avatarUrl: string | null
+  kind: 'GOOGLE' | 'GUEST'
+}
+
+export type AuthResponse = {
+  accessToken: string
+  refreshToken: string
+  expiresIn: number
+  user: User
 }
 
 type AuthState = {
   user: User | null
-  setUser: (user: User | null) => void
+  accessToken: string | null
+  refreshToken: string | null
+  setSession: (session: AuthResponse) => void
+  clear: () => void
 }
 
-export const useAuthStore = create<AuthState>()((set) => ({
-  user: null,
-  setUser: (user) => {
-    set({ user })
-  },
-}))
+// ADR-0005: access token in memory only; refresh token + user persisted in localStorage.
+export const useAuthStore = create<AuthState>()(
+  persist(
+    (set) => ({
+      user: null,
+      accessToken: null,
+      refreshToken: null,
+      setSession: ({ user, accessToken, refreshToken }) => {
+        set({ user, accessToken, refreshToken })
+      },
+      clear: () => {
+        set({ user: null, accessToken: null, refreshToken: null })
+      },
+    }),
+    {
+      name: 'werewolf-auth',
+      partialize: ({ user, refreshToken }) => ({ user, refreshToken }),
+    },
+  ),
+)
