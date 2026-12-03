@@ -45,10 +45,29 @@ describe('RoomLobbyPage', () => {
     expect(screen.getByRole('button', { name: 'Bắt đầu' })).toBeDisabled()
     expect(screen.getByText('Cần thêm 6 người')).toBeInTheDocument()
 
-    const narrator = screen.getByLabelText('Quản trò')
-    expect(narrator).toHaveValue('AUTO')
-    await userEvent.selectOptions(narrator, 'b')
-    expect(narrator).toHaveValue('b')
+    expect(screen.getByLabelText('Quản trò')).toHaveValue('AUTO')
+  })
+
+  it('host picks a narrator through PATCH settings; a person narrating does not count as player', async () => {
+    const players = ['me', 'b', 'c', 'd', 'e', 'f', 'g', 'h'].map((id) => player(id))
+    const initial = room(players)
+    const updated = room(players)
+    updated.settings.narrator = { mode: 'PLAYER', playerId: 'b' }
+    const fetch = mockFetch({
+      'POST /rooms/ABC123/join': { body: initial },
+      'PATCH /rooms/ABC123/settings': { body: updated },
+    })
+    renderLobby()
+
+    expect(await screen.findByRole('button', { name: 'Bắt đầu' })).toBeEnabled()
+    await userEvent.selectOptions(screen.getByLabelText('Quản trò'), 'b')
+
+    expect(await screen.findByText('Cần thêm 1 người')).toBeInTheDocument()
+    expect(screen.getByLabelText('Quản trò')).toHaveValue('b')
+    const patch = fetch.mock.calls.find(([, init]) => init?.method === 'PATCH')
+    expect(JSON.parse(patch?.[1]?.body as string)).toEqual({
+      narrator: { mode: 'PLAYER', playerId: 'b' },
+    })
   })
 
   it('copies the invite link and room code', async () => {
@@ -83,6 +102,7 @@ describe('RoomLobbyPage', () => {
     mockFetch({ 'POST /rooms/ABC123/join': { body: room([player('host'), player('me')]) } })
     renderLobby()
     expect(await screen.findByText('Đang chờ chủ phòng bắt đầu…')).toBeInTheDocument()
+    expect(screen.getByText('Quản trò: Tự động (hệ thống)')).toBeInTheDocument()
     expect(screen.queryByRole('button', { name: 'Bắt đầu' })).not.toBeInTheDocument()
   })
 

@@ -1,12 +1,10 @@
 import { useMutation } from '@tanstack/react-query'
-import { Minus, Plus } from 'lucide-react'
+import { ArrowLeft, Minus, Plus } from 'lucide-react'
 import { useState } from 'react'
 import { Link, useNavigate } from 'react-router'
 import { createRoom, MAX_PLAYERS, MIN_PLAYERS } from '../api'
 import { useRoomStore } from '../room-store'
-
-const stepClass =
-  'flex size-11 items-center justify-center rounded-md border border-input hover:bg-secondary disabled:opacity-50'
+import { Button } from '@/components/ui/button'
 
 export function CreateRoomPage() {
   const navigate = useNavigate()
@@ -23,9 +21,11 @@ export function CreateRoomPage() {
   return (
     <main className="mx-auto flex min-h-svh max-w-sm flex-col gap-6 p-6">
       <header className="flex items-center gap-3">
-        <Link to="/" aria-label="Về trang chủ" className="text-muted-foreground">
-          ←
-        </Link>
+        <Button asChild variant="ghost" size="icon" className="size-11">
+          <Link to="/" aria-label="Về trang chủ">
+            <ArrowLeft aria-hidden />
+          </Link>
+        </Button>
         <h1 className="font-display text-2xl font-bold">Tạo phòng</h1>
       </header>
 
@@ -34,31 +34,35 @@ export function CreateRoomPage() {
           Số người tối đa
         </span>
         <div role="group" aria-labelledby="max-players-label" className="flex items-center gap-3">
-          <button
+          <Button
             type="button"
             aria-label="Giảm"
             disabled={maxPlayers <= MIN_PLAYERS}
             onClick={() => {
               setMaxPlayers((n) => n - 1)
             }}
-            className={stepClass}
+            variant="outline"
+            size="icon"
+            className="size-11"
           >
-            <Minus className="size-4" aria-hidden />
-          </button>
+            <Minus aria-hidden />
+          </Button>
           <output aria-live="polite" className="w-8 text-center text-xl font-semibold">
             {maxPlayers}
           </output>
-          <button
+          <Button
             type="button"
             aria-label="Tăng"
             disabled={maxPlayers >= MAX_PLAYERS}
             onClick={() => {
               setMaxPlayers((n) => n + 1)
             }}
-            className={stepClass}
+            variant="outline"
+            size="icon"
+            className="size-11"
           >
-            <Plus className="size-4" aria-hidden />
-          </button>
+            <Plus aria-hidden />
+          </Button>
         </div>
       </div>
 
@@ -68,16 +72,16 @@ export function CreateRoomPage() {
         </p>
       )}
 
-      <button
+      <Button
         type="button"
         disabled={create.isPending}
         onClick={() => {
           create.mutate()
         }}
-        className="mt-auto min-h-11 rounded-md bg-primary px-4 py-2 font-medium text-primary-foreground hover:opacity-90 disabled:opacity-50"
+        className="mt-auto h-11"
       >
         Tạo phòng
-      </button>
+      </Button>
     </main>
   )
 }

@@ -4,7 +4,7 @@ import type { Player, RoomDetail, RoomSettings } from './api'
 /** Public room events from `/topic/rooms/{code}` that the lobby cares about (WEBSOCKET.md). */
 export type RoomEvent =
   | { type: 'PLAYER_JOINED'; payload: { player: Player } }
-  | { type: 'PLAYER_LEFT'; payload: { playerId: string; newHostId?: string } }
+  | { type: 'PLAYER_LEFT'; payload: { playerId: string; newHostId: string | null } }
   | { type: 'PLAYER_CONNECTION'; payload: { playerId: string; connected: boolean } }
   | { type: 'SETTINGS_UPDATED'; payload: { settings: RoomSettings } }
   | { type: 'GAME_STARTED'; payload: unknown }

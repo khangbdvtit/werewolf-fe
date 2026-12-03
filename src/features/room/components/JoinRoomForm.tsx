@@ -1,5 +1,8 @@
 import { useState, type SubmitEvent } from 'react'
 import { useNavigate } from 'react-router'
+import { Button } from '@/components/ui/button'
+import { Input } from '@/components/ui/input'
+import { Label } from '@/components/ui/label'
 import { parseRoomInput } from '../lib/parse-room-input'
 
 const ERROR_MESSAGES = {
@@ -24,11 +27,9 @@ export function JoinRoomForm() {
 
   return (
     <form onSubmit={handleSubmit} noValidate className="flex w-full max-w-md flex-col gap-2">
-      <label htmlFor="room-input" className="text-sm font-medium">
-        Mã phòng hoặc link mời
-      </label>
+      <Label htmlFor="room-input">Mã phòng hoặc link mời</Label>
       <div className="flex gap-2">
-        <input
+        <Input
           id="room-input"
           value={value}
           onChange={(e) => {
@@ -38,14 +39,11 @@ export function JoinRoomForm() {
           placeholder="Nhập mã phòng hoặc dán link mời"
           aria-invalid={error !== null}
           aria-describedby={error ? 'room-input-error' : undefined}
-          className="min-w-0 flex-1 rounded-md border border-input bg-card px-3 py-2 outline-none focus-visible:ring-2 focus-visible:ring-ring"
+          className="h-11 flex-1 bg-card"
         />
-        <button
-          type="submit"
-          className="shrink-0 rounded-md bg-primary px-4 py-2 font-medium whitespace-nowrap text-primary-foreground hover:opacity-90 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
-        >
+        <Button type="submit" className="h-11">
           Vào phòng
-        </button>
+        </Button>
       </div>
       {error && (
         <p id="room-input-error" role="alert" className="text-sm text-destructive">

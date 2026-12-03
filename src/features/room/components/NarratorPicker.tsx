@@ -1,38 +1,45 @@
-import type { Player } from '../api'
+import { Label } from '@/components/ui/label'
+import { NativeSelect, NativeSelectOption } from '@/components/ui/native-select'
+import type { Narrator, Player } from '../api'
 
-/** AUTO = the system narrates in text; RANDOM = draw a player; otherwise a player id. */
-export type NarratorChoice = 'AUTO' | 'RANDOM' | (string & {})
+/** Select value: 'AUTO', 'RANDOM' or a player id (mode PLAYER). */
+const toValue = (n: Narrator) => (n.mode === 'PLAYER' ? (n.playerId ?? '') : n.mode)
+const toNarrator = (value: string): Narrator =>
+  value === 'AUTO' || value === 'RANDOM'
+    ? { mode: value, playerId: null }
+    : { mode: 'PLAYER', playerId: value }
 
 export function NarratorPicker({
   players,
   value,
+  disabled,
   onChange,
 }: {
   players: Player[]
-  value: NarratorChoice
-  onChange: (value: NarratorChoice) => void
+  value: Narrator
+  disabled?: boolean
+  onChange: (value: Narrator) => void
 }) {
   return (
     <div className="flex flex-col gap-1">
-      <label htmlFor="narrator" className="text-sm font-medium">
-        Quản trò
-      </label>
-      <select
+      <Label htmlFor="narrator">Quản trò</Label>
+      <NativeSelect
         id="narrator"
-        value={value}
+        value={toValue(value)}
+        disabled={disabled}
         onChange={(e) => {
-          onChange(e.target.value)
+          onChange(toNarrator(e.target.value))
         }}
-        className="min-h-11 rounded-md border border-input bg-card px-3 py-2"
+        className="h-11 bg-card"
       >
-        <option value="AUTO">Tự động (hệ thống dẫn bằng chữ)</option>
-        <option value="RANDOM">Bốc thăm ngẫu nhiên</option>
+        <NativeSelectOption value="AUTO">Tự động (hệ thống dẫn bằng chữ)</NativeSelectOption>
+        <NativeSelectOption value="RANDOM">Bốc thăm ngẫu nhiên</NativeSelectOption>
         {players.map((p) => (
-          <option key={p.id} value={p.id}>
+          <NativeSelectOption key={p.id} value={p.id}>
             {p.displayName}
-          </option>
+          </NativeSelectOption>
         ))}
-      </select>
+      </NativeSelect>
     </div>
   )
 }
