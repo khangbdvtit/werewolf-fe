@@ -9,8 +9,16 @@ import { safeNext } from '../lib/safe-next'
 const NAME_MIN = 2
 const NAME_MAX = 24 // REST.md: displayName 2–24 chars
 
-function mockGoogleName() {
-  return `Google ${String(Math.floor(1000 + Math.random() * 9000))}`
+const MOCK_SUB_KEY = 'werewolf-mock-google-sub'
+
+/** BE mock token `mock:<sub>:<displayName>`; the sub is kept per browser so it stays the same user. */
+function mockGoogleToken() {
+  let sub = localStorage.getItem(MOCK_SUB_KEY)
+  if (!sub) {
+    sub = crypto.randomUUID().slice(0, 8)
+    localStorage.setItem(MOCK_SUB_KEY, sub)
+  }
+  return `mock:${sub}:Google ${sub.slice(0, 4)}`
 }
 
 export function LoginPage() {
@@ -44,8 +52,7 @@ export function LoginPage() {
             type="button"
             disabled={login.isPending}
             onClick={() => {
-              // shortcut: mock signs in through the guest endpoint; remove once VITE_GOOGLE_CLIENT_ID is set.
-              login.mutate(() => loginAsGuest(mockGoogleName()))
+              login.mutate(() => loginWithGoogle(mockGoogleToken()))
             }}
             className="min-h-11 rounded-md border border-input px-4 py-2 font-medium hover:bg-secondary disabled:opacity-50"
           >

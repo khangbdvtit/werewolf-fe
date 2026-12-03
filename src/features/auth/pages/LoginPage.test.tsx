@@ -49,13 +49,16 @@ describe('LoginPage', () => {
     expect(fetch).not.toHaveBeenCalled()
   })
 
-  it('mock Google button signs in without a Google key', async () => {
-    mockFetch({ 'POST /auth/guest': { body: session('Google 1234') } })
+  it('mock Google button sends a BE mock token and keeps the same sub', async () => {
+    const fetch = mockFetch({ 'POST /auth/google': { body: session('Google 1234') } })
     const router = renderLogin()
     await userEvent.click(screen.getByRole('button', { name: /google \(mock\)/i }))
     await waitFor(() => {
       expect(router.state.location.pathname).toBe('/r/ABC123')
     })
+    const { idToken } = JSON.parse(fetch.mock.calls[0]?.[1]?.body as string) as { idToken: string }
+    const sub = localStorage.getItem('werewolf-mock-google-sub') ?? ''
+    expect(idToken).toBe(`mock:${sub}:Google ${sub.slice(0, 4)}`)
   })
 })
 
