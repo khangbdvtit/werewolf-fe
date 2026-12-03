@@ -8,13 +8,13 @@ const WS_URL = `${env.apiUrl.replace(/^http/, 'ws')}/ws`
 
 /**
  * Subscribes to `/topic/rooms/{code}` and feeds events into the room store.
- * `onReconnect` runs after every reconnect so the caller can reload the room.
+ * `onSubscribed` runs after every (re)subscribe so the caller can reload the room: events sent
+ * between the REST join and the subscription (or while disconnected) would otherwise be missed.
  * Only members may subscribe, so pass `enabled` once the REST join has succeeded.
  */
-export function useRoomEvents(code: string, enabled: boolean, onReconnect: () => void) {
+export function useRoomEvents(code: string, enabled: boolean, onSubscribed: () => void) {
   useEffect(() => {
     if (!enabled) return
-    let connectedBefore = false
     const client = new Client({
       brokerURL: WS_URL,
       heartbeatIncoming: 10_000,
@@ -29,14 +29,13 @@ export function useRoomEvents(code: string, enabled: boolean, onReconnect: () =>
             .getState()
             .applyEvent(JSON.parse(message.body) as { type: string; payload: unknown })
         })
-        // shortcut: reload the whole room after a reconnect instead of tracking `seq` gaps; switch to /sync once the game screen needs it.
-        if (connectedBefore) onReconnect()
-        connectedBefore = true
+        // shortcut: reload the whole room instead of tracking `seq` gaps; switch to /sync once the game screen needs it.
+        onSubscribed()
       },
     })
     client.activate()
     return () => {
       void client.deactivate()
     }
-  }, [code, enabled, onReconnect])
+  }, [code, enabled, onSubscribed])
 }
