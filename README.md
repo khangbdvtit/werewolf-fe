@@ -13,34 +13,26 @@ Frontend cho game Ma Sói online (8–20 người, voice/video).
 
 ## Bắt đầu
 
-Yêu cầu Node.js 22+.
-
-**Cách nhanh nhất (Windows):** bấm đúp `scripts\dev.cmd`, hoặc chạy `npm run dev:local` ở mọi hệ điều hành.
-Script sẽ kiểm tra Node 22+, tạo `.env` từ `.env.example` nếu chưa có, chạy `npm install` nếu chưa có `node_modules`, rồi mở dev server ở http://localhost:5173.
-Mặc định FE gọi BE ở `http://localhost:8080` và dùng Google mock. Hãy chạy werewolf-be trước (xem README của BE).
-
-Làm tay:
+Yêu cầu Node.js 22+. Chạy werewolf-be trước (mặc định FE gọi `http://localhost:8080` và dùng Google mock). Muốn đổi thì chép `.env.example` thành `.env` rồi sửa.
 
 ```bash
 npm install
-cp .env.example .env   # Windows: copy .env.example .env
-npm run dev            # http://localhost:5173
+npm run dev   # http://localhost:5173
 ```
 
 ## Scripts
 
-| Lệnh                   | Việc làm                                                       |
-| ---------------------- | -------------------------------------------------------------- |
-| `npm run dev`          | Chạy dev server                                                |
-| `npm run dev:local`    | Kiểm tra Node, tạo `.env`, cài package nếu thiếu, rồi chạy dev |
-| `npm run build`        | Type-check + build production                                  |
-| `npm run preview`      | Xem bản build                                                  |
-| `npm test`             | Chạy test một lần                                              |
-| `npm run test:watch`   | Test ở chế độ watch                                            |
-| `npm run lint`         | ESLint                                                         |
-| `npm run typecheck`    | Chỉ type-check                                                 |
-| `npm run format`       | Prettier ghi đè                                                |
-| `npm run format:check` | Prettier kiểm tra                                              |
+| Lệnh                   | Việc làm                      |
+| ---------------------- | ----------------------------- |
+| `npm run dev`          | Chạy dev server               |
+| `npm run build`        | Type-check + build production |
+| `npm run preview`      | Xem bản build                 |
+| `npm test`             | Chạy test một lần             |
+| `npm run test:watch`   | Test ở chế độ watch           |
+| `npm run lint`         | ESLint                        |
+| `npm run typecheck`    | Chỉ type-check                |
+| `npm run format`       | Prettier ghi đè               |
+| `npm run format:check` | Prettier kiểm tra             |
 
 Thêm component shadcn: `npx shadcn@latest add button`.
 
