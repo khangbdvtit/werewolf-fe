@@ -1,0 +1,116 @@
+/*
+ * Werewolf (Ma sói) — design tokens.
+ * Owner: UI/UX Designer. Spec: docs/design/README.md
+ *
+ * Theme = game phase, set on <html data-phase="night|day">.
+ * Night is the default (also used for home/lobby). Day is the warm "parchment" theme.
+ * Variable names for the base layer follow shadcn/ui so its components work unchanged.
+ * Colors are hex; every text/background pair below is checked >= 4.5:1 (WCAG AA).
+ */
+
+:root,
+[data-phase='night'] {
+  color-scheme: dark;
+
+  /* shadcn/ui base */
+  --background: #0d0f1e; /* ink night sky */
+  --foreground: #e8e6f0; /* moonlit paper, 15.4:1 */
+  --card: #171a30;
+  --card-foreground: #e8e6f0;
+  --popover: #1c2038;
+  --popover-foreground: #e8e6f0;
+  --primary: #f2a93b; /* lantern ember — main action */
+  --primary-foreground: #1a1206; /* 9.3:1 on primary */
+  --secondary: #252a48;
+  --secondary-foreground: #e8e6f0;
+  --muted: #1c2038;
+  --muted-foreground: #9a98b5; /* 6.1:1 on card */
+  --accent: #2b3157;
+  --accent-foreground: #e8e6f0;
+  --destructive: #b3263a; /* blood — kill, eliminate, leave */
+  --destructive-foreground: #ffffff;
+  --border: #2b3052;
+  --input: #2b3052;
+  --ring: #f2a93b;
+
+  /* game semantics */
+  --wolf: #f0525f; /* wolf team text/icon, 5.5:1 */
+  --wolf-surface: #3a1520;
+  --village: #5bc99a; /* villager team, 9.3:1 */
+  --village-surface: #10322a;
+  --neutral-team: #b79cff; /* solo/third-party roles */
+  --neutral-surface: #2a2148;
+  --moon: #7fa8ff; /* info, links, "you" marker */
+  --speaking: #5bc99a; /* active-speaker ring */
+  --dead: #4a4d66; /* eliminated tile overlay tint */
+  --vote: #f2a93b; /* vote chips / tally bars */
+  --phase-glow: radial-gradient(120% 80% at 50% -10%, #2a2f63 0%, transparent 60%);
+}
+
+[data-phase='day'] {
+  color-scheme: light;
+
+  --background: #f5eedf; /* parchment */
+  --foreground: #2a2118; /* 13.7:1 */
+  --card: #fbf7ee;
+  --card-foreground: #2a2118;
+  --popover: #ffffff;
+  --popover-foreground: #2a2118;
+  --primary: #9a5a0c; /* burnt amber */
+  --primary-foreground: #ffffff; /* 5.5:1 */
+  --secondary: #ebe1cc;
+  --secondary-foreground: #2a2118;
+  --muted: #ebe1cc;
+  --muted-foreground: #6b5d4c; /* 5.5:1 */
+  --accent: #e4d6b8;
+  --accent-foreground: #2a2118;
+  --destructive: #a51f30;
+  --destructive-foreground: #ffffff;
+  --border: #d9cbb0;
+  --input: #d9cbb0;
+  --ring: #9a5a0c;
+
+  --wolf: #a51f30;
+  --wolf-surface: #f6dcdc;
+  --village: #1f7a52;
+  --village-surface: #dcefe4;
+  --neutral-team: #5b3fb0;
+  --neutral-surface: #e7e0f7;
+  --moon: #2f5bb8;
+  --speaking: #1f7a52;
+  --dead: #b8ad99;
+  --vote: #9a5a0c;
+  --phase-glow: radial-gradient(120% 80% at 50% -10%, #fff3cf 0%, transparent 60%);
+}
+
+:root {
+  /* type — both families cover Vietnamese diacritics (Google Fonts) */
+  --font-ui: 'Be Vietnam Pro', system-ui, sans-serif;
+  --font-title: 'Lora', Georgia, serif; /* titles, role names, phase banners only */
+
+  /* radius */
+  --radius: 0.75rem; /* shadcn reads this */
+  --card-radius: 1rem; /* role card */
+  --tile-radius: 0.875rem; /* video tile */
+
+  /* motion */
+  --ease-standard: cubic-bezier(0.22, 1, 0.36, 1);
+  --dur-fast: 120ms;
+  --dur-base: 220ms;
+  --dur-phase: 900ms; /* night <-> day crossfade */
+
+  /* layout */
+  --tile-gap: 0.5rem;
+  --tile-aspect: 4 / 3;
+  --header-h: 3.5rem;
+  --action-bar-h: 4.5rem; /* bottom bar on mobile, thumb zone */
+  --touch-min: 2.75rem; /* 44px */
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --dur-fast: 0ms;
+    --dur-base: 0ms;
+    --dur-phase: 0ms;
+  }
+}

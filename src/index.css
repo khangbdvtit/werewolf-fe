@@ -1,0 +1,10 @@
+@import 'tailwindcss';
+@import 'tw-animate-css';
+@import './styles/tokens/tokens.css';
+@import './styles/tokens/theme.css';
+
+@layer base {
+  body {
+    @apply bg-background text-foreground antialiased;
+  }
+}
