@@ -52,12 +52,13 @@ src/
   styles/tokens/     design tokens (do Designer quản lý)
 ```
 
-Route (theo ADR-0007): `/` trang chủ, `/r/:code` phòng chờ / link mời, `/r/:code/play` ván chơi. Mã phòng theo ADR-0009 (6 ký tự Crockford Base32).
+Route (theo ADR-0007): `/` trang chủ, `/login?next=…`, `/new` tạo phòng, `/r/:code` phòng chờ / link mời, `/r/:code/play` ván chơi. Mã phòng theo ADR-0009 (6 ký tự Crockford Base32).
 
 ## Biến môi trường
 
-| Biến                    | Ý nghĩa                          |
-| ----------------------- | -------------------------------- |
-| `VITE_API_URL`          | URL của werewolf-be              |
-| `VITE_GOOGLE_CLIENT_ID` | OAuth Client ID (Web) của Google |
-| `VITE_LIVEKIT_URL`      | URL server LiveKit               |
+| Biến                    | Ý nghĩa                                                                                              |
+| ----------------------- | ---------------------------------------------------------------------------------------------------- |
+| `VITE_API_URL`          | URL của werewolf-be                                                                                  |
+| `VITE_GOOGLE_CLIENT_ID` | OAuth Client ID (Web) của Google                                                                     |
+| `VITE_GOOGLE_AUTH_MOCK` | `true` (mặc định): nút Google đăng nhập user giả qua endpoint khách. Đặt `false` khi đã có Client ID |
+| `VITE_LIVEKIT_URL`      | URL server LiveKit                                                                                   |
