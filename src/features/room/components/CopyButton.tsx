@@ -1,5 +1,6 @@
 import { Check, Copy } from 'lucide-react'
 import { useEffect, useState } from 'react'
+import { Button } from '@/components/ui/button'
 
 export function CopyButton({ text, label }: { text: string; label: string }) {
   const [state, setState] = useState<'idle' | 'copied' | 'failed'>('idle')
@@ -15,8 +16,10 @@ export function CopyButton({ text, label }: { text: string; label: string }) {
   }, [state])
 
   return (
-    <button
+    <Button
       type="button"
+      variant="outline"
+      className="h-11"
       onClick={() => {
         navigator.clipboard.writeText(text).then(
           () => {
@@ -27,16 +30,11 @@ export function CopyButton({ text, label }: { text: string; label: string }) {
           },
         )
       }}
-      className="inline-flex min-h-11 items-center gap-2 rounded-md border border-input px-4 py-2 font-medium hover:bg-secondary"
     >
-      {state === 'copied' ? (
-        <Check className="size-4" aria-hidden />
-      ) : (
-        <Copy className="size-4" aria-hidden />
-      )}
+      {state === 'copied' ? <Check aria-hidden /> : <Copy aria-hidden />}
       <span aria-live="polite">
         {state === 'copied' ? 'Đã sao chép' : state === 'failed' ? 'Không sao chép được' : label}
       </span>
-    </button>
+    </Button>
   )
 }

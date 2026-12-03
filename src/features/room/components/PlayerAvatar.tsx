@@ -1,3 +1,4 @@
+import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar'
 import { cn } from '@/lib/utils'
 
 function initials(name: string) {
@@ -18,14 +19,12 @@ export function PlayerAvatar({
   url: string | null
   className?: string
 }) {
-  const base = cn('size-12 shrink-0 rounded-full', className)
-  if (url) return <img src={url} alt="" className={cn(base, 'object-cover')} />
   return (
-    <span
-      aria-hidden
-      className={cn(base, 'flex items-center justify-center bg-secondary font-semibold')}
-    >
-      {initials(name)}
-    </span>
+    <Avatar className={cn('size-12', className)}>
+      {url && <AvatarImage src={url} alt="" />}
+      <AvatarFallback aria-hidden className="bg-secondary font-semibold text-foreground">
+        {initials(name)}
+      </AvatarFallback>
+    </Avatar>
   )
 }

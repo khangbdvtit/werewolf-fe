@@ -3,6 +3,9 @@
 @import './styles/tokens/tokens.css';
 @import './styles/tokens/theme.css';
 
+/* shadcn `dark:` styles follow the game phase: night (default) is dark, day is light. */
+@custom-variant dark (&:where(:root:not([data-phase='day']) *));
+
 @layer base {
   body {
     @apply bg-background text-foreground antialiased;
