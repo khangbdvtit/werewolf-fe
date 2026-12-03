@@ -37,6 +37,8 @@
   --color-speaking: var(--speaking);
   --color-dead: var(--dead);
   --color-vote: var(--vote);
+  --color-silenced: var(--silenced);
+  --color-silenced-surface: var(--silenced-surface);
 
   --font-sans: var(--font-ui);
   --font-display: var(--font-title);

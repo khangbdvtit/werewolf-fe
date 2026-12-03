@@ -85,6 +85,7 @@
 
       /* ---- Thẻ ---- */
       .rc {
+        container-type: inline-size;
         width: min(100%, 320px);
         aspect-ratio: 5/7;
         perspective: 1200px;
@@ -223,6 +224,10 @@
         color: var(--rc-village);
         background: var(--rc-village-bg);
       }
+      .rc__name--long {
+        font-size: 19px;
+        letter-spacing: 0.08em;
+      }
       .rc__back .rc__name {
         margin-top: 10px;
       }
@@ -251,7 +256,7 @@
       }
       .rc__sec p {
         margin: 0;
-        font-size: 12px;
+        font-size: clamp(11px, 3.75cqw, 12px);
         line-height: 1.5;
       }
       .rc__sec b {
@@ -351,11 +356,22 @@
           "name": "Ma sói",
           "faction": "Phe Ma Sói",
           "team": "wolf",
-          "art": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 320 360\" role=\"img\" aria-label=\"Ma sói hú dưới trăng\" preserveAspectRatio=\"xMidYMin slice\">\n<defs>\n<radialGradient id=\"skyw\" cx=\"50%\" cy=\"38%\" r=\"75%\"><stop offset=\"0\" stop-color=\"#241a5e\"/><stop offset=\"1\" stop-color=\"#0c0a1f\"/><\/radialGradient>\n<radialGradient id=\"gloww\" cx=\"50%\" cy=\"50%\" r=\"50%\"><stop offset=\".7\" stop-color=\"#f5b82e\" stop-opacity=\".35\"/><stop offset=\"1\" stop-color=\"#f5b82e\" stop-opacity=\"0\"/><\/radialGradient>\n<clipPath id=\"mcw\"><circle cx=\"160\" cy=\"150\" r=\"128\"/><\/clipPath>\n<\/defs>\n<rect width=\"320\" height=\"360\" fill=\"url(#skyw)\"/>\n<circle cx=\"160\" cy=\"150\" r=\"160\" fill=\"url(#gloww)\"/>\n<circle cx=\"160\" cy=\"150\" r=\"128\" fill=\"#f5b82e\"/>\n<g clip-path=\"url(#mcw)\" fill=\"#ffd24d\" opacity=\".75\"><path d=\"M60 70c30-30 70-40 100-38-10 22-40 36-60 48-14 8-30 6-40-10z\"/><path d=\"M214 40c30 12 54 40 60 74-24-6-46-22-54-44-4-10-6-20-6-30z\"/><path d=\"M250 180c14 8 22 24 20 44-14-4-24-16-26-30 0-6 2-10 6-14z\"/><\/g>\n<g clip-path=\"url(#mcw)\" fill=\"#d99a14\" opacity=\".55\"><ellipse cx=\"96\" cy=\"190\" rx=\"22\" ry=\"12\"/><ellipse cx=\"228\" cy=\"96\" rx=\"14\" ry=\"8\"/><ellipse cx=\"112\" cy=\"110\" rx=\"9\" ry=\"5\"/><\/g>\n<g fill=\"#0a0818\"><path d=\"M0 360V300l14-30 8 14 12-40 14 44 10-18 12 30v60z\"/><path d=\"M320 360V292l-12-26-8 14-12-44-14 46-10-16-10 34v60z\"/><\/g>\n<path fill=\"#0a0818\" d=\"M228 32 L238 40 L234 54 L230 46 L224 58 L220 52 L208 64 L196 74 L198 82 L222 78 L246 70 L248 74 L240 84 L214 96 L202 104 L208 122 L224 150 L244 176 L262 196 L284 226 L292 252 L300 266 L290 266 L290 280 L280 268 L274 276 L266 254 L250 238 L246 256 L268 288 L262 330 L270 360 L100 360 L98 330 L104 292 L96 254 L104 222 L84 216 L102 202 L90 192 L106 178 L94 170 L116 158 L106 148 L128 140 L118 130 L142 122 L132 110 L154 102 L152 80 L138 32 L176 62 Z\"/>\n<path fill=\"#f5b82e\" d=\"M194 60 L206 58 L200 66 Z\"/>\n<\/svg>",
+          "art": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 320 360\" role=\"img\" aria-label=\"Ma sói hú dưới trăng\" preserveAspectRatio=\"xMidYMin slice\">\n<defs>\n<radialGradient id=\"skyw\" cx=\"50%\" cy=\"38%\" r=\"75%\"><stop offset=\"0\" stop-color=\"#241a5e\"/><stop offset=\"1\" stop-color=\"#0c0a1f\"/><\/radialGradient>\n<radialGradient id=\"gloww\" cx=\"50%\" cy=\"50%\" r=\"50%\"><stop offset=\".7\" stop-color=\"#f5b82e\" stop-opacity=\".35\"/><stop offset=\"1\" stop-color=\"#f5b82e\" stop-opacity=\"0\"/><\/radialGradient>\n<clipPath id=\"mcw\"><circle cx=\"160\" cy=\"150\" r=\"128\"/><\/clipPath>\n<\/defs>\n<rect width=\"320\" height=\"360\" fill=\"url(#skyw)\"/>\n<circle cx=\"160\" cy=\"150\" r=\"160\" fill=\"url(#gloww)\"/>\n<circle cx=\"160\" cy=\"150\" r=\"128\" fill=\"#f5b82e\"/>\n<g clip-path=\"url(#mcw)\" fill=\"#ffd24d\" opacity=\".75\"><path d=\"M60 70c30-30 70-40 100-38-10 22-40 36-60 48-14 8-30 6-40-10z\"/><path d=\"M214 40c30 12 54 40 60 74-24-6-46-22-54-44-4-10-6-20-6-30z\"/><path d=\"M250 180c14 8 22 24 20 44-14-4-24-16-26-30 0-6 2-10 6-14z\"/><\/g>\n<g clip-path=\"url(#mcw)\" fill=\"#d99a14\" opacity=\".55\"><ellipse cx=\"96\" cy=\"190\" rx=\"22\" ry=\"12\"/><ellipse cx=\"228\" cy=\"96\" rx=\"14\" ry=\"8\"/><ellipse cx=\"112\" cy=\"110\" rx=\"9\" ry=\"5\"/><\/g>\n<g fill=\"#0a0818\"><path d=\"M0 360V300l14-30 8 14 12-40 14 44 10-18 12 30v60z\"/><path d=\"M320 360V292l-12-26-8 14-12-44-14 46-10-16-10 34v60z\"/><\/g>\n<path fill=\"#0a0818\" d=\"M193 84 L204 106 L204 92 L214 103 L218 128 L222 115 L229 128 L231 154 L236 142 L243 157 L245 184 L250 172 L257 188 L257 215 L263 204 L267 214 L269 223 L268 232 L265 239 L261 247 L254 256 L243 266 L243 280 L236 272 L232 286 L226 273 L221 284 L214 268 L220 254 L227 246 L233 237 L237 228 L240 218 L239 208 L236 198 L229 186 L226 200 L224 213 L222 226 L221 239 L221 251 L222 262 L224 277 L229 292 L234 307 L239 323 L243 341 L247 360 L106 360 L103 345 L101 330 L100 315 L102 301 L105 286 L112 272 L117 262 L121 254 L124 246 L126 239 L127 232 L126 226 L114 224 L101 224 L85 226 L96 214 L80 210 L94 202 L83 194 L105 196 L110 193 L115 189 L120 185 L124 180 L128 175 L130 168 L126 147 L123 159 L118 149 L120 129 L114 139 L113 128 L123 112 L113 118 L117 108 L132 96 L152 92 Z\"/>\n<g transform=\"translate(170,98) rotate(56) scale(0.92)\"><path fill=\"#0a0818\" d=\"M-84-20L-14-34L-6-36L12-62L32-30C48-14 46 20 32 40C20 54 0 58-22 54L-54 40L-66 28L-16 14L-12 6L-26 4L-33 12L-42 4L-58 4L-63 11L-70 3L-84 2C-92 0-94-12-84-20Z\"/><path fill=\"#f5b82e\" d=\"M-26-26L-8-28L-18-17Z\"/><\/g>\n<\/svg>",
           "line": "Săn mồi trong bóng tối, giả làm dân lành dưới ánh ngày.",
           "night": "Mỗi đêm, bạn thức dậy cùng đồng bọn, nhận diện nhau trong bóng tối và thống nhất chọn **1 nạn nhân** để hạ sát.",
           "win": "Giành chiến thắng khi số **Ma Sói bằng hoặc nhiều hơn** tổng số Dân Làng còn sống sót.",
-          "tactic": "Ban ngày hãy hòa nhập như một dân làng vô tội, dẫn dắt thảo luận khéo léo và ưu tiên loại bỏ **Tiên Tri** hoặc **Bác Sĩ**."
+          "tactic": "Ban ngày hãy hòa nhập như một dân làng vô tội, dẫn dắt thảo luận khéo léo và ưu tiên loại bỏ **Tiên Tri** hoặc **Bảo Vệ**."
+        },
+        {
+          "id": "cursed",
+          "name": "Sói nguyền",
+          "faction": "Phe Ma Sói",
+          "team": "wolf",
+          "art": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 320 360\" role=\"img\" aria-label=\"Sói nguyền (hình tạm)\" preserveAspectRatio=\"xMidYMin slice\">\n<defs>\n<radialGradient id=\"skyc\" cx=\"50%\" cy=\"38%\" r=\"75%\"><stop offset=\"0\" stop-color=\"#241a5e\"/><stop offset=\"1\" stop-color=\"#0c0a1f\"/><\/radialGradient>\n<radialGradient id=\"glowc\" cx=\"50%\" cy=\"50%\" r=\"50%\"><stop offset=\".7\" stop-color=\"#f5b82e\" stop-opacity=\".35\"/><stop offset=\"1\" stop-color=\"#f5b82e\" stop-opacity=\"0\"/><\/radialGradient>\n<clipPath id=\"mcc\"><circle cx=\"160\" cy=\"150\" r=\"128\"/><\/clipPath>\n<\/defs>\n<rect width=\"320\" height=\"360\" fill=\"url(#skyc)\"/>\n<circle cx=\"160\" cy=\"150\" r=\"160\" fill=\"url(#glowc)\"/>\n<circle cx=\"160\" cy=\"150\" r=\"128\" fill=\"#f5b82e\"/>\n<g clip-path=\"url(#mcc)\" fill=\"#ffd24d\" opacity=\".75\"><path d=\"M60 70c30-30 70-40 100-38-10 22-40 36-60 48-14 8-30 6-40-10z\"/><path d=\"M214 40c30 12 54 40 60 74-24-6-46-22-54-44-4-10-6-20-6-30z\"/><path d=\"M250 180c14 8 22 24 20 44-14-4-24-16-26-30 0-6 2-10 6-14z\"/><\/g>\n<g clip-path=\"url(#mcc)\" fill=\"#d99a14\" opacity=\".55\"><ellipse cx=\"96\" cy=\"190\" rx=\"22\" ry=\"12\"/><ellipse cx=\"228\" cy=\"96\" rx=\"14\" ry=\"8\"/><ellipse cx=\"112\" cy=\"110\" rx=\"9\" ry=\"5\"/><\/g>\n<g fill=\"#0a0818\"><path d=\"M0 360V300l14-30 8 14 12-40 14 44 10-18 12 30v60z\"/><path d=\"M320 360V292l-12-26-8 14-12-44-14 46-10-16-10 34v60z\"/><\/g>\n<g fill=\"#0a0818\"><path d=\"M160 130 C200 130 226 168 220 196 C216 218 190 214 160 214 C130 214 104 218 100 196 C94 168 120 130 160 130 Z\"/><ellipse cx=\"102\" cy=\"136\" rx=\"16\" ry=\"23\" transform=\"rotate(-24 102 136)\"/><ellipse cx=\"136\" cy=\"102\" rx=\"16\" ry=\"25\" transform=\"rotate(-8 136 102)\"/><ellipse cx=\"184\" cy=\"102\" rx=\"16\" ry=\"25\" transform=\"rotate(8 184 102)\"/><ellipse cx=\"218\" cy=\"136\" rx=\"16\" ry=\"23\" transform=\"rotate(24 218 136)\"/><\/g><path fill=\"#f5b82e\" d=\"M206 214 a34 34 0 1 0 8 -46 a26 26 0 0 1 -8 46z\" opacity=\"0\"/>\n<\/svg>",
+          "line": "Một vết cắn đủ kéo cả làng vào bóng tối.",
+          "night": "Bạn thức dậy cùng bầy Sói. **Một lần duy nhất trong ván**, thay vì giết nạn nhân đêm đó, bạn có thể **nguyền** họ: người này không chết mà trở thành Ma Sói.",
+          "win": "Giành chiến thắng khi số **Ma Sói bằng hoặc nhiều hơn** tổng số Dân Làng còn sống sót.",
+          "tactic": "Giữ lời nguyền cho lúc làng bắt đầu nghi ngờ bạn. Nguyền một người **có vai trò mạnh** sẽ lật cả thế trận."
         },
         {
           "id": "seer",
@@ -369,15 +385,48 @@
           "tactic": "Đừng lộ diện quá sớm. Chia sẻ thông tin vừa đủ để dẫn dắt làng mà **không thành mục tiêu** của Ma Sói."
         },
         {
-          "id": "doctor",
-          "name": "Bác sĩ",
+          "id": "guard",
+          "name": "Bảo vệ",
           "faction": "Phe Dân Làng",
           "team": "village",
-          "art": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 320 360\" role=\"img\" aria-label=\"Bác sĩ (hình tạm)\" preserveAspectRatio=\"xMidYMin slice\">\n<defs>\n<radialGradient id=\"skyd\" cx=\"50%\" cy=\"38%\" r=\"75%\"><stop offset=\"0\" stop-color=\"#241a5e\"/><stop offset=\"1\" stop-color=\"#0c0a1f\"/><\/radialGradient>\n<radialGradient id=\"glowd\" cx=\"50%\" cy=\"50%\" r=\"50%\"><stop offset=\".7\" stop-color=\"#f5b82e\" stop-opacity=\".35\"/><stop offset=\"1\" stop-color=\"#f5b82e\" stop-opacity=\"0\"/><\/radialGradient>\n<clipPath id=\"mcd\"><circle cx=\"160\" cy=\"150\" r=\"128\"/><\/clipPath>\n<\/defs>\n<rect width=\"320\" height=\"360\" fill=\"url(#skyd)\"/>\n<circle cx=\"160\" cy=\"150\" r=\"160\" fill=\"url(#glowd)\"/>\n<circle cx=\"160\" cy=\"150\" r=\"128\" fill=\"#f5b82e\"/>\n<g clip-path=\"url(#mcd)\" fill=\"#ffd24d\" opacity=\".75\"><path d=\"M60 70c30-30 70-40 100-38-10 22-40 36-60 48-14 8-30 6-40-10z\"/><path d=\"M214 40c30 12 54 40 60 74-24-6-46-22-54-44-4-10-6-20-6-30z\"/><path d=\"M250 180c14 8 22 24 20 44-14-4-24-16-26-30 0-6 2-10 6-14z\"/><\/g>\n<g clip-path=\"url(#mcd)\" fill=\"#d99a14\" opacity=\".55\"><ellipse cx=\"96\" cy=\"190\" rx=\"22\" ry=\"12\"/><ellipse cx=\"228\" cy=\"96\" rx=\"14\" ry=\"8\"/><ellipse cx=\"112\" cy=\"110\" rx=\"9\" ry=\"5\"/><\/g>\n<g fill=\"#0a0818\"><path d=\"M0 360V300l14-30 8 14 12-40 14 44 10-18 12 30v60z\"/><path d=\"M320 360V292l-12-26-8 14-12-44-14 46-10-16-10 34v60z\"/><\/g>\n<path fill=\"#0a0818\" d=\"M136 90h48v52h52v48h-52v52h-48v-52H84v-48h52z\"/><path fill=\"#f5b82e\" d=\"M154 112h12v38h38v12h-38v38h-12v-38h-38v-12h38z\"/>\n<\/svg>",
-          "line": "Đêm đêm cứu một mạng người khỏi nanh sói.",
+          "art": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 320 360\" role=\"img\" aria-label=\"Bảo vệ (hình tạm)\" preserveAspectRatio=\"xMidYMin slice\">\n<defs>\n<radialGradient id=\"skyg\" cx=\"50%\" cy=\"38%\" r=\"75%\"><stop offset=\"0\" stop-color=\"#241a5e\"/><stop offset=\"1\" stop-color=\"#0c0a1f\"/><\/radialGradient>\n<radialGradient id=\"glowg\" cx=\"50%\" cy=\"50%\" r=\"50%\"><stop offset=\".7\" stop-color=\"#f5b82e\" stop-opacity=\".35\"/><stop offset=\"1\" stop-color=\"#f5b82e\" stop-opacity=\"0\"/><\/radialGradient>\n<clipPath id=\"mcg\"><circle cx=\"160\" cy=\"150\" r=\"128\"/><\/clipPath>\n<\/defs>\n<rect width=\"320\" height=\"360\" fill=\"url(#skyg)\"/>\n<circle cx=\"160\" cy=\"150\" r=\"160\" fill=\"url(#glowg)\"/>\n<circle cx=\"160\" cy=\"150\" r=\"128\" fill=\"#f5b82e\"/>\n<g clip-path=\"url(#mcg)\" fill=\"#ffd24d\" opacity=\".75\"><path d=\"M60 70c30-30 70-40 100-38-10 22-40 36-60 48-14 8-30 6-40-10z\"/><path d=\"M214 40c30 12 54 40 60 74-24-6-46-22-54-44-4-10-6-20-6-30z\"/><path d=\"M250 180c14 8 22 24 20 44-14-4-24-16-26-30 0-6 2-10 6-14z\"/><\/g>\n<g clip-path=\"url(#mcg)\" fill=\"#d99a14\" opacity=\".55\"><ellipse cx=\"96\" cy=\"190\" rx=\"22\" ry=\"12\"/><ellipse cx=\"228\" cy=\"96\" rx=\"14\" ry=\"8\"/><ellipse cx=\"112\" cy=\"110\" rx=\"9\" ry=\"5\"/><\/g>\n<g fill=\"#0a0818\"><path d=\"M0 360V300l14-30 8 14 12-40 14 44 10-18 12 30v60z\"/><path d=\"M320 360V292l-12-26-8 14-12-44-14 46-10-16-10 34v60z\"/><\/g>\n<path fill=\"#0a0818\" d=\"M160 60 L236 86 V150 C236 200 204 236 160 262 C116 236 84 200 84 150 V86 Z\"/><path fill=\"#f5b82e\" d=\"M160 84 L212 102 V150 C212 184 192 210 160 230 C128 210 108 184 108 150 V102 Z\"/><path fill=\"#0a0818\" d=\"M148 120 h24 v22 h22 v24 h-22 v22 h-24 v-22 h-22 v-24 h22 z\"/>\n<\/svg>",
+          "line": "Đêm đêm che chở một người khỏi nanh sói.",
           "night": "Mỗi đêm, bạn chọn **1 người** để bảo vệ: nếu bị Ma Sói tấn công, người đó vẫn sống sót. Bạn không được bảo vệ cùng một người 2 đêm liên tiếp.",
           "win": "Giành chiến thắng khi **toàn bộ Ma Sói** bị loại khỏi làng.",
           "tactic": "Đoán xem Ma Sói nhắm vào ai: thường là người nói chuẩn. **Giữ kín vai trò** để không thành mục tiêu."
+        },
+        {
+          "id": "witch",
+          "name": "Phù thủy",
+          "faction": "Phe Dân Làng",
+          "team": "village",
+          "art": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 320 360\" role=\"img\" aria-label=\"Phù thủy (hình tạm)\" preserveAspectRatio=\"xMidYMin slice\">\n<defs>\n<radialGradient id=\"skyx\" cx=\"50%\" cy=\"38%\" r=\"75%\"><stop offset=\"0\" stop-color=\"#241a5e\"/><stop offset=\"1\" stop-color=\"#0c0a1f\"/><\/radialGradient>\n<radialGradient id=\"glowx\" cx=\"50%\" cy=\"50%\" r=\"50%\"><stop offset=\".7\" stop-color=\"#f5b82e\" stop-opacity=\".35\"/><stop offset=\"1\" stop-color=\"#f5b82e\" stop-opacity=\"0\"/><\/radialGradient>\n<clipPath id=\"mcx\"><circle cx=\"160\" cy=\"150\" r=\"128\"/><\/clipPath>\n<\/defs>\n<rect width=\"320\" height=\"360\" fill=\"url(#skyx)\"/>\n<circle cx=\"160\" cy=\"150\" r=\"160\" fill=\"url(#glowx)\"/>\n<circle cx=\"160\" cy=\"150\" r=\"128\" fill=\"#f5b82e\"/>\n<g clip-path=\"url(#mcx)\" fill=\"#ffd24d\" opacity=\".75\"><path d=\"M60 70c30-30 70-40 100-38-10 22-40 36-60 48-14 8-30 6-40-10z\"/><path d=\"M214 40c30 12 54 40 60 74-24-6-46-22-54-44-4-10-6-20-6-30z\"/><path d=\"M250 180c14 8 22 24 20 44-14-4-24-16-26-30 0-6 2-10 6-14z\"/><\/g>\n<g clip-path=\"url(#mcx)\" fill=\"#d99a14\" opacity=\".55\"><ellipse cx=\"96\" cy=\"190\" rx=\"22\" ry=\"12\"/><ellipse cx=\"228\" cy=\"96\" rx=\"14\" ry=\"8\"/><ellipse cx=\"112\" cy=\"110\" rx=\"9\" ry=\"5\"/><\/g>\n<g fill=\"#0a0818\"><path d=\"M0 360V300l14-30 8 14 12-40 14 44 10-18 12 30v60z\"/><path d=\"M320 360V292l-12-26-8 14-12-44-14 46-10-16-10 34v60z\"/><\/g>\n<g fill=\"#0a0818\"><rect x=\"144\" y=\"52\" width=\"32\" height=\"16\" rx=\"3\"/><path d=\"M146 72 h28 v46 l52 96 a14 14 0 0 1 -12 22 h-108 a14 14 0 0 1 -12 -22 l52 -96 z\"/><\/g><path fill=\"#f5b82e\" d=\"M122 190 h76 l22 40 h-120 z\"/><g fill=\"#0a0818\"><circle cx=\"150\" cy=\"212\" r=\"6\"/><circle cx=\"176\" cy=\"200\" r=\"4\"/><\/g>\n<\/svg>",
+          "line": "Một bình cứu, một bình độc, và chỉ một lần dùng.",
+          "night": "Bạn có **2 bình thuốc, mỗi bình dùng 1 lần cả ván**: bình cứu hồi sinh nạn nhân của Ma Sói đêm đó (kể cả chính bạn), bình độc giết 1 người bạn chọn.",
+          "win": "Giành chiến thắng khi **toàn bộ Ma Sói** bị loại khỏi làng.",
+          "tactic": "Đừng vội dùng bình độc theo cảm tính. **Chờ bằng chứng**, và cân nhắc giữ bình cứu cho chính mình hoặc Tiên Tri."
+        },
+        {
+          "id": "hunter",
+          "name": "Thợ săn",
+          "faction": "Phe Dân Làng",
+          "team": "village",
+          "art": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 320 360\" role=\"img\" aria-label=\"Thợ săn (hình tạm)\" preserveAspectRatio=\"xMidYMin slice\">\n<defs>\n<radialGradient id=\"skyh\" cx=\"50%\" cy=\"38%\" r=\"75%\"><stop offset=\"0\" stop-color=\"#241a5e\"/><stop offset=\"1\" stop-color=\"#0c0a1f\"/><\/radialGradient>\n<radialGradient id=\"glowh\" cx=\"50%\" cy=\"50%\" r=\"50%\"><stop offset=\".7\" stop-color=\"#f5b82e\" stop-opacity=\".35\"/><stop offset=\"1\" stop-color=\"#f5b82e\" stop-opacity=\"0\"/><\/radialGradient>\n<clipPath id=\"mch\"><circle cx=\"160\" cy=\"150\" r=\"128\"/><\/clipPath>\n<\/defs>\n<rect width=\"320\" height=\"360\" fill=\"url(#skyh)\"/>\n<circle cx=\"160\" cy=\"150\" r=\"160\" fill=\"url(#glowh)\"/>\n<circle cx=\"160\" cy=\"150\" r=\"128\" fill=\"#f5b82e\"/>\n<g clip-path=\"url(#mch)\" fill=\"#ffd24d\" opacity=\".75\"><path d=\"M60 70c30-30 70-40 100-38-10 22-40 36-60 48-14 8-30 6-40-10z\"/><path d=\"M214 40c30 12 54 40 60 74-24-6-46-22-54-44-4-10-6-20-6-30z\"/><path d=\"M250 180c14 8 22 24 20 44-14-4-24-16-26-30 0-6 2-10 6-14z\"/><\/g>\n<g clip-path=\"url(#mch)\" fill=\"#d99a14\" opacity=\".55\"><ellipse cx=\"96\" cy=\"190\" rx=\"22\" ry=\"12\"/><ellipse cx=\"228\" cy=\"96\" rx=\"14\" ry=\"8\"/><ellipse cx=\"112\" cy=\"110\" rx=\"9\" ry=\"5\"/><\/g>\n<g fill=\"#0a0818\"><path d=\"M0 360V300l14-30 8 14 12-40 14 44 10-18 12 30v60z\"/><path d=\"M320 360V292l-12-26-8 14-12-44-14 46-10-16-10 34v60z\"/><\/g>\n<g fill=\"none\" stroke=\"#0a0818\" stroke-width=\"14\"><circle cx=\"160\" cy=\"150\" r=\"70\"/><path d=\"M160 46v54M160 200v54M56 150h54M210 150h54\"/><\/g><circle cx=\"160\" cy=\"150\" r=\"9\" fill=\"#0a0818\"/>\n<\/svg>",
+          "line": "Ngã xuống cũng phải kéo theo một kẻ.",
+          "night": "Bạn không có kỹ năng ban đêm. **Khi bị loại** (ban đêm hay bị làng treo cổ), bạn được bắn **1 người** chết theo ngay lập tức.",
+          "win": "Giành chiến thắng khi **toàn bộ Ma Sói** bị loại khỏi làng.",
+          "tactic": "Cứ tỏ ra đáng ngờ cũng được: Ma Sói sợ giết bạn. Khi bắn, **chọn người bạn nghi nhất**, đừng bắn bừa."
+        },
+        {
+          "id": "silencer",
+          "name": "Pháp sư câm lặng",
+          "faction": "Phe Dân Làng",
+          "team": "village",
+          "art": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 320 360\" role=\"img\" aria-label=\"Pháp sư câm lặng (hình tạm)\" preserveAspectRatio=\"xMidYMin slice\">\n<defs>\n<radialGradient id=\"skyk\" cx=\"50%\" cy=\"38%\" r=\"75%\"><stop offset=\"0\" stop-color=\"#241a5e\"/><stop offset=\"1\" stop-color=\"#0c0a1f\"/><\/radialGradient>\n<radialGradient id=\"glowk\" cx=\"50%\" cy=\"50%\" r=\"50%\"><stop offset=\".7\" stop-color=\"#f5b82e\" stop-opacity=\".35\"/><stop offset=\"1\" stop-color=\"#f5b82e\" stop-opacity=\"0\"/><\/radialGradient>\n<clipPath id=\"mck\"><circle cx=\"160\" cy=\"150\" r=\"128\"/><\/clipPath>\n<\/defs>\n<rect width=\"320\" height=\"360\" fill=\"url(#skyk)\"/>\n<circle cx=\"160\" cy=\"150\" r=\"160\" fill=\"url(#glowk)\"/>\n<circle cx=\"160\" cy=\"150\" r=\"128\" fill=\"#f5b82e\"/>\n<g clip-path=\"url(#mck)\" fill=\"#ffd24d\" opacity=\".75\"><path d=\"M60 70c30-30 70-40 100-38-10 22-40 36-60 48-14 8-30 6-40-10z\"/><path d=\"M214 40c30 12 54 40 60 74-24-6-46-22-54-44-4-10-6-20-6-30z\"/><path d=\"M250 180c14 8 22 24 20 44-14-4-24-16-26-30 0-6 2-10 6-14z\"/><\/g>\n<g clip-path=\"url(#mck)\" fill=\"#d99a14\" opacity=\".55\"><ellipse cx=\"96\" cy=\"190\" rx=\"22\" ry=\"12\"/><ellipse cx=\"228\" cy=\"96\" rx=\"14\" ry=\"8\"/><ellipse cx=\"112\" cy=\"110\" rx=\"9\" ry=\"5\"/><\/g>\n<g fill=\"#0a0818\"><path d=\"M0 360V300l14-30 8 14 12-40 14 44 10-18 12 30v60z\"/><path d=\"M320 360V292l-12-26-8 14-12-44-14 46-10-16-10 34v60z\"/><\/g>\n<g fill=\"#0a0818\"><rect x=\"130\" y=\"52\" width=\"56\" height=\"106\" rx=\"28\"/><\/g><g fill=\"none\" stroke=\"#0a0818\" stroke-width=\"13\" stroke-linecap=\"round\"><path d=\"M104 132 a54 54 0 0 0 108 0\"/><path d=\"M158 186 v36 M126 226 h64\"/><\/g><path d=\"M84 64 L236 252\" stroke=\"#f5b82e\" stroke-width=\"34\" stroke-linecap=\"round\"/><path d=\"M84 64 L236 252\" stroke=\"#0a0818\" stroke-width=\"14\" stroke-linecap=\"round\"/>\n<\/svg>",
+          "line": "Một câu thần chú, một cái miệng khép lại.",
+          "night": "Mỗi đêm, bạn chọn **1 người chơi**. Người đó bị **câm lặng** cả ngày hôm sau: mic bị khoá, không thể nói và **không thể bỏ phiếu**.",
+          "win": "Giành chiến thắng khi **toàn bộ Ma Sói** bị loại khỏi làng.",
+          "tactic": "Câm lặng người **nói nhiều và dẫn dắt làng**: họ mất cả tiếng nói lẫn lá phiếu trong ngày. Đừng lộ vai."
         }
       ]
     </script>
@@ -410,13 +459,13 @@
   <div class="rc__inner">
     <section class="rc__face rc__front" ${faceAttr(showBack)}>
       <div class="rc__art">${r.art}</div>
-      <h2 class="rc__name">${r.name}</h2><div class="rc__divider"></div>
+      <h2 class="rc__name${r.name.length > 10 ? ' rc__name--long' : ''}">${r.name}</h2><div class="rc__divider"></div>
       <p class="rc__line">${r.line}</p>
       <div class="rc__hint">Chạm để lật</div>
     </section>
     <section class="rc__face rc__back" ${faceAttr(!showBack)}>
       <span class="rc__badge rc__badge--${r.team}"><i></i>${r.faction}</span>
-      <h2 class="rc__name">${r.name}</h2><div class="rc__divider"></div>
+      <h2 class="rc__name${r.name.length > 10 ? ' rc__name--long' : ''}">${r.name}</h2><div class="rc__divider"></div>
       <div class="rc__sec"><h3>${MOON}Kỹ năng ban đêm</h3><p>${bold(r.night)}</p></div>
       <div class="rc__sec"><h3>${STAR}Điều kiện thắng</h3><p>${bold(r.win)}</p></div>
       <div class="rc__sec"><h3>${EYE}Chiến thuật cơ bản</h3><p>${bold(r.tactic)}</p></div>

@@ -43,6 +43,8 @@
   --moon: #7fa8ff; /* info, links, "you" marker */
   --speaking: #5bc99a; /* active-speaker ring */
   --dead: #4a4d66; /* eliminated tile overlay tint */
+  --silenced: #d28bff; /* muted by the Silencer, 6.8:1 on surface */
+  --silenced-surface: #2b1740;
   --vote: #f2a93b; /* vote chips / tally bars */
   --phase-glow: radial-gradient(120% 80% at 50% -10%, #2a2f63 0%, transparent 60%);
 }
@@ -79,6 +81,8 @@
   --moon: #2f5bb8;
   --speaking: #1f7a52;
   --dead: #b8ad99;
+  --silenced: #7a2fa8; /* 5.7:1 on surface */
+  --silenced-surface: #eadcf7;
   --vote: #9a5a0c;
   --phase-glow: radial-gradient(120% 80% at 50% -10%, #fff3cf 0%, transparent 60%);
 }
@@ -98,6 +102,7 @@
   --dur-fast: 120ms;
   --dur-base: 220ms;
   --dur-phase: 900ms; /* night <-> day crossfade */
+  --dur-type: 28ms; /* narrator typewriter, per character */
   --dur-flip: 600ms; /* role card flip */
   --dur-flip-reduced: 120ms; /* reduced motion: crossfade instead of rotate */
 

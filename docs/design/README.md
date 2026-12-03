@@ -3,12 +3,13 @@
 > Chủ sở hữu: UI/UX Designer. Thư mục này + `src/styles/tokens/` là nguồn sự thật về giao diện.
 > Frontend đọc file này trước khi dựng màn hình.
 
-| File                           | Nội dung                                                         |
-| ------------------------------ | ---------------------------------------------------------------- |
-| [README.md](README.md)         | Nguyên tắc, nhận diện hình ảnh, cách dùng token                  |
-| [user-flows.md](user-flows.md) | Luồng người dùng từ trang chủ tới hết ván                        |
-| [wireframes.md](wireframes.md) | Wireframe low-fi (ASCII), mobile trước, desktop sau              |
-| [components.md](components.md) | Đặc tả thành phần: thẻ vai trò, ô video, lưới 20 người, bỏ phiếu |
+| File                           | Nội dung                                                                         |
+| ------------------------------ | -------------------------------------------------------------------------------- |
+| [README.md](README.md)         | Nguyên tắc, nhận diện hình ảnh, cách dùng token                                  |
+| [user-flows.md](user-flows.md) | Luồng người dùng từ trang chủ tới hết ván                                        |
+| [wireframes.md](wireframes.md) | Wireframe low-fi (ASCII), mobile trước, desktop sau                              |
+| [screens.md](screens.md)       | Tạo phòng (số lượng vai), quản trò và chat ngày, khán giả, avatar, nhập mật khẩu |
+| [components.md](components.md) | Đặc tả thành phần: thẻ vai trò, ô video, lưới 20 người, bỏ phiếu                 |
 
 ## 1. Nguyên tắc thiết kế
 

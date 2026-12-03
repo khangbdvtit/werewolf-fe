@@ -52,6 +52,7 @@ Mobile                                  Desktop
 │ └──────┘└──────┘└──────┘  │
 │ 3 Sói · 1 Tiên tri ·      │
 │ 1 Bảo vệ · 7 Dân làng     │
+│ Chia vai [Tự chia|Tự lật] │
 │ ▸ Nâng cao (thời gian…)   │
 │ [x] Chỉ người có link     │
 │                           │
@@ -95,6 +96,10 @@ Mobile                                  Desktop
 └──────────────────────────┘
 ```
 
+## W5b. Chọn thẻ trên bàn (khi chủ phòng chọn "Tự lật thẻ")
+
+Xem sơ đồ và quy tắc ở C3, mục "Màn hình Chọn thẻ trên bàn".
+
 ## W6. Đêm — người có hành động (ví dụ Sói)
 
 ```
@@ -126,10 +131,14 @@ Mobile                                  Desktop
 │ ▓▓▓▓▓▓▓▓ ▓▓▓▓▓▓▓▓ ▓▓▓▓▓▓  │            │ ▓▓▓▓ ▓▓▓▓ ░░░░ ▓▓▓▓               │─────────────│
 │ ...       (người nói: viền│            │      (░ = đã chết, xám)         │ Chat        │
 │ ▓▓▓▓▓▓▓▓  xanh --speaking)│            │                                 │             │
-├──────────────────────────┤            │ [🎤][📷] [✋ Giơ tay] [Vai tôi] │             │
-│ [🎤][📷] [✋] [Vai tôi]    │            └─────────────────────────────────┴─────────────┘
+├──────────────────────────┤            │ [🎤][📷]       [Vai tôi] │             │
+│ [🎤][📷]      [Vai tôi]    │            └─────────────────────────────────┴─────────────┘
 └──────────────────────────┘
 ```
+
+## W7b. Ngày, người bị câm lặng
+
+Xem C7 trong `components.md`: banner "Bạn bị câm lặng" (mic và lá phiếu), nút mic khoá, huy hiệu "Câm" trên ô.
 
 ## W8. Ngày — bỏ phiếu
 
@@ -147,6 +156,10 @@ Mobile                                  Desktop
 │ [Bỏ qua]  [ Chốt: Lan ]   │
 └──────────────────────────┘
 ```
+
+## W8b. Bỏ phiếu, người bị câm lặng
+
+Xem "Pha bỏ phiếu khi bị câm lặng" trong C7 (`components.md`): nút khoá kèm dòng lý do.
 
 ## W9. Kết thúc ván
 

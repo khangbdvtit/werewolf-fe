@@ -61,14 +61,16 @@ flowchart TD
   B -->|Chủ phòng| D[Chỉnh vai trò / đuổi người / Bắt đầu]
   D -->|Đủ người tối thiểu & tất cả sẵn sàng| E(Chia vai)
   D -->|Chưa đủ| D2[Nút Bắt đầu bị khoá + lý do: 'Cần thêm 3 người']
-  E --> F[Màn hình nhận vai]
+  E --> F{Cách chia vai?}
+  F -->|Hệ thống tự chia| F1[Màn hình nhận vai: mở thẻ của mình]
+  F -->|Tự lật thẻ| F2[Bàn thẻ úp: mỗi người chọn và lật 1 thẻ]
 ```
 
 ## 5. Vòng lặp một ván
 
 ```mermaid
 flowchart TD
-  R[Nhận vai: giữ để xem thẻ] --> N1
+  R[Nhận vai: chạm để mở thẻ] --> N1
   subgraph Đêm
     N1[Đêm buông: mọi người tắt mic, video mờ] --> N2{Có hành động đêm?}
     N2 -->|Có: Sói, Tiên tri, Bảo vệ...| N3[Chọn mục tiêu trên lưới + Xác nhận]
@@ -78,10 +80,10 @@ flowchart TD
   N4 --> D1
   subgraph Ngày
     D1[Bình minh: công bố ai bị loại đêm qua] --> D2[Thảo luận: mic mở, đồng hồ]
-    D2 --> D3[Bỏ phiếu: chạm vào ô video để vote, đếm phiếu trực tiếp]
+    D2 --> D3[Bỏ phiếu: chạm vào ô video để vote, đếm phiếu trực tiếp. Người bị câm lặng không vote]
     D3 --> D4{Có người bị treo cổ?}
     D4 -->|Có| D5[Lời trăng trối 30s → loại]
-    D4 -->|Hoà / không đủ| D6[Không ai bị loại]
+    D4 -->|Hoà hoặc Bỏ qua nhiều nhất| D6[Không ai bị loại]
   end
   D5 --> W{Phe nào thắng?}
   D6 --> W
@@ -89,4 +91,4 @@ flowchart TD
   W -->|Có| E[Kết thúc: lật mọi vai, phe thắng, nhật ký ván, Chơi lại]
 ```
 
-Người đã chết: ô video xám, vào chế độ **khán giả** (xem được, không nói trong pha thảo luận, không bỏ phiếu). Có kênh chat riêng cho người chết.
+Người đã chết: ô video xám, vào chế độ **khán giả** (xem được, không nói trong pha thảo luận, không bỏ phiếu). Có kênh chat chung `SPECTATOR` với khán giả và quản trò người.

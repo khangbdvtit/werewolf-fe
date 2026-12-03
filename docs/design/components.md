@@ -18,6 +18,7 @@
 | Mic tắt                   | icon `MicOff`                                                |
 | Đang được chọn (đêm/vote) | viền 3px `--primary` + dấu ◎ góc trên phải                   |
 | Đã chết                   | video grayscale + phủ `--dead` 60% + icon sọ + chữ "Đã loại" |
+| Bị câm lặng               | huy hiệu "Câm" + viền trong nét đứt `--silenced` (xem C7)    |
 | Mất kết nối               | phủ mờ + spinner + "Đang kết nối lại…"                       |
 | Bạn                       | huy hiệu "Bạn" màu `--moon`                                  |
 | Chủ phòng                 | icon vương miện                                              |
@@ -54,6 +55,42 @@ Thẻ luôn tối, chủ đạo đen, phong cách huyền bí, **không đổi t
 | `back` (mặt sau)    | huy hiệu phe, tên vai, 3 mục chi tiết, gợi ý "Chạm để quay lại mặt trước" | chạm → `front`                        |
 
 Mỗi người chơi được chia 1 thẻ ngẫu nhiên: màn nhận vai bắt đầu ở `sealed`. Nút "Úp thẻ lại" (hoặc tự úp khi chuyển pha) đưa về `sealed` để người ngồi cạnh không thấy vai.
+
+### Hai cách chia vai
+
+Chủ phòng chọn khi tạo phòng (mục "Cách chia vai", `ToggleGroup`), mặc định là **Hệ thống tự chia**.
+
+| Cách                | Điều gì xảy ra                                                                              |
+| ------------------- | ------------------------------------------------------------------------------------------- |
+| Hệ thống tự chia    | Máy chủ chia ngẫu nhiên. Mỗi người thấy thẻ của mình ở trạng thái `sealed` rồi mở như trên. |
+| Tự lật thẻ trên bàn | Cả phòng thấy một **lưới thẻ úp**. Mỗi người chọn 1 thẻ và chỉ được lật 1 lần để nhận vai.  |
+
+#### Màn hình "Chọn thẻ trên bàn" (`CardTable`)
+
+```
+┌──────────────────────────┐
+│ Chọn 1 thẻ ⏱ 0:45  5/12  │  ← tiêu đề + đồng hồ + số người đã chọn
+├──────────────────────────┤
+│ ┌──┐ ┌──┐ ┌──┐ ┌──┐       │  ← lưới thẻ úp, mỗi ô là thẻ `sealed` thu nhỏ
+│ │☾ │ │☾ │ │Lan│ │☾ │       │     thẻ đã bị chọn: mờ, hiện avatar người chọn
+│ └──┘ └──┘ └──┘ └──┘       │
+│ ┌──┐ ┌──┐ ┌──┐ ┌──┐       │
+│ │☾ │ │Hà │ │☾ │ │☾ │       │
+│ └──┘ └──┘ └──┘ └──┘       │
+├──────────────────────────┤
+│ Chạm vào một thẻ để nhận vai│
+└──────────────────────────┘
+```
+
+- Số thẻ = số người chơi, đánh số 1…N. Lưới: 3 cột khi ≤ 9 thẻ, 4 cột khi 10–20 thẻ trên điện thoại; 5–6 cột trên máy tính. Thẻ giữ tỉ lệ 5:7, vùng chạm ≥ 44px.
+- **Mỗi người một lượt lật.** Chạm thẻ trống: thẻ lật (hiệu ứng lật C3) và hiện mặt trước vai của bạn ngay trên lưới, phóng to ở giữa màn hình. Từ lúc này mọi thẻ còn lại bị khoá với bạn; chạm thêm chỉ lật mặt trước ↔ mặt sau của thẻ bạn.
+- Thẻ đã có người chọn: mờ, chữ "Đã chọn", avatar nhỏ của người chọn; mọi người khác nhìn thấy nhưng **không thấy vai**. Vai chỉ gửi về máy người chọn khi họ chọn.
+- Hai người chạm cùng một thẻ: máy chủ chấp nhận người đến trước, người kia nhận thông báo nhẹ "Thẻ này vừa có người chọn" và được chọn lại.
+- Sau khi xem xong: nút "Tôi đã nhớ vai" úp thẻ lại (`sealed`) và chờ cả phòng. Khi đủ người, vào ván.
+- Hết giờ mà chưa chọn: hệ thống tự gán một thẻ còn trống (hiển thị "Hệ thống đã chọn giúp bạn" khi bạn mở).
+- Người xem/khán giả: thấy lưới nhưng không chạm được.
+- Trợ năng: lưới `role="grid"`; mỗi thẻ là nút có nhãn "Thẻ số 4, còn trống" hoặc "Thẻ số 4, Lan đã chọn" kèm `aria-disabled`. Giảm chuyển động: mờ dần 120ms thay cho lật.
+- Hình thẻ trên lưới dùng mặt úp chung (trăng vàng + vân huyền bí), **không** dùng bất kỳ dấu hiệu nào phân biệt vai.
 
 ### Mặt trước
 
@@ -101,19 +138,34 @@ Huy hiệu phe: Sói `--rc-wolf` trên `--rc-wolf-bg`, Dân làng `--rc-village`
 ### Hình minh hoạ
 
 - Phong cách: phẳng, khối đậm, bóng nhân vật gần đen (`#0a0818`) trước trăng vàng `#f5b82e`, nền tím đêm, rừng thông phía dưới. Bản gốc, vẽ riêng cho dự án.
-- `assets/wolf.svg`: viewBox 320×360, tự chứa, không phụ thuộc font. Dùng `<img>` với `object-fit: cover; object-position: top` để đầu sói không bị cắt khi khung ngắn hơn tỉ lệ.
-- Ba vai còn lại (Dân làng, Tiên tri, Bác sĩ) trong bản xem thử đang dùng **hình tạm** (nhà, mắt, chữ thập trước trăng). Cần vẽ nhân vật thật trước khi phát hành, cùng bảng màu trên.
+- `assets/wolf.svg`: sói-người đứng hai chân, ngửa đầu hú trước trăng, một tay giơ móng ra trước, tay kia buông (dáng theo ảnh tham khảo của Kam, vẽ lại bằng đường nét riêng). viewBox 320×360, tự chứa, không phụ thuộc font. Dùng `<img>` với `object-fit: cover; object-position: top` để đầu sói không bị cắt khi khung ngắn hơn tỉ lệ.
+- Các vai khác trong bản xem thử dùng **biểu tượng tạm** đặt trước trăng cùng khung màu; cần vẽ nhân vật thật trước khi phát hành:
 
-### Nội dung 4 vai MVP
+| Vai              | Biểu tượng tạm           |
+| ---------------- | ------------------------ |
+| Dân làng         | ngôi nhà                 |
+| Ma sói           | sói hú (hình hoàn chỉnh) |
+| Sói nguyền       | dấu chân sói             |
+| Tiên tri         | con mắt                  |
+| Bảo vệ           | khiên + chữ thập         |
+| Phù thủy         | bình thuốc               |
+| Thợ săn          | tâm ngắm                 |
+| Pháp sư câm lặng | micro bị gạch chéo       |
 
-Nguồn sự thật cho văn bản thẻ: FE đưa vào dữ liệu vai trò, không viết lại. `**…**` là chữ in đậm màu vàng.
+### Nội dung 8 vai
 
-| Vai      | Phe          | Mô tả 1 dòng (mặt trước)                                |
-| -------- | ------------ | ------------------------------------------------------- |
-| Dân làng | Phe Dân Làng | Một lá phiếu, một đôi tai tinh tường.                   |
-| Ma sói   | Phe Ma Sói   | Săn mồi trong bóng tối, giả làm dân lành dưới ánh ngày. |
-| Tiên tri | Phe Dân Làng | Mỗi đêm nhìn thấu một linh hồn.                         |
-| Bác sĩ   | Phe Dân Làng | Đêm đêm cứu một mạng người khỏi nanh sói.               |
+Nguồn sự thật cho văn bản thẻ: FE đưa vào dữ liệu vai trò, không viết lại. Bản chạy thử đọc cùng nội dung này. `**…**` là chữ in đậm màu vàng. Mã vai gợi ý: `villager`, `wolf`, `cursed`, `seer`, `guard`, `witch`, `hunter`, `silencer`.
+
+| Vai              | Phe          | Mô tả 1 dòng (mặt trước)                                |
+| ---------------- | ------------ | ------------------------------------------------------- |
+| Dân làng         | Phe Dân Làng | Một lá phiếu, một đôi tai tinh tường.                   |
+| Ma sói           | Phe Ma Sói   | Săn mồi trong bóng tối, giả làm dân lành dưới ánh ngày. |
+| Sói nguyền       | Phe Ma Sói   | Một vết cắn đủ kéo cả làng vào bóng tối.                |
+| Tiên tri         | Phe Dân Làng | Mỗi đêm nhìn thấu một linh hồn.                         |
+| Bảo vệ           | Phe Dân Làng | Đêm đêm che chở một người khỏi nanh sói.                |
+| Phù thủy         | Phe Dân Làng | Một bình cứu, một bình độc, và chỉ một lần dùng.        |
+| Thợ săn          | Phe Dân Làng | Ngã xuống cũng phải kéo theo một kẻ.                    |
+| Pháp sư câm lặng | Phe Dân Làng | Một câu thần chú, một cái miệng khép lại.               |
 
 **Dân làng**
 
@@ -125,7 +177,13 @@ Nguồn sự thật cho văn bản thẻ: FE đưa vào dữ liệu vai trò, kh
 
 - Kỹ năng ban đêm: Mỗi đêm, bạn thức dậy cùng đồng bọn, nhận diện nhau trong bóng tối và thống nhất chọn **1 nạn nhân** để hạ sát.
 - Điều kiện thắng: Giành chiến thắng khi số **Ma Sói bằng hoặc nhiều hơn** tổng số Dân Làng còn sống sót.
-- Chiến thuật cơ bản: Ban ngày hãy hòa nhập như một dân làng vô tội, dẫn dắt thảo luận khéo léo và ưu tiên loại bỏ **Tiên Tri** hoặc **Bác Sĩ**.
+- Chiến thuật cơ bản: Ban ngày hãy hòa nhập như một dân làng vô tội, dẫn dắt thảo luận khéo léo và ưu tiên loại bỏ **Tiên Tri** hoặc **Bảo Vệ**.
+
+**Sói nguyền**
+
+- Kỹ năng ban đêm: Bạn thức dậy cùng bầy Sói. **Một lần duy nhất trong ván**, thay vì giết nạn nhân đêm đó, bạn có thể **nguyền** họ: người này không chết mà trở thành Ma Sói.
+- Điều kiện thắng: Giành chiến thắng khi số **Ma Sói bằng hoặc nhiều hơn** tổng số Dân Làng còn sống sót.
+- Chiến thuật cơ bản: Giữ lời nguyền cho lúc làng bắt đầu nghi ngờ bạn. Nguyền một người **có vai trò mạnh** sẽ lật cả thế trận.
 
 **Tiên tri**
 
@@ -133,13 +191,44 @@ Nguồn sự thật cho văn bản thẻ: FE đưa vào dữ liệu vai trò, kh
 - Điều kiện thắng: Giành chiến thắng khi **toàn bộ Ma Sói** bị loại khỏi làng.
 - Chiến thuật cơ bản: Đừng lộ diện quá sớm. Chia sẻ thông tin vừa đủ để dẫn dắt làng mà **không thành mục tiêu** của Ma Sói.
 
-**Bác sĩ**
+**Bảo vệ**
 
 - Kỹ năng ban đêm: Mỗi đêm, bạn chọn **1 người** để bảo vệ: nếu bị Ma Sói tấn công, người đó vẫn sống sót. Bạn không được bảo vệ cùng một người 2 đêm liên tiếp.
 - Điều kiện thắng: Giành chiến thắng khi **toàn bộ Ma Sói** bị loại khỏi làng.
 - Chiến thuật cơ bản: Đoán xem Ma Sói nhắm vào ai: thường là người nói chuẩn. **Giữ kín vai trò** để không thành mục tiêu.
 
-> Luật "không bảo vệ cùng một người 2 đêm liên tiếp" của Bác sĩ là mặc định do Designer đề xuất; Tech Lead chốt luật cuối cùng và báo để sửa thẻ.
+**Phù thủy**
+
+- Kỹ năng ban đêm: Bạn có **2 bình thuốc, mỗi bình dùng 1 lần cả ván**: bình cứu hồi sinh nạn nhân của Ma Sói đêm đó (kể cả chính bạn), bình độc giết 1 người bạn chọn.
+- Điều kiện thắng: Giành chiến thắng khi **toàn bộ Ma Sói** bị loại khỏi làng.
+- Chiến thuật cơ bản: Đừng vội dùng bình độc theo cảm tính. **Chờ bằng chứng**, và cân nhắc giữ bình cứu cho chính mình hoặc Tiên Tri.
+
+**Thợ săn**
+
+- Kỹ năng ban đêm: Bạn không có kỹ năng ban đêm. **Khi bị loại** (ban đêm hay bị làng treo cổ), bạn được bắn **1 người** chết theo ngay lập tức.
+- Điều kiện thắng: Giành chiến thắng khi **toàn bộ Ma Sói** bị loại khỏi làng.
+- Chiến thuật cơ bản: Cứ tỏ ra đáng ngờ cũng được: Ma Sói sợ giết bạn. Khi bắn, **chọn người bạn nghi nhất**, đừng bắn bừa.
+
+**Pháp sư câm lặng**
+
+- Kỹ năng ban đêm: Mỗi đêm, bạn chọn **1 người chơi**. Người đó bị **câm lặng** cả ngày hôm sau: mic bị khoá, không thể nói và **không thể bỏ phiếu**.
+- Điều kiện thắng: Giành chiến thắng khi **toàn bộ Ma Sói** bị loại khỏi làng.
+- Chiến thuật cơ bản: Câm lặng người **nói nhiều và dẫn dắt làng**: họ mất cả tiếng nói lẫn lá phiếu trong ngày. Đừng lộ vai.
+
+> **Luật do Designer đoán, Tech Lead cần xác nhận rồi báo để sửa thẻ:**
+>
+> - Bảo vệ: không bảo vệ cùng một người 2 đêm liên tiếp; được tự bảo vệ (thẻ không nói rõ).
+> - Sói nguyền: nguyền 1 lần duy nhất trong ván, thay cho việc giết; người bị nguyền thành Ma Sói ngay.
+> - Phù thủy: 2 bình, mỗi bình 1 lần cả ván; được tự cứu mình (Kam đã đồng ý). Việc dùng cả hai bình trong cùng một đêm thẻ chưa nêu.
+> - Thợ săn: bắn khi bị loại bằng bất kỳ cách nào (đêm hoặc treo cổ).
+> - Pháp sư câm lặng: người bị chọn bị khoá mic và quyền bỏ phiếu trong **cả ngày kế tiếp** (thảo luận và bỏ phiếu), không phải ngay trong đêm. Không được câm lặng cùng một người 2 đêm liên tiếp, và không được tự chọn mình.
+> - Câm lặng là **công khai**: mọi người thấy ai bị câm (để hiểu vì sao im lặng), nhưng không biết ai là Pháp sư.
+> - Bị câm lặng khoá mic, lá phiếu và chat chữ (Kam đã xác nhận, xem S2 trong `screens.md`). Người bị câm vẫn thấy bảng đếm phiếu trực tiếp.
+> - **Đã xác nhận (Tech Lead):** câm lặng kéo dài cả ngày kế tiếp (thảo luận và bỏ phiếu). Không có ngưỡng phiếu: người nhiều phiếu nhất bị loại; hoà, hoặc "Bỏ qua" nhiều nhất, thì không ai bị loại. Người bị câm không tính vào số người được quyền bỏ phiếu và điều kiện kết thúc sớm; máy chủ từ chối phiếu của họ với mã `PLAYER_SILENCED`.
+> - Phía RTC phải khoá thật ở máy chủ (SFU ngừng chuyển tiếp âm thanh), UI chỉ hiển thị.
+> - Sói nguyền: danh sách vai (S1) coi là vai duy nhất (tối đa 1) và tính vào số Sói khi kiểm tra "Sói không được từ nửa số người trở lên". Kam chưa nêu giới hạn của vai này.
+> - **Đã xác nhận (Tech Lead):** khán giả thấy vai đã công khai (người chết khi `revealRoleOnDeath` bật), cùng thông tin công khai như người chơi; vai còn ẩn chỉ lộ khi hết ván. Chat khán giả là kênh chung `SPECTATOR` với người chết và quản trò người.
+> - Điều kiện thắng của Sói nguyền tính như Ma Sói; vai Phe Dân Làng thắng khi hết Ma Sói.
 
 - Nút "Vai tôi" trong ván mở lại thẻ ở dạng sheet, bắt đầu ở `sealed`, cùng cơ chế lật.
 
@@ -150,7 +239,9 @@ Nguồn sự thật cho văn bản thẻ: FE đưa vào dữ liệu vai trò, kh
 - Bảng đếm thu gọn phía trên thanh hành động: top 3, thanh ngang màu `--vote`, kèm số.
 - "Chốt" khoá phiếu của bạn (không đổi được nữa); "Bỏ qua" = phiếu trắng, hiện chữ "Bỏ qua" trên bảng.
 - 10 giây cuối: đồng hồ chuyển `--destructive` + rung nhẹ (mobile, một lần).
-- Kết quả: ô bị treo cổ được highlight 1.5s, rồi banner "Lan bị làng treo cổ".
+- Kết quả theo **số phiếu nhiều nhất**, không có ngưỡng tối thiểu: ô bị treo cổ được highlight 1.5s, rồi banner "Lan bị làng treo cổ". Hoà, hoặc "Bỏ qua" nhiều nhất: banner "Làng không đạt đồng thuận, không ai bị loại".
+- Pha bỏ phiếu kết thúc sớm khi mọi người **được quyền bỏ phiếu** đã chốt. Người bị câm lặng không nằm trong số này, nên không làm pha bị kéo dài.
+- Nếu máy chủ trả `PLAYER_SILENCED` cho một phiếu (ví dụ lệch đồng hồ), UI hiện lại dòng lý do câm lặng và bỏ phiếu đang chọn.
 
 ## C5. Thanh pha (`PhaseBar`) và thanh hành động (`ActionBar`)
 
@@ -162,6 +253,74 @@ Nguồn sự thật cho văn bản thẻ: FE đưa vào dữ liệu vai trò, kh
 - Chấp nhận: mã 6 ký tự `[A-Z0-9]` (không phân biệt hoa thường, bỏ khoảng trắng/gạch) hoặc URL chứa `/r/<mã>`.
 - Trạng thái: rỗng → hợp lệ (nút sáng) → đang kiểm tra (spinner trong nút) → lỗi (chữ đỏ `--destructive` dưới ô + `aria-describedby`).
 - `inputmode="text"`, `autocapitalize="characters"`, `enterkeyhint="go"`.
+
+## C7. Trạng thái câm lặng (`SilencedState`)
+
+Pháp sư câm lặng khoá **mic và lá phiếu** của một người trong cả ngày kế tiếp (thảo luận và bỏ phiếu). Màu riêng: `--silenced` / `--silenced-surface` (tím ở cả đêm lẫn ngày, khác với màu Sói và màu "tự tắt mic").
+
+### Ô video / avatar của người bị câm (mọi người đều thấy)
+
+```
+┌───────────────────────┐
+│ [🔇 Câm]            ◎ │  ← huy hiệu góc trên trái: icon mic gạch chéo + chữ "Câm"
+│        video          │     nền --silenced-surface, chữ/icon --silenced, viền 1px
+│ ┌───────────────────┐ │  ← viền trong 2px nét đứt --silenced bao quanh ô
+│ 🎤̸ Lan               │
+└───────────────────────┘
+```
+
+- Huy hiệu: icon `MicOff` 14px + chữ "Câm" 11px. Ô hẹp hơn 96px chỉ giữ icon, `aria-label="Lan đang bị câm lặng"`.
+- Khác với "tự tắt mic": mic tự tắt chỉ có icon `MicOff` ở dải tên, không có huy hiệu và viền nét đứt. Câm lặng luôn có huy hiệu, nên không nhầm giữa "không muốn nói" và "bị khoá".
+- Avatar nhỏ (danh sách người chơi, chip phiếu): chấm tròn 12px góc dưới phải avatar, nền `--silenced`, icon mic gạch chéo trắng.
+- Viền người đang nói không bao giờ hiện trên ô người bị câm.
+- Hết pha thảo luận: huy hiệu và viền mờ dần trong `--dur-base`.
+
+### Màn hình của người bị câm
+
+```
+┌──────────────────────────┐
+│ ☀ Ngày 2  Thảo luận ⏱2:10│
+├──────────────────────────┤
+│ 🔇 Bạn bị câm lặng       │  ← banner dưới thanh pha, nền --silenced-surface
+│ Mic và lá phiếu bị khoá  │     chữ --silenced, `role="status"`
+│ đến hết ngày hôm nay.   │
+├──────────────────────────┤
+│ ▓▓▓▓▓▓▓▓ ▓▓▓▓▓▓▓▓ ▓▓▓▓▓▓  │
+│ ...                       │
+├──────────────────────────┤
+│ [🎤̸ khoá] [📷] [Vai tôi]       │  ← nút mic: gạch chéo, mờ 50%, không bấm được
+└──────────────────────────┘
+```
+
+- Banner xuất hiện khi bắt đầu pha thảo luận, có nút đóng (ẩn banner, nhưng nút mic vẫn khoá). Khi hết pha: toast "Bạn đã nói lại được" và mic trở về trạng thái trước.
+- Nút mic: icon `MicOff` gạch chéo, `aria-disabled="true"`, nhấn vào hiện tooltip/toast "Bạn đang bị câm lặng". Không rung, không âm thanh.
+- Không hiện ai là Pháp sư. Trình đọc màn hình đọc banner một lần (`aria-live="polite"`).
+- Giảm chuyển động: banner hiện/ẩn bằng mờ dần, không trượt.
+
+### Pha bỏ phiếu khi bị câm lặng
+
+```
+┌──────────────────────────┐
+│ ☀ Bỏ phiếu      ⏱ 0:30    │
+│ 🔇 Bạn bị câm lặng, không │  ← dòng lý do thay cho "Chạm vào người bạn nghi",
+│    thể bỏ phiếu           │     nền --silenced-surface, chữ --silenced
+├──────────────────────────┤
+│ ▓▓▓▓▓▓▓▓ ▓▓▓▓▓▓▓▓ ▓▓▓▓▓▓  │  ← ô video không chọn được (không viền hover/focus chọn)
+│ Lan  ●●● Minh ●  Hà       │     vẫn thấy chip phiếu và bảng đếm trực tiếp
+├──────────────────────────┤
+│ Lan 3 ███████  Minh 1 ██  │
+│ [Bỏ qua 🔒] [Chốt 🔒]      │  ← hai nút mờ 50%, `aria-disabled="true"`
+└──────────────────────────┘
+```
+
+- Lý do luôn hiển thị bằng chữ, không chỉ làm mờ nút: "Bạn bị câm lặng, không thể bỏ phiếu". Chạm vào nút khoá hoặc ô video hiện lại toast cùng nội dung, không rung.
+- Ở C4: các điều khiển bỏ phiếu của người bị câm bị bỏ qua cả ở máy chủ; UI chỉ hiển thị.
+- Trình đọc màn hình đọc dòng lý do một lần khi vào pha (`role="status"`).
+- Người khác thấy huy hiệu "Câm" trên ô và hiểu vì sao người đó không có phiếu; chip phiếu của người bị câm không bao giờ xuất hiện.
+
+### Màn hình ban đêm của Pháp sư câm lặng
+
+Dùng bố cục chọn mục tiêu như Ma sói (W6): dòng hướng dẫn "Chọn người bị câm lặng", chạm ô để chọn, nút "Xác nhận: Lan". Ô của chính mình và ô người bị câm đêm trước bị khoá.
 
 ## Ánh xạ sang shadcn/ui
 
