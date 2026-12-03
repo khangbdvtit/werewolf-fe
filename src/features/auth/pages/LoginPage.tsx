@@ -11,7 +11,7 @@ export function LoginPage() {
 
   return (
     <main className="relative flex min-h-svh items-center justify-center p-6">
-      <Button asChild variant="ghost" className="absolute top-4 right-4 h-11">
+      <Button asChild variant="ghost" className="absolute top-4 left-4 h-11">
         <Link to="/">
           <ArrowLeft aria-hidden /> Quay lại
         </Link>
