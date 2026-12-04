@@ -178,8 +178,8 @@ function Lobby({ code }: { code: string }) {
               leave.mutate()
             }}
             disabled={leave.isPending}
-            variant="ghost"
-            className="h-11 text-muted-foreground"
+            variant="outline"
+            className="h-11 border-wolf/50 bg-transparent text-wolf hover:bg-wolf-surface hover:text-wolf"
           >
             Rời phòng
           </Button>
