@@ -3,8 +3,9 @@ import type { Player, RoomDetail } from '@/features/room/api'
 export const player = (id: string, extra: Partial<Player> = {}): Player => ({
   id,
   displayName: `Người ${id}`,
-  avatarUrl: null,
+  avatarUrl: '/avatars/default.png',
   isHost: false,
+  isSpectator: false,
   connected: true,
   ...extra,
 })
@@ -16,6 +17,7 @@ export const room = (players: Player[], hostId = players[0]?.id ?? ''): RoomDeta
   status: 'LOBBY',
   playerCount: players.length,
   maxPlayers: 12,
+  hasPassword: false,
   inviteUrl: 'https://masoi.app/r/ABC123',
   players: players.map((p) => ({ ...p, isHost: p.id === hostId })),
   settings: {
@@ -24,6 +26,8 @@ export const room = (players: Player[], hostId = players[0]?.id ?? ''): RoomDeta
     discussionSeconds: 120,
     voteSeconds: 45,
     revealRoleOnDeath: true,
+    roleCounts: { WEREWOLF: 2, SEER: 1, BODYGUARD: 1, WITCH: 1, VILLAGER: 3 },
+    roleDealing: 'AUTO',
     narrator: { mode: 'AUTO', playerId: null },
   },
 })

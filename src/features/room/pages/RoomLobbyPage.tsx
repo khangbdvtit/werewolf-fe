@@ -1,16 +1,34 @@
-import { useMutation, useQuery } from '@tanstack/react-query'
-import { useCallback, useEffect } from 'react'
+import { useMutation } from '@tanstack/react-query'
+import { Lock, Settings2 } from 'lucide-react'
+import { useEffect, useState } from 'react'
 import { Link, Navigate, useNavigate, useParams } from 'react-router'
 import { useAuthStore } from '@/features/auth/auth-store'
+import { startMockGame } from '@/features/game/mock-game'
 import { ApiError } from '@/lib/api'
-import { joinRoom, leaveRoom, MIN_PLAYERS, startGame, updateSettings, type Narrator } from '../api'
+import { env } from '@/lib/env'
+import {
+  leaveRoom,
+  MIN_PLAYERS,
+  startGame,
+  updateSettings,
+  type Narrator,
+  type RoleCounts,
+  type RoleDealing,
+} from '../api'
+import { ChatPanel } from '../components/ChatPanel'
 import { CopyButton } from '../components/CopyButton'
+import { GameSettingsDialog } from '../components/GameSettingsDialog'
+import { NarratorLine } from '../components/NarratorLine'
 import { NarratorPicker } from '../components/NarratorPicker'
-import { narratorLabel } from '../lib/narrator-label'
+import { PasswordDialog } from '../components/PasswordDialog'
 import { PlayerList } from '../components/PlayerList'
+import { SpectatorList } from '../components/SpectatorList'
+import { narratorLabel } from '../lib/narrator-label'
 import { normalizeRoomCode } from '../lib/parse-room-input'
+import { roomSizeFor, startBlocker, totalRoles } from '../lib/roles'
+import { RoleCountsEditor } from '../components/RoleCountsEditor'
 import { useRoomStore } from '../room-store'
-import { useRoomEvents } from '../use-room-events'
+import { useJoinedRoom } from '../use-joined-room'
 import { Button } from '@/components/ui/button'
 
 const JOIN_ERRORS: Record<string, string> = {
@@ -23,7 +41,16 @@ const START_ERRORS: Record<string, string> = {
   NOT_ENOUGH_PLAYERS: `Cần ít nhất ${String(MIN_PLAYERS)} người để bắt đầu.`,
   GAME_IN_PROGRESS: 'Ván đã bắt đầu.',
   FORBIDDEN: 'Chỉ chủ phòng mới bắt đầu được.',
+  ROLE_COUNT_MISMATCH: 'Số vai chưa khớp số người chơi.',
 }
+
+const DEALING = [
+  { value: 'PICK', label: 'Tự lật thẻ' },
+  { value: 'AUTO', label: 'Hệ thống chia' },
+] as const
+
+const isCode = (error: unknown, ...codes: string[]) =>
+  error instanceof ApiError && codes.includes(error.code)
 
 function errorMessage(error: unknown, messages: Record<string, string>) {
   return (error instanceof ApiError && messages[error.code]) || 'Có lỗi xảy ra, thử lại sau nhé.'
@@ -40,25 +67,10 @@ export function RoomLobbyPage() {
 function Lobby({ code }: { code: string }) {
   const navigate = useNavigate()
   const me = useAuthStore((s) => s.user)
-  const { room, setRoom } = useRoomStore()
+  const { room, setRoom, narration } = useRoomStore()
+  const [editing, setEditing] = useState(false)
 
-  // POST join is idempotent (REST.md), so it doubles as "load room" on refresh/reconnect.
-  const join = useQuery({
-    queryKey: ['room', code],
-    queryFn: async () => {
-      const detail = await joinRoom(code)
-      setRoom(detail)
-      return detail
-    },
-    staleTime: Infinity,
-    retry: false,
-  })
-  const { refetch } = join
-  useRoomEvents(
-    code,
-    join.isSuccess,
-    useCallback(() => void refetch(), [refetch]),
-  )
+  const { join, joined, sendChat } = useJoinedRoom(code)
   useEffect(
     () => () => {
       setRoom(null)
@@ -66,11 +78,54 @@ function Lobby({ code }: { code: string }) {
     [setRoom],
   )
 
-  const start = useMutation({ mutationFn: () => startGame(code) })
+  const start = useMutation({
+    mutationFn: async () => {
+      const current = useRoomStore.getState().room
+      if (env.mockGame && current && me) startMockGame(current, me.id)
+      else await startGame(code)
+    },
+  })
+  const changeDealing = useMutation({
+    mutationFn: (roleDealing: RoleDealing) => updateSettings(code, { roleDealing }),
+    onSuccess: setRoom,
+  })
   const changeNarrator = useMutation({
     mutationFn: (narrator: Narrator) => updateSettings(code, { narrator }),
     onSuccess: setRoom,
   })
+  // Host edits roles locally; the whole object is saved 400ms after the last tap, so quick taps
+  // never build on a stale server echo. The draft wins over incoming SETTINGS_UPDATED until saved.
+  const [draftRoles, setDraftRoles] = useState<RoleCounts | null>(null)
+  const changeRoles = useMutation({
+    scope: { id: `roles-${code}` },
+    mutationFn: (roleCounts: RoleCounts) => {
+      // Design S1b: the card total is the game size, so the room fills up at exactly that many.
+      const current = useRoomStore.getState().room
+      const members = current?.players.filter((p) => !p.isSpectator).length ?? 0
+      const humanNarrator = current?.settings.narrator.mode !== 'AUTO'
+      return updateSettings(code, {
+        roleCounts,
+        maxPlayers: roomSizeFor(roleCounts, members, humanNarrator),
+      })
+    },
+    onSuccess: (next, sent) => {
+      setRoom(next)
+      setDraftRoles((d) => (d === sent ? null : d))
+    },
+    onError: () => {
+      setDraftRoles(null)
+    },
+  })
+  const { mutate: saveRoles } = changeRoles
+  useEffect(() => {
+    if (!draftRoles) return
+    const t = setTimeout(() => {
+      saveRoles(draftRoles)
+    }, 400)
+    return () => {
+      clearTimeout(t)
+    }
+  }, [draftRoles, saveRoles])
   const leave = useMutation({
     mutationFn: () => leaveRoom(code),
     onSettled: () => void navigate('/'),
@@ -81,22 +136,38 @@ function Lobby({ code }: { code: string }) {
     if (inGame) void navigate(`/r/${code}/play`)
   }, [inGame, code, navigate])
 
+  if (isCode(join.error, 'WRONG_PASSWORD', 'RATE_LIMITED'))
+    return (
+      <PasswordDialog
+        code={code}
+        initiallyLocked={isCode(join.error, 'RATE_LIMITED')}
+        onJoined={joined}
+        onCancel={() => void navigate('/')}
+      />
+    )
   if (join.isError) return <LobbyError message={errorMessage(join.error, JOIN_ERRORS)} />
   if (room?.code !== code) return <p className="p-6 text-muted-foreground">Đang vào phòng…</p>
 
   const isHost = room.hostId === me?.id
   const { narrator } = room.settings
+  const roleCounts = draftRoles ?? room.settings.roleCounts
+  const members = room.players.filter((p) => !p.isSpectator)
+  const spectators = room.players.filter((p) => p.isSpectator)
   // A person narrating (chosen or drawn) does not count as a player (REST.md /start).
-  const playing = room.players.length - (narrator.mode === 'AUTO' ? 0 : 1)
-  const missing = MIN_PLAYERS - playing
+  const playing = members.length - (narrator.mode === 'AUTO' ? 0 : 1)
+  const startHint = startBlocker(roleCounts, playing)
 
   return (
-    <main className="mx-auto flex min-h-svh max-w-5xl flex-col gap-6 p-4 sm:p-6">
+    <main className="mx-auto flex min-h-svh max-w-6xl flex-col gap-6 p-4 sm:p-6">
       <header className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 className="font-display text-2xl font-bold">Phòng {room.code}</h1>
+          <h1 className="flex items-center gap-2 font-display text-2xl font-bold">
+            {room.hasPassword && <Lock className="size-5 shrink-0" aria-label="Có mật khẩu" />}
+            {room.name}
+          </h1>
           <p className="text-sm text-muted-foreground">
-            {room.players.length}/{room.maxPlayers} người chơi
+            Mã {room.code}
+            {spectators.length > 0 && ` · 👁 ${String(spectators.length)}`}
           </p>
         </div>
         <Button
@@ -117,57 +188,144 @@ function Lobby({ code }: { code: string }) {
         <CopyButton text={room.code} label="Sao chép mã phòng" />
       </section>
 
-      <section aria-label="Người chơi">
-        <PlayerList players={room.players} meId={me?.id} />
-      </section>
+      <div className="grid gap-6 lg:grid-cols-[1fr_320px]">
+        <div className="flex min-w-0 flex-col gap-6">
+          <section aria-label="Cách chia vai" className="flex flex-wrap items-center gap-3">
+            <span id="dealing-label" className="font-medium">
+              Chia vai
+            </span>
+            {isHost ? (
+              <div
+                role="radiogroup"
+                aria-labelledby="dealing-label"
+                className="flex rounded-md border border-border p-0.5"
+              >
+                {DEALING.map((d) => (
+                  <Button
+                    key={d.value}
+                    type="button"
+                    role="radio"
+                    aria-checked={room.settings.roleDealing === d.value}
+                    variant={room.settings.roleDealing === d.value ? 'default' : 'ghost'}
+                    disabled={changeDealing.isPending}
+                    onClick={() => {
+                      changeDealing.mutate(d.value)
+                    }}
+                    className="h-10"
+                  >
+                    {d.label}
+                  </Button>
+                ))}
+              </div>
+            ) : (
+              <span className="text-muted-foreground">
+                {DEALING.find((d) => d.value === room.settings.roleDealing)?.label}
+              </span>
+            )}
+          </section>
 
-      <footer className="mt-auto flex flex-col gap-3 border-t border-border pt-4 sm:flex-row sm:items-end sm:justify-between">
-        {isHost ? (
-          <>
-            <div className="flex flex-col gap-1">
-              <NarratorPicker
-                players={room.players}
-                value={narrator}
-                disabled={changeNarrator.isPending}
-                onChange={(next) => {
-                  changeNarrator.mutate(next)
-                }}
-              />
-              {changeNarrator.isError && (
-                <p role="alert" className="text-sm text-destructive">
-                  Không đổi được quản trò, thử lại nhé.
-                </p>
-              )}
-            </div>
-            <div className="flex flex-col items-stretch gap-1 sm:items-end">
+          <RoleCountsEditor
+            value={roleCounts}
+            playing={playing}
+            onChange={
+              isHost
+                ? (next) => {
+                    setDraftRoles(next)
+                  }
+                : undefined
+            }
+          />
+          {(changeRoles.isError || changeDealing.isError) && (
+            <p role="alert" className="text-sm text-destructive">
+              Không lưu được, thử lại nhé.
+            </p>
+          )}
+
+          <NarratorLine messages={narration} />
+          <ChatPanel players={room.players} send={sendChat} />
+        </div>
+
+        <aside className="flex flex-col gap-6">
+          <section aria-labelledby="players-title" className="flex flex-col gap-3">
+            <h2 id="players-title" className="font-display text-lg font-semibold">
+              Người chơi ({members.length}/{totalRoles(roleCounts)})
+            </h2>
+            <PlayerList players={members} meId={me?.id} />
+            <SpectatorList spectators={spectators} />
+          </section>
+
+          <section
+            aria-label="Thời gian các pha"
+            className="flex flex-wrap items-center gap-2 text-sm"
+          >
+            <span className="text-muted-foreground">
+              Đêm {room.settings.nightSeconds}s · Thảo luận {room.settings.discussionSeconds}s · Bỏ
+              phiếu {room.settings.voteSeconds}s
+            </span>
+            {isHost && (
               <Button
                 type="button"
-                disabled={missing > 0 || start.isPending}
-                aria-describedby="start-hint"
-                onClick={() => {
-                  start.mutate()
-                }}
-                size="lg"
+                variant="outline"
                 className="h-11"
+                onClick={() => {
+                  setEditing(true)
+                }}
               >
-                Bắt đầu
+                <Settings2 aria-hidden /> Thời gian
               </Button>
-              <p id="start-hint" role="status" className="text-sm text-muted-foreground">
-                {start.isError
-                  ? errorMessage(start.error, START_ERRORS)
-                  : missing > 0
-                    ? `Cần thêm ${String(missing)} người`
-                    : ''}
-              </p>
-            </div>
-          </>
-        ) : (
-          <div className="flex flex-col gap-1 text-muted-foreground">
-            <p>Quản trò: {narratorLabel(narrator, room.players)}</p>
-            <p>Đang chờ chủ phòng bắt đầu…</p>
-          </div>
-        )}
-      </footer>
+            )}
+          </section>
+          {editing && (
+            <GameSettingsDialog
+              room={room}
+              onSaved={setRoom}
+              onClose={() => {
+                setEditing(false)
+              }}
+            />
+          )}
+
+          <footer className="mt-auto flex flex-col gap-3 border-t border-border pt-4">
+            {isHost ? (
+              <>
+                <NarratorPicker
+                  players={members}
+                  value={narrator}
+                  disabled={changeNarrator.isPending}
+                  onChange={(next) => {
+                    changeNarrator.mutate(next)
+                  }}
+                />
+                {changeNarrator.isError && (
+                  <p role="alert" className="text-sm text-destructive">
+                    Không đổi được quản trò, thử lại nhé.
+                  </p>
+                )}
+                <p id="start-hint" role="status" className="text-sm text-muted-foreground">
+                  {start.isError ? errorMessage(start.error, START_ERRORS) : startHint}
+                </p>
+                <Button
+                  type="button"
+                  disabled={startHint !== '' || draftRoles !== null || start.isPending}
+                  aria-describedby="start-hint"
+                  onClick={() => {
+                    start.mutate()
+                  }}
+                  size="lg"
+                  className="h-11"
+                >
+                  Bắt đầu
+                </Button>
+              </>
+            ) : (
+              <div className="flex flex-col gap-1 text-muted-foreground">
+                <p>Quản trò: {narratorLabel(narrator, room.players)}</p>
+                <p>Đang chờ chủ phòng bắt đầu…</p>
+              </div>
+            )}
+          </footer>
+        </aside>
+      </div>
     </main>
   )
 }

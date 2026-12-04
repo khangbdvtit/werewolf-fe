@@ -1,5 +1,5 @@
 import { player, room } from '@/test/fixtures'
-import { applyRoomEvent } from './room-store'
+import { applyRoomEvent, useRoomStore } from './room-store'
 
 describe('applyRoomEvent', () => {
   const base = room([player('a'), player('b')])
@@ -45,5 +45,37 @@ describe('applyRoomEvent', () => {
 
   it('ignores unknown events', () => {
     expect(applyRoomEvent(base, { type: 'PHASE_CHANGED', payload: {} })).toBe(base)
+  })
+
+  it('does not count spectators as players', () => {
+    const next = applyRoomEvent(base, {
+      type: 'PLAYER_JOINED',
+      payload: { player: player('s', { isSpectator: true }) },
+    })
+    expect(next.players).toHaveLength(3)
+    expect(next.playerCount).toBe(2)
+  })
+})
+
+describe('useRoomStore', () => {
+  beforeEach(() => {
+    useRoomStore.getState().setRoom(null)
+  })
+
+  it('collects chat and the last 3 narrator lines, kept across reloads of the same room', () => {
+    const { setRoom, applyEvent } = useRoomStore.getState()
+    setRoom(room([player('a')]))
+    applyEvent({ type: 'CHAT_MESSAGE', payload: { id: '1', fromId: 'a', text: 'chào' } })
+    for (const id of ['1', '2', '3', '4'])
+      applyEvent({ type: 'NARRATOR_MESSAGE', payload: { id, text: id, key: 'K', params: {} } })
+    setRoom(room([player('a'), player('b')]))
+
+    const s = useRoomStore.getState()
+    expect(s.chat).toEqual([{ id: '1', fromId: 'a', text: 'chào' }])
+    expect(s.narration.map((n) => n.id)).toEqual(['2', '3', '4'])
+    expect(s.room?.players).toHaveLength(2)
+
+    setRoom(null)
+    expect(useRoomStore.getState().chat).toEqual([])
   })
 })

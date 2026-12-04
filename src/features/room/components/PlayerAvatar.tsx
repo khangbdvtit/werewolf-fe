@@ -1,29 +1,23 @@
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar'
 import { cn } from '@/lib/utils'
 
-function initials(name: string) {
-  const words = name.trim().split(/\s+/)
-  return words
-    .slice(-2)
-    .map((w) => w.charAt(0))
-    .join('')
-    .toUpperCase()
-}
+export const DEFAULT_AVATAR = '/avatars/default.png'
 
+/** Design S4: the default image shows while loading and when the photo fails, never initials. */
 export function PlayerAvatar({
   name,
   url,
   className,
 }: {
   name: string
-  url: string | null
+  url: string
   className?: string
 }) {
   return (
-    <Avatar className={cn('size-12', className)}>
-      {url && <AvatarImage src={url} alt="" />}
-      <AvatarFallback aria-hidden className="bg-secondary font-semibold text-foreground">
-        {initials(name)}
+    <Avatar className={cn('size-12 border border-border', className)}>
+      <AvatarImage src={url} alt={`Ảnh của ${name}`} referrerPolicy="no-referrer" loading="lazy" />
+      <AvatarFallback asChild>
+        <img src={DEFAULT_AVATAR} alt={`Ảnh của ${name}`} />
       </AvatarFallback>
     </Avatar>
   )

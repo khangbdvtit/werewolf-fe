@@ -5,7 +5,8 @@ import { persist } from 'zustand/middleware'
 export type User = {
   id: string
   displayName: string
-  avatarUrl: string | null
+  /** Google photo, or the FE default image (/avatars/default.png) for guests. */
+  avatarUrl: string
   kind: 'GOOGLE' | 'GUEST'
 }
 

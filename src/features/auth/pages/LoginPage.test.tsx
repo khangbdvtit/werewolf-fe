@@ -10,7 +10,7 @@ const session = {
   accessToken: 'A',
   refreshToken: 'R',
   expiresIn: 900,
-  user: { id: 'u1', displayName: 'Google 1234', avatarUrl: null, kind: 'GOOGLE' },
+  user: { id: 'u1', displayName: 'Google 1234', avatarUrl: '/avatars/default.png', kind: 'GOOGLE' },
 }
 
 describe('LoginPage', () => {
