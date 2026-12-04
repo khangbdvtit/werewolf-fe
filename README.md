@@ -7,9 +7,8 @@ Frontend cho game Ma Sói online (8–20 người, voice/video).
 - React 19 + TypeScript (strict) + Vite 8
 - Tailwind CSS 4 + shadcn/ui (`components.json`, `cn` trong `src/lib/utils.ts`)
 - React Router 8, TanStack Query 5, Zustand 5
-- Realtime: `@stomp/stompjs` (game state qua WebSocket), `livekit-client` + `@livekit/components-react` (voice/video)
-- Đăng nhập: `@react-oauth/google`
-- Chất lượng: ESLint (typescript-eslint strict, type-checked) + Prettier, Vitest + Testing Library
+- Realtime: `@stomp/stompjs` (WebSocket), `livekit-client` (voice/video); đăng nhập: `@react-oauth/google`
+- ESLint (strict, type-checked) + Prettier, Vitest + Testing Library
 
 ## Bắt đầu
 
@@ -22,17 +21,7 @@ npm run dev   # http://localhost:5173
 
 ## Scripts
 
-| Lệnh                   | Việc làm                      |
-| ---------------------- | ----------------------------- |
-| `npm run dev`          | Chạy dev server               |
-| `npm run build`        | Type-check + build production |
-| `npm run preview`      | Xem bản build                 |
-| `npm test`             | Chạy test một lần             |
-| `npm run test:watch`   | Test ở chế độ watch           |
-| `npm run lint`         | ESLint                        |
-| `npm run typecheck`    | Chỉ type-check                |
-| `npm run format`       | Prettier ghi đè               |
-| `npm run format:check` | Prettier kiểm tra             |
+Xem `package.json`: `dev`, `build`, `preview`, `test`, `lint`, `typecheck`, `format`, `format:check`.
 
 Thêm component shadcn: `npx shadcn@latest add button`.
 
