@@ -21,7 +21,8 @@ export function PlayerGrid({
   onSelect,
   tags,
   speaking,
-  wolfPicks,
+  picks,
+  className,
 }: {
   players: GamePlayer[]
   avatars: Map<string, string>
@@ -35,19 +36,20 @@ export function PlayerGrid({
   tags?: Map<string, string>
   /** Voice: ids currently talking (ring + icon + text, not colour alone). */
   speaking?: ReadonlySet<string>
-  /** Night: target id → the other wolves who picked it (WOLF_TARGETS). */
-  wolfPicks?: Map<string, string[]>
+  /** Target id → who picked it, drawn as stacked avatars: wolves at night, voters by day. */
+  picks?: { by: Map<string, string[]>; label: string; ring: string }
+  className?: string
 }) {
   const names = new Map(players.map((p) => [p.id, p.displayName]))
   return (
-    <ul aria-label="Người chơi" className={CARD_GRID}>
+    <ul aria-label="Người chơi" className={cn(CARD_GRID, className)}>
       {players.map((p) => {
         const role = roleOf(p.id)
         const canSelect = selectable?.(p.id) ?? false
         const selected = selectedId === p.id
         const silenced = silencedId === p.id
         const talking = speaking?.has(p.id) ?? false
-        const pickers = wolfPicks?.get(p.id) ?? []
+        const pickers = picks?.by.get(p.id) ?? []
         const body = (
           <>
             {/* The name follows, so the photo stays out of the tile's accessible name. */}
@@ -100,14 +102,14 @@ export function PlayerGrid({
               // Teammates' picks, bottom-right; each avatar covers a quarter of the previous one.
               <span className="flex shrink-0 -space-x-3 self-end">
                 <span className="sr-only">
-                  Sói chọn: {pickers.map((id) => names.get(id) ?? '?').join(', ')}
+                  {picks?.label}: {pickers.map((id) => names.get(id) ?? '?').join(', ')}
                 </span>
                 {pickers.map((id) => (
                   <span key={id} aria-hidden title={names.get(id)}>
                     <PlayerAvatar
                       name={names.get(id) ?? '?'}
                       url={avatars.get(id) ?? ''}
-                      className="size-12 ring-2 ring-wolf"
+                      className={cn('size-12 ring-2', picks?.ring)}
                     />
                   </span>
                 ))}

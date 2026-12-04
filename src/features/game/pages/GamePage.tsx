@@ -1,5 +1,5 @@
 import { Eye, MicOff, Moon, Skull, Sun } from 'lucide-react'
-import { useEffect } from 'react'
+import { useEffect, useState } from 'react'
 import { Link, Navigate, useNavigate, useParams } from 'react-router'
 import { Button } from '@/components/ui/button'
 import { useAuthStore } from '@/features/auth/auth-store'
@@ -12,11 +12,13 @@ import { useRoomStore } from '@/features/room/room-store'
 import { useRoomSession, type Session } from '@/features/room/RoomSession'
 import { useVoice } from '@/features/voice/use-voice'
 import { VoiceBar } from '@/features/voice/VoiceBar'
+import { cn } from '@/lib/utils'
 import { voiceRules } from '@/features/voice/voice-rules'
 import { ActionPanel } from '../components/ActionPanel'
 import { CardTable } from '../components/CardTable'
 import { Countdown } from '../components/Countdown'
 import { PlayerGrid } from '../components/PlayerGrid'
+import { RoleCard } from '../components/RoleCard'
 import { useGameStore } from '../game-store'
 import { isChatPhase, isNightPhase, isWolf, PHASE_LABEL } from '../lib/labels'
 
@@ -34,6 +36,7 @@ function Game({ code, session }: { code: string; session: Session }) {
   const narration = useRoomStore((s) => s.narration)
   const g = useGameStore()
   const { join, sendAction, sendChat } = session
+  const [cardBack, setCardBack] = useState(false)
 
   // RETURNED_TO_LOBBY (or opening /play when no game runs) goes back to the role-assignment screen.
   const backInLobby = room?.status === 'LOBBY' && g.phase === null
@@ -112,12 +115,20 @@ function Game({ code, session }: { code: string; session: Session }) {
     for (const c of g.view.nightChoices)
       if (c.targetId) tags.set(c.playerId, `→ ${nameOf(c.targetId)}`)
 
-  // Night: which teammates picked whom, drawn on the target's tile (WOLF_TARGETS, wolves only).
-  const wolfPicks = new Map<string, string[]>()
-  if (phase === 'NIGHT')
-    for (const t of g.wolfTargets)
-      if (t.targetId && t.wolfId !== me?.id)
-        wolfPicks.set(t.targetId, [...(wolfPicks.get(t.targetId) ?? []), t.wolfId])
+  // Who picked whom, drawn on the target's tile: teammates at night (WOLF_TARGETS, wolves only),
+  // everyone's ballot during the day vote (VOTE_TARGETS, public).
+  const pickedBy = new Map<string, string[]>()
+  const add = (targetId: string | null, by: string) => {
+    if (targetId) pickedBy.set(targetId, [...(pickedBy.get(targetId) ?? []), by])
+  }
+  let picks: { by: Map<string, string[]>; label: string; ring: string } | undefined
+  if (phase === 'NIGHT') {
+    for (const t of g.wolfTargets) if (t.wolfId !== me?.id) add(t.targetId, t.wolfId)
+    picks = { by: pickedBy, label: 'Sói chọn', ring: 'ring-wolf' }
+  } else if (phase === 'DAY_VOTE' || phase === 'VOTE_RESULT') {
+    for (const v of g.voteTargets) add(v.targetId, v.voterId)
+    picks = { by: pickedBy, label: 'Bỏ phiếu', ring: 'ring-primary' }
+  }
 
   const roomChatReason =
     watching && !mine.isNarrator
@@ -191,19 +202,38 @@ function Game({ code, session }: { code: string; session: Session }) {
           pick={(index) => sendAction({ type: 'PICK_CARD', index })}
         />
       ) : (
-        <PlayerGrid
-          players={g.players}
-          avatars={avatars}
-          meId={me?.id}
-          roleOf={roleOf}
-          silencedId={g.silencedId ?? g.view?.silencedId ?? null}
-          selectedId={g.choice}
-          selectable={selectable}
-          onSelect={onSelect}
-          tags={tags}
-          speaking={voice.speaking}
-          wolfPicks={wolfPicks}
-        />
+        // Design sketch (Kam 04/12): my role card on the left, the other players beside it.
+        <div
+          className={cn(
+            'grid items-start gap-4',
+            mine.role && 'lg:grid-cols-[minmax(14rem,18rem)_1fr]',
+          )}
+        >
+          {mine.role && (
+            <RoleCard
+              role={mine.role}
+              side={cardBack ? 'back' : 'front'}
+              onTap={() => {
+                setCardBack((b) => !b)
+              }}
+              className="mx-auto max-w-60 lg:max-w-none"
+            />
+          )}
+          <PlayerGrid
+            className={mine.role ? 'lg:grid-cols-3' : undefined}
+            players={g.players}
+            avatars={avatars}
+            meId={me?.id}
+            roleOf={roleOf}
+            silencedId={g.silencedId ?? g.view?.silencedId ?? null}
+            selectedId={g.choice}
+            selectable={selectable}
+            onSelect={onSelect}
+            tags={tags}
+            speaking={voice.speaking}
+            picks={picks}
+          />
+        </div>
       )}
 
       <NarratorLine messages={narration} />

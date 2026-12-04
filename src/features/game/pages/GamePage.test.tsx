@@ -176,6 +176,27 @@ describe('GamePage', () => {
     expect(screen.queryByText('Sói chọn: B, D')).not.toBeInTheDocument()
   })
 
+  it('shows everyone who voted for whom during the day vote', async () => {
+    await renderGame({ role: 'VILLAGER' }, { phase: 'DAY_VOTE' })
+    emit('VOTE_TARGETS', {
+      votes: [
+        { voterId: 'b', targetId: 'c' },
+        { voterId: 'me', targetId: 'c' },
+        { voterId: 'd', targetId: null },
+      ],
+    })
+    expect(screen.getByText('Bỏ phiếu: B, ME')).toBeInTheDocument()
+    emit('PHASE_CHANGED', { phase: 'NIGHT', day: 2, endsAt: new Date().toISOString() })
+    expect(screen.queryByText(/Bỏ phiếu:/)).not.toBeInTheDocument()
+  })
+
+  it('keeps my role card beside the players and flips it', async () => {
+    const user = userEvent.setup()
+    await renderGame({ role: 'SEER' })
+    await user.click(screen.getByRole('button', { name: /Thẻ Tiên tri, mặt trước/ }))
+    expect(screen.getByRole('button', { name: /Thẻ Tiên tri, mặt sau/ })).toBeInTheDocument()
+  })
+
   it('asks before leaving the room', async () => {
     const user = userEvent.setup()
     await renderGame({})

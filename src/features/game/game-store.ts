@@ -81,6 +81,8 @@ export type GameState = {
   curse: boolean
   action: ActionRequired | null
   wolfTargets: { wolfId: string; targetId: string | null }[]
+  /** DAY_VOTE: everyone's current ballot, public to the whole room (VOTE_TARGETS). */
+  voteTargets: { voterId: string; targetId: string | null }[]
   wolfChat: ChatLine[]
   spectatorChat: ChatLine[]
   view: FullView | null
@@ -114,6 +116,7 @@ export const initialGame: GameState = {
   curse: false,
   action: null,
   wolfTargets: [],
+  voteTargets: [],
   wolfChat: [],
   spectatorChat: [],
   view: null,
@@ -149,6 +152,7 @@ type Snapshot = {
     cards?: { index: number; taken: boolean; mine: boolean }[]
   }
   votes?: GameState['votes']
+  voteTargets?: GameState['voteTargets']
 }
 
 /** The `game` part of ROOM_SNAPSHOT, which carries everything this user may know. */
@@ -172,6 +176,7 @@ export function fromSnapshot(game: Snapshot | null, meId?: string): GameState {
     choice: currentChoice ?? null,
     silencedId: me.silenced ? (meId ?? null) : null,
     votes: game.votes ?? null,
+    voteTargets: game.voteTargets ?? [],
   }
 }
 
@@ -216,6 +221,7 @@ export function applyGameEvent(
         silencedId: night ? null : s.silencedId,
         me: night ? { ...s.me, silenced: false } : s.me,
         votes: phase === 'DAY_VOTE' ? null : s.votes,
+        voteTargets: phase === 'DAY_VOTE' || night ? [] : s.voteTargets,
         voteResult: night ? null : s.voteResult,
       }
     }
@@ -298,6 +304,8 @@ export function applyGameEvent(
     }
     case 'WOLF_TARGETS':
       return { ...s, wolfTargets: (event.payload as { choices: GameState['wolfTargets'] }).choices }
+    case 'VOTE_TARGETS':
+      return { ...s, voteTargets: (event.payload as { votes: GameState['voteTargets'] }).votes }
     case 'WOLF_CHAT':
       return { ...s, wolfChat: append(s.wolfChat, event.payload as ChatLine) }
     case 'SPECTATOR_CHAT':
@@ -335,6 +343,7 @@ export const GAME_EVENTS = new Set([
   'NIGHT_ACTION_REQUIRED',
   'ACTION_ACK',
   'WOLF_TARGETS',
+  'VOTE_TARGETS',
   'WOLF_CHAT',
   'SPECTATOR_CHAT',
   'SEER_RESULT',
