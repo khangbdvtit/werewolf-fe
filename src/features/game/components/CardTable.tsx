@@ -9,6 +9,8 @@ import { useRoomStore } from '@/features/room/room-store'
 import { cn } from '@/lib/utils'
 import { useShallow } from 'zustand/react/shallow'
 import { Countdown } from './Countdown'
+import { RoleCard } from './RoleCard'
+import { CARD_BACK } from '../lib/card-styles'
 import { useGameStore } from '../game-store'
 
 const PICK_ERRORS: Record<string, string> = {
@@ -41,6 +43,7 @@ export function CardTable({
   const myRole = useGameStore((s) => s.me.role)
   const actionError = useRoomStore((s) => s.actionError)
   const [sealed, setSealed] = useState(false)
+  const [back, setBack] = useState(false)
   const taken = cards.filter((p) => p !== null).length
   const byId = (id: string) => players.find((p) => p.id === id)
   const roleLabel = ROLES.find((r) => r.role === myRole)?.label
@@ -56,6 +59,18 @@ export function CardTable({
           <Countdown endsAt={endsAt} /> · {taken}/{cards.length} đã chọn
         </p>
       </header>
+
+      {myRole && myCard !== null && (
+        <RoleCard
+          role={myRole}
+          side={sealed ? 'sealed' : back ? 'back' : 'front'}
+          onTap={() => {
+            if (sealed) setSealed(false)
+            else setBack((b) => !b)
+          }}
+          className="mx-auto"
+        />
+      )}
 
       <ul aria-label="Bàn thẻ" className={CARD_GRID}>
         {cards.map((pickerId, i) => {
@@ -75,11 +90,14 @@ export function CardTable({
                 aria-label={label}
                 aria-disabled={locked && !mine}
                 onClick={() => {
-                  if (mine) setSealed((s) => !s)
-                  else if (!locked) pick(i)
+                  if (mine) {
+                    setSealed((s) => !s)
+                    setBack(false)
+                  } else if (!locked) pick(i)
                 }}
                 className={cn(
-                  'relative flex aspect-[5/7] w-full max-w-80 min-w-11 flex-col items-center justify-center gap-1 rounded-card border border-[var(--rc-frame)] bg-[var(--rc-bg)] p-1 text-[var(--rc-gold)] transition-opacity',
+                  CARD_BACK,
+                  'flex aspect-[5/7] w-full max-w-80 min-w-11 flex-col items-center justify-center gap-1 p-1 transition-opacity',
                   pickerId !== null && !mine && 'opacity-50',
                   mine && 'ring-2 ring-primary',
                   !locked && 'hover:border-[var(--rc-gold)]',
@@ -136,6 +154,7 @@ export function CardTable({
                 className="h-11"
                 onClick={() => {
                   setSealed(true)
+                  setBack(false)
                 }}
               >
                 Tôi đã nhớ vai

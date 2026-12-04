@@ -44,6 +44,12 @@ const ROLE_ICON: Record<Role, Icon> = {
   MINION: fileIcon('mask'),
 }
 
+/** The role's icon alone, drawn in `currentColor`. */
+export function RoleIcon({ role, className }: { role: Role; className?: string }) {
+  const Icon = ROLE_ICON[role]
+  return <Icon className={className} />
+}
+
 /** Round team-coloured badge; `on` lights it, off is a dashed, unlit ring. Decorative: the name sits beside it. */
 export function RoleBadge({
   role,
