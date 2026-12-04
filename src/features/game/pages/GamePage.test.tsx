@@ -186,6 +186,8 @@ describe('GamePage', () => {
       ],
     })
     expect(screen.getByText('Bỏ phiếu: B, ME')).toBeInTheDocument()
+    emit('VOTE_TARGETS', { votes: [{ voterId: 'b', targetId: 'me' }] })
+    expect(screen.getByText('Đang bầu bạn:').parentElement).toHaveTextContent('B')
     emit('PHASE_CHANGED', { phase: 'NIGHT', day: 2, endsAt: new Date().toISOString() })
     expect(screen.queryByText(/Bỏ phiếu:/)).not.toBeInTheDocument()
   })

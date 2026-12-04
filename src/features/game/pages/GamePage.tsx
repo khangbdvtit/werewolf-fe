@@ -18,6 +18,7 @@ import { ActionPanel } from '../components/ActionPanel'
 import { CardTable } from '../components/CardTable'
 import { Countdown } from '../components/Countdown'
 import { PlayerGrid } from '../components/PlayerGrid'
+import { PlayerAvatar } from '@/features/room/components/PlayerAvatar'
 import { RoleCard } from '../components/RoleCard'
 import { useGameStore } from '../game-store'
 import { isChatPhase, isNightPhase, isWolf, PHASE_LABEL } from '../lib/labels'
@@ -210,14 +211,32 @@ function Game({ code, session }: { code: string; session: Session }) {
           )}
         >
           {mine.role && (
-            <RoleCard
-              role={mine.role}
-              side={cardBack ? 'back' : 'front'}
-              onTap={() => {
-                setCardBack((b) => !b)
-              }}
-              className="mx-auto max-w-60 lg:max-w-none"
-            />
+            <div className="flex flex-col gap-2">
+              <RoleCard
+                role={mine.role}
+                side={cardBack ? 'back' : 'front'}
+                onTap={() => {
+                  setCardBack((b) => !b)
+                }}
+                className="mx-auto max-w-60 lg:max-w-none"
+              />
+              {/* My tile is hidden, so who picked me shows here instead. */}
+              {me && picks && (picks.by.get(me.id)?.length ?? 0) > 0 && (
+                <p className="flex flex-wrap items-center justify-center gap-2 text-sm">
+                  <span>{phase === 'NIGHT' ? 'Đồng đội Sói chọn bạn:' : 'Đang bầu bạn:'}</span>
+                  {picks.by.get(me.id)?.map((id) => (
+                    <span key={id} className="inline-flex items-center gap-1">
+                      <PlayerAvatar
+                        name={nameOf(id)}
+                        url={avatars.get(id) ?? ''}
+                        className={cn('size-5 ring-1', picks.ring)}
+                      />
+                      {nameOf(id)}
+                    </span>
+                  ))}
+                </p>
+              )}
+            </div>
           )}
           <PlayerGrid
             className={mine.role ? 'lg:grid-cols-3' : undefined}
