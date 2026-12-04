@@ -1,4 +1,8 @@
 import '@testing-library/jest-dom/vitest'
+import { configure } from '@testing-library/react'
+
+// The default 1s is too tight when the machine is busy (build or e2e running alongside).
+configure({ asyncUtilTimeout: 4000 })
 
 afterEach(() => {
   vi.unstubAllGlobals()

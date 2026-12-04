@@ -41,7 +41,7 @@ export function ChatPanel({
   const [offline, setOffline] = useState(false)
   const lastSent = useRef(0)
   const listRef = useRef<HTMLOListElement>(null)
-  const nameOf = (id: string) => players.find((p) => p.id === id)
+  const byId = new Map(players.map((p) => [p.id, p]))
 
   useEffect(() => {
     const list = listRef.current
@@ -64,7 +64,7 @@ export function ChatPanel({
           <li className="text-sm text-muted-foreground">Chưa có tin nhắn nào.</li>
         )}
         {messages.map((m) => {
-          const from = nameOf(m.fromId)
+          const from = byId.get(m.fromId)
           return (
             <li key={m.id} className="flex items-start gap-2 text-sm">
               <PlayerAvatar
