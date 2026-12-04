@@ -1,0 +1,13 @@
+// Self-hosted Be Vietnam Pro (UI) and Lora (titles); the browser fetches only the subsets a page uses.
+import '@fontsource/be-vietnam-pro/latin-400.css'
+import '@fontsource/be-vietnam-pro/vietnamese-400.css'
+import '@fontsource/be-vietnam-pro/latin-500.css'
+import '@fontsource/be-vietnam-pro/vietnamese-500.css'
+import '@fontsource/be-vietnam-pro/latin-600.css'
+import '@fontsource/be-vietnam-pro/vietnamese-600.css'
+import '@fontsource/be-vietnam-pro/latin-700.css'
+import '@fontsource/be-vietnam-pro/vietnamese-700.css'
+import '@fontsource/lora/latin-500.css'
+import '@fontsource/lora/vietnamese-500.css'
+import '@fontsource/lora/latin-700.css'
+import '@fontsource/lora/vietnamese-700.css'
