@@ -41,6 +41,7 @@ const ROLE_ICON: Record<Role, Icon> = {
   WITCH: fileIcon('flask-conical'),
   HUNTER: fileIcon('crosshair'),
   SILENCER: fileIcon('mute'),
+  MINION: fileIcon('mask'),
 }
 
 /** Round team-coloured badge; `on` lights it, off is a dashed, unlit ring. Decorative: the name sits beside it. */

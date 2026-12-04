@@ -7,7 +7,15 @@ export type Narrator = {
 }
 
 export type Role =
-  'WEREWOLF' | 'CURSED_WOLF' | 'SEER' | 'BODYGUARD' | 'WITCH' | 'HUNTER' | 'SILENCER' | 'VILLAGER'
+  | 'WEREWOLF'
+  | 'CURSED_WOLF'
+  | 'SEER'
+  | 'BODYGUARD'
+  | 'WITCH'
+  | 'HUNTER'
+  | 'SILENCER'
+  | 'MINION'
+  | 'VILLAGER'
 
 /** Cards per role; a missing role means 0. Always sent as a whole object. */
 export type RoleCounts = Partial<Record<Role, number>>

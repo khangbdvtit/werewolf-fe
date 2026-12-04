@@ -161,6 +161,12 @@ describe('GamePage', () => {
     expect(sendAction).toHaveBeenCalledWith({ type: 'WOLF_CHAT', text: 'cắn C' })
   })
 
+  it('minion sees the wolves but has no wolf chat', async () => {
+    await renderGame({ role: 'MINION', teammates: ['b'] })
+    expect(screen.getByText('🐺 Sói')).toBeInTheDocument()
+    expect(screen.queryByLabelText('Tin nhắn chat sói')).not.toBeInTheDocument()
+  })
+
   it('witch saves the bitten player and poisons someone', async () => {
     const user = userEvent.setup()
     await renderGame({ role: 'WITCH' }, { phase: 'NIGHT_WITCH' })

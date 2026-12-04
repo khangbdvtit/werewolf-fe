@@ -54,7 +54,10 @@ export function ActionPanel({
     body = (
       <p>
         Bạn là <strong className="font-display">{roleLabel(me.role)}</strong>.
-        {me.teammates.length > 0 && ` Đồng đội Sói: ${me.teammates.map(nameOf).join(', ')}.`}
+        {me.teammates.length > 0 &&
+          (me.role === 'MINION'
+            ? ` Các Sói: ${me.teammates.map(nameOf).join(', ')}. Họ không biết bạn là ai.`
+            : ` Đồng đội Sói: ${me.teammates.map(nameOf).join(', ')}.`)}
       </p>
     )
   } else if ((phase === 'NIGHT' || phase === 'HUNTER_SHOT') && action && action.role !== 'WITCH') {
@@ -152,7 +155,11 @@ export function ActionPanel({
   } else if (phase === 'ENDED' && g.ended) {
     body = (
       <p className="font-display text-xl font-bold">
-        {g.ended.winner === 'VILLAGERS' ? 'Dân làng thắng!' : 'Ma sói thắng!'}{' '}
+        {g.ended.winner === 'VILLAGERS'
+          ? 'Dân làng thắng!'
+          : me.role === 'MINION'
+            ? 'Phe Sói thắng, bạn cùng phe!'
+            : 'Ma sói thắng!'}{' '}
         <span className="font-sans text-sm font-normal text-muted-foreground">
           Phòng sẽ về sảnh sau ít giây.
         </span>

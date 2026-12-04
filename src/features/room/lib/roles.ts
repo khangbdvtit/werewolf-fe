@@ -4,6 +4,7 @@ import type { Role, RoleCounts } from '../api'
 export const ROLES: { role: Role; label: string; team: 'WOLF' | 'VILLAGE'; unique: boolean }[] = [
   { role: 'WEREWOLF', label: 'Ma sói', team: 'WOLF', unique: false },
   { role: 'CURSED_WOLF', label: 'Sói nguyền', team: 'WOLF', unique: true },
+  { role: 'MINION', label: 'Kẻ phản bội', team: 'WOLF', unique: true },
   { role: 'VILLAGER', label: 'Dân làng', team: 'VILLAGE', unique: false },
   { role: 'SEER', label: 'Tiên tri', team: 'VILLAGE', unique: true },
   { role: 'BODYGUARD', label: 'Bảo vệ', team: 'VILLAGE', unique: true },
@@ -81,4 +82,5 @@ export const ROLE_BLURB: Record<Role, string> = {
   WITCH: 'Một cứu, một độc',
   HUNTER: 'Ngã xuống kéo theo một kẻ',
   SILENCER: 'Khép miệng một người',
+  MINION: 'Theo Sói trong bóng tối',
 }

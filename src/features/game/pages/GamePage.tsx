@@ -95,7 +95,9 @@ function Game({ code, session }: { code: string; session: Session }) {
   }
 
   const tags = new Map<string, string>()
-  if (isWolf(mine.role)) for (const id of mine.teammates) tags.set(id, '🐺 Đồng đội')
+  // The Minion gets the wolves as teammates too, but they do not know it back (GAME_RULES §2).
+  if (isWolf(mine.role) || mine.role === 'MINION')
+    for (const id of mine.teammates) tags.set(id, mine.role === 'MINION' ? '🐺 Sói' : '🐺 Đồng đội')
   for (const r of mine.seerHistory)
     tags.set(r.targetId, r.isWerewolf ? '🔍 là Sói' : '🔍 không phải Sói')
   if (g.view)
