@@ -3,12 +3,21 @@ import { Button } from '@/components/ui/button'
 import { Switch } from '@/components/ui/switch'
 import { cn } from '@/lib/utils'
 import type { RoleCounts } from '../api'
-import { count, MAX_TOTAL, ROLES, startBlocker, suggestRoles, totalRoles } from '../lib/roles'
+import {
+  count,
+  MAX_TOTAL,
+  ROLE_BLURB,
+  ROLES,
+  startBlocker,
+  suggestRoles,
+  totalRoles,
+} from '../lib/roles'
+import { RoleBadge } from './RoleBadge'
 import { Stepper } from './Stepper'
 
 const TEAMS = [
-  { team: 'WOLF', label: 'Phe Ma sói', dot: 'bg-destructive' },
-  { team: 'VILLAGE', label: 'Phe Dân làng', dot: 'bg-primary' },
+  { team: 'WOLF', label: 'Phe Ma sói', dot: 'bg-wolf' },
+  { team: 'VILLAGE', label: 'Phe Dân làng', dot: 'bg-village' },
 ] as const
 
 /** Design S1b grid: 1 column at 320px, 2 from 480px, 3 from 768px, 4 from 1024px. */
@@ -87,23 +96,39 @@ export function RoleCountsEditor({
 
       {TEAMS.map(({ team, label, dot }) => (
         <div key={team} className="flex flex-col gap-2">
-          <h3 className="flex items-center gap-2 text-xs font-semibold tracking-wide text-muted-foreground uppercase">
+          <h3 className="flex items-center gap-2 text-sm font-medium text-muted-foreground">
             <span className={cn('size-2 rounded-full', dot)} aria-hidden /> {label}
           </h3>
           <ul className={CARD_GRID}>
             {ROLES.filter((r) => r.team === team).map(({ role, label: name, unique }) => {
               const n = count(value, role)
+              const wolf = team === 'WOLF'
               return (
                 <li
                   key={role}
+                  role="group"
+                  aria-label={`${name}, ${String(n)} người`}
                   className={cn(
-                    'flex min-h-16 max-w-80 flex-wrap items-center justify-between gap-x-3 gap-y-2 rounded-card border border-border bg-card p-3',
-                    n === 0 && 'opacity-70',
+                    'flex min-h-[72px] flex-row items-center gap-3 rounded-card border bg-gradient-to-b to-card p-3.5 transition-[opacity,border-color] duration-[var(--dur-base)] min-[480px]:min-h-[132px] min-[480px]:flex-col min-[480px]:items-start min-[480px]:justify-between',
+                    wolf ? 'from-wolf/8' : 'from-village/8',
+                    n > 0
+                      ? wolf
+                        ? 'border-wolf/45'
+                        : 'border-village/45'
+                      : 'border-border opacity-70',
                   )}
                 >
-                  <span id={`role-${role}`} className="font-display font-semibold">
-                    {name}
-                  </span>
+                  <div className="flex min-w-0 flex-1 items-center gap-3 min-[480px]:flex-col min-[480px]:items-start min-[480px]:gap-2">
+                    <RoleBadge role={role} on={n > 0} />
+                    <div className="min-w-0">
+                      <span id={`role-${role}`} className="block font-display font-semibold">
+                        {name}
+                      </span>
+                      <span className="block truncate text-xs text-muted-foreground">
+                        {ROLE_BLURB[role]}
+                      </span>
+                    </div>
+                  </div>
                   {!onChange ? (
                     <span className="text-lg font-semibold" aria-label={`${name}: ${String(n)}`}>
                       {n}

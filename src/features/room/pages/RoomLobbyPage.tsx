@@ -17,6 +17,7 @@ import { ChatPanel } from '../components/ChatPanel'
 import { CopyButton } from '../components/CopyButton'
 import { GameSettingsDialog } from '../components/GameSettingsDialog'
 import { NarratorLine } from '../components/NarratorLine'
+import { GlassPanel, MysticBackdrop } from '../components/MysticBackdrop'
 import { NarratorPicker } from '../components/NarratorPicker'
 import { PasswordDialog } from '../components/PasswordDialog'
 import { PlayerList } from '../components/PlayerList'
@@ -28,6 +29,7 @@ import { RoleCountsEditor } from '../components/RoleCountsEditor'
 import { useRoomStore } from '../room-store'
 import { useJoinedRoom } from '../use-joined-room'
 import { Button } from '@/components/ui/button'
+import { cn } from '@/lib/utils'
 
 const JOIN_ERRORS: Record<string, string> = {
   ROOM_NOT_FOUND: 'Phòng không tồn tại hoặc đã kết thúc.',
@@ -153,176 +155,203 @@ function Lobby({ code }: { code: string }) {
   const playing = members.length - (narrator.mode === 'AUTO' ? 0 : 1)
   const startHint = startBlocker(roleCounts, playing)
 
+  const seats = totalRoles(roleCounts)
+
   return (
-    <main className="mx-auto flex min-h-svh max-w-6xl flex-col gap-6 p-4 sm:p-6">
-      <header className="flex flex-wrap items-center justify-between gap-3">
-        <div>
-          <h1 className="flex items-center gap-2 font-display text-2xl font-bold">
-            {room.hasPassword && <Lock className="size-5 shrink-0" aria-label="Có mật khẩu" />}
-            {room.name}
-          </h1>
-          <p className="text-sm text-muted-foreground">
-            Mã {room.code}
-            {spectators.length > 0 && ` · 👁 ${String(spectators.length)}`}
-          </p>
-        </div>
-        <Button
-          type="button"
-          onClick={() => {
-            leave.mutate()
-          }}
-          disabled={leave.isPending}
-          variant="ghost"
-          className="h-11 text-muted-foreground"
-        >
-          Rời phòng
-        </Button>
-      </header>
-
-      <section aria-label="Mời bạn bè" className="flex flex-wrap gap-2">
-        <CopyButton text={room.inviteUrl} label="Sao chép link" />
-        <CopyButton text={room.code} label="Sao chép mã phòng" />
-      </section>
-
-      <div className="grid gap-6 lg:grid-cols-[1fr_320px]">
-        <div className="flex min-w-0 flex-col gap-6">
-          <section aria-label="Cách chia vai" className="flex flex-wrap items-center gap-3">
-            <span id="dealing-label" className="font-medium">
-              Chia vai
-            </span>
-            {isHost ? (
-              <div
-                role="radiogroup"
-                aria-labelledby="dealing-label"
-                className="flex rounded-md border border-border p-0.5"
-              >
-                {DEALING.map((d) => (
-                  <Button
-                    key={d.value}
-                    type="button"
-                    role="radio"
-                    aria-checked={room.settings.roleDealing === d.value}
-                    variant={room.settings.roleDealing === d.value ? 'default' : 'ghost'}
-                    disabled={changeDealing.isPending}
-                    onClick={() => {
-                      changeDealing.mutate(d.value)
-                    }}
-                    className="h-10"
-                  >
-                    {d.label}
-                  </Button>
-                ))}
-              </div>
-            ) : (
-              <span className="text-muted-foreground">
-                {DEALING.find((d) => d.value === room.settings.roleDealing)?.label}
-              </span>
-            )}
-          </section>
-
-          <RoleCountsEditor
-            value={roleCounts}
-            playing={playing}
-            onChange={
-              isHost
-                ? (next) => {
-                    setDraftRoles(next)
-                  }
-                : undefined
-            }
-          />
-          {(changeRoles.isError || changeDealing.isError) && (
-            <p role="alert" className="text-sm text-destructive">
-              Không lưu được, thử lại nhé.
+    <MysticBackdrop>
+      <main className="mx-auto flex min-h-svh max-w-6xl flex-col gap-6 p-4 pb-56 sm:p-6 sm:pb-56 lg:pb-6">
+        <header className="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h1 className="flex items-center gap-2 font-display text-2xl font-bold">
+              {room.hasPassword && <Lock className="size-5 shrink-0" aria-label="Có mật khẩu" />}
+              {room.name}
+            </h1>
+            <p className="text-sm text-muted-foreground">
+              Mã {room.code}
+              {spectators.length > 0 && ` · 👁 ${String(spectators.length)}`}
             </p>
-          )}
-
-          <NarratorLine messages={narration} />
-          <ChatPanel players={room.players} send={sendChat} />
-        </div>
-
-        <aside className="flex flex-col gap-6">
-          <section aria-labelledby="players-title" className="flex flex-col gap-3">
-            <h2 id="players-title" className="font-display text-lg font-semibold">
-              Người chơi ({members.length}/{totalRoles(roleCounts)})
-            </h2>
-            <PlayerList players={members} meId={me?.id} />
-            <SpectatorList spectators={spectators} />
-          </section>
-
-          <section
-            aria-label="Thời gian các pha"
-            className="flex flex-wrap items-center gap-2 text-sm"
+            <SeatDots filled={members.length} total={seats} />
+          </div>
+          <Button
+            type="button"
+            onClick={() => {
+              leave.mutate()
+            }}
+            disabled={leave.isPending}
+            variant="ghost"
+            className="h-11 text-muted-foreground"
           >
-            <span className="text-muted-foreground">
-              Đêm {room.settings.nightSeconds}s · Thảo luận {room.settings.discussionSeconds}s · Bỏ
-              phiếu {room.settings.voteSeconds}s
-            </span>
-            {isHost && (
-              <Button
-                type="button"
-                variant="outline"
-                className="h-11"
-                onClick={() => {
-                  setEditing(true)
-                }}
-              >
-                <Settings2 aria-hidden /> Thời gian
-              </Button>
-            )}
-          </section>
-          {editing && (
-            <GameSettingsDialog
-              room={room}
-              onSaved={setRoom}
-              onClose={() => {
-                setEditing(false)
-              }}
-            />
-          )}
+            Rời phòng
+          </Button>
+        </header>
 
-          <footer className="mt-auto flex flex-col gap-3 border-t border-border pt-4">
-            {isHost ? (
-              <>
-                <NarratorPicker
-                  players={members}
-                  value={narrator}
-                  disabled={changeNarrator.isPending}
-                  onChange={(next) => {
-                    changeNarrator.mutate(next)
-                  }}
-                />
-                {changeNarrator.isError && (
-                  <p role="alert" className="text-sm text-destructive">
-                    Không đổi được quản trò, thử lại nhé.
-                  </p>
-                )}
-                <p id="start-hint" role="status" className="text-sm text-muted-foreground">
-                  {start.isError ? errorMessage(start.error, START_ERRORS) : startHint}
-                </p>
+        <section aria-label="Mời bạn bè" className="flex flex-wrap gap-2">
+          <CopyButton text={room.inviteUrl} label="Sao chép link" />
+          <CopyButton text={room.code} label="Sao chép mã phòng" />
+        </section>
+
+        <div className="mx-auto grid w-full max-w-[720px] grid-cols-[minmax(0,1fr)] gap-6 lg:max-w-none lg:grid-cols-[minmax(0,880px)_360px] lg:items-start lg:justify-center">
+          <div className="flex min-w-0 flex-col gap-6">
+            <section aria-label="Cách chia vai" className="flex flex-wrap items-center gap-3">
+              <span id="dealing-label" className="font-medium">
+                Chia vai
+              </span>
+              {isHost ? (
+                <div
+                  role="radiogroup"
+                  aria-labelledby="dealing-label"
+                  className="flex rounded-md border border-border p-0.5"
+                >
+                  {DEALING.map((d) => (
+                    <Button
+                      key={d.value}
+                      type="button"
+                      role="radio"
+                      aria-checked={room.settings.roleDealing === d.value}
+                      variant={room.settings.roleDealing === d.value ? 'default' : 'ghost'}
+                      disabled={changeDealing.isPending}
+                      onClick={() => {
+                        changeDealing.mutate(d.value)
+                      }}
+                      className="h-10"
+                    >
+                      {d.label}
+                    </Button>
+                  ))}
+                </div>
+              ) : (
+                <span className="text-muted-foreground">
+                  {DEALING.find((d) => d.value === room.settings.roleDealing)?.label}
+                </span>
+              )}
+            </section>
+
+            <RoleCountsEditor
+              value={roleCounts}
+              playing={playing}
+              onChange={
+                isHost
+                  ? (next) => {
+                      setDraftRoles(next)
+                    }
+                  : undefined
+              }
+            />
+            {(changeRoles.isError || changeDealing.isError) && (
+              <p role="alert" className="text-sm text-destructive">
+                Không lưu được, thử lại nhé.
+              </p>
+            )}
+
+            <NarratorLine messages={narration} />
+            <ChatPanel players={room.players} send={sendChat} />
+          </div>
+
+          <GlassPanel
+            as="aside"
+            plain
+            className="flex flex-col gap-6 lg:sticky lg:top-[var(--header-h)] lg:rounded-card lg:border lg:border-border lg:bg-card lg:p-4 lg:supports-[backdrop-filter]:bg-[color-mix(in_oklab,var(--card)_72%,transparent)] lg:supports-[backdrop-filter]:backdrop-blur-[12px]"
+          >
+            <section aria-labelledby="players-title" className="flex flex-col gap-3">
+              <h2 id="players-title" className="font-display text-lg font-semibold">
+                Người chơi ({members.length}/{seats})
+              </h2>
+              <PlayerList players={members} meId={me?.id} seats={seats} />
+              <SpectatorList spectators={spectators} />
+            </section>
+
+            <section
+              aria-label="Thời gian các pha"
+              className="flex flex-wrap items-center gap-2 text-sm"
+            >
+              <span className="text-muted-foreground">
+                Đêm {room.settings.nightSeconds}s · Thảo luận {room.settings.discussionSeconds}s ·
+                Bỏ phiếu {room.settings.voteSeconds}s
+              </span>
+              {isHost && (
                 <Button
                   type="button"
-                  disabled={startHint !== '' || draftRoles !== null || start.isPending}
-                  aria-describedby="start-hint"
-                  onClick={() => {
-                    start.mutate()
-                  }}
-                  size="lg"
+                  variant="outline"
                   className="h-11"
+                  onClick={() => {
+                    setEditing(true)
+                  }}
                 >
-                  Bắt đầu
+                  <Settings2 aria-hidden /> Thời gian
                 </Button>
-              </>
-            ) : (
-              <div className="flex flex-col gap-1 text-muted-foreground">
-                <p>Quản trò: {narratorLabel(narrator, room.players)}</p>
-                <p>Đang chờ chủ phòng bắt đầu…</p>
-              </div>
+              )}
+            </section>
+            {editing && (
+              <GameSettingsDialog
+                room={room}
+                onSaved={setRoom}
+                onClose={() => {
+                  setEditing(false)
+                }}
+              />
             )}
-          </footer>
-        </aside>
-      </div>
-    </main>
+
+            <footer className="flex flex-col gap-3 border-t border-border pt-4 max-lg:fixed max-lg:inset-x-0 max-lg:bottom-0 max-lg:z-10 max-lg:border-t max-lg:bg-background/95 max-lg:p-4 max-lg:backdrop-blur">
+              {isHost ? (
+                <>
+                  <NarratorPicker
+                    players={members}
+                    value={narrator}
+                    disabled={changeNarrator.isPending}
+                    onChange={(next) => {
+                      changeNarrator.mutate(next)
+                    }}
+                  />
+                  {changeNarrator.isError && (
+                    <p role="alert" className="text-sm text-destructive">
+                      Không đổi được quản trò, thử lại nhé.
+                    </p>
+                  )}
+                  <p id="start-hint" role="status" className="text-sm text-muted-foreground">
+                    {start.isError ? errorMessage(start.error, START_ERRORS) : startHint}
+                  </p>
+                  <Button
+                    type="button"
+                    disabled={startHint !== '' || draftRoles !== null || start.isPending}
+                    aria-describedby="start-hint"
+                    onClick={() => {
+                      start.mutate()
+                    }}
+                    size="lg"
+                    className="h-11"
+                  >
+                    Bắt đầu
+                  </Button>
+                </>
+              ) : (
+                <div className="flex flex-col gap-1 text-muted-foreground">
+                  <p>Quản trò: {narratorLabel(narrator, room.players)}</p>
+                  <p>Đang chờ chủ phòng bắt đầu…</p>
+                </div>
+              )}
+            </footer>
+          </GlassPanel>
+        </div>
+      </main>
+    </MysticBackdrop>
+  )
+}
+
+/** One dot per seat, lit when taken. Decorative: the heading and hint carry the same count in words. */
+function SeatDots({ filled, total }: { filled: number; total: number }) {
+  return (
+    <span aria-hidden className="mt-2 flex flex-wrap gap-1.5">
+      {Array.from({ length: total }, (_, i) => (
+        <span
+          key={i}
+          className={cn(
+            'rounded-full border',
+            total > 12 ? 'size-2' : 'size-2.5 sm:size-3',
+            i < filled ? 'border-primary bg-primary' : 'border-border',
+          )}
+        />
+      ))}
+    </span>
   )
 }
 

@@ -12,7 +12,7 @@ export function PasswordInput(props: Omit<ComponentProps<typeof Input>, 'type'>)
         {...props}
         type={shown ? 'text' : 'password'}
         autoComplete="off"
-        className="h-11 pr-12"
+        className="h-12 bg-input/40 pr-12"
       />
       <Button
         type="button"
@@ -23,7 +23,7 @@ export function PasswordInput(props: Omit<ComponentProps<typeof Input>, 'type'>)
         onClick={() => {
           setShown((s) => !s)
         }}
-        className="absolute top-0 right-0 size-11"
+        className="absolute top-0 right-0 size-12"
       >
         {shown ? <EyeOff aria-hidden /> : <Eye aria-hidden />}
       </Button>

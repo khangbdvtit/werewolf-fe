@@ -1,5 +1,5 @@
 import { useMutation } from '@tanstack/react-query'
-import { ArrowLeft } from 'lucide-react'
+import { AlertCircle, ArrowLeft } from 'lucide-react'
 import { useRef, useState } from 'react'
 import { Link, useNavigate } from 'react-router'
 import { Button } from '@/components/ui/button'
@@ -7,7 +7,9 @@ import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { createRoom, updateSettings } from '../api'
 import { roomSizeFor } from '../lib/roles'
+import { GlassPanel, MysticBackdrop } from '../components/MysticBackdrop'
 import { PasswordInput } from '../components/PasswordInput'
+import { RoleMoon } from '../components/RoleMoon'
 import { useRoomStore } from '../room-store'
 
 // Design S1 asks 3–30; BE accepts 1–40, so the stricter FE rule always passes.
@@ -63,95 +65,107 @@ export function CreateRoomPage() {
   }
 
   return (
-    <main className="mx-auto flex min-h-svh max-w-sm flex-col">
-      <header className="flex items-center gap-3 p-4">
-        <Button asChild variant="ghost" size="icon" className="size-11">
-          <Link to="/" aria-label="Về trang chủ">
-            <ArrowLeft aria-hidden />
-          </Link>
-        </Button>
-        <h1 className="font-display text-2xl font-bold">Tạo phòng</h1>
-      </header>
-
-      <form
-        noValidate
-        onSubmit={(e) => {
-          e.preventDefault()
-          submit()
-        }}
-        className="flex flex-1 flex-col"
-      >
-        <div className="flex flex-1 flex-col gap-5 px-4 pb-4">
-          <div className="flex flex-col gap-2">
-            <div className="flex justify-between">
-              <Label htmlFor="room-name">Tên phòng *</Label>
-              <span className="text-xs text-muted-foreground" aria-hidden>
-                {trimmed.length}/{NAME_MAX}
-              </span>
-            </div>
-            <Input
-              id="room-name"
-              ref={nameRef}
-              value={name}
-              maxLength={NAME_MAX}
-              required
-              aria-invalid={touched && !!nameError}
-              aria-describedby={touched && nameError ? 'room-name-error' : undefined}
-              onChange={(e) => {
-                setName(e.target.value)
-              }}
-              onBlur={() => {
-                if (name) setTouched(true)
-              }}
-              placeholder="Làng Sói Đêm Rằm"
-              className="h-11"
-            />
-            {touched && nameError && (
-              <p id="room-name-error" className="text-sm text-destructive">
-                {nameError}
-              </p>
-            )}
-          </div>
-
-          <div className="flex flex-col gap-2">
-            <Label htmlFor="room-password">Mật khẩu (không bắt buộc)</Label>
-            <PasswordInput
-              id="room-password"
-              ref={passwordRef}
-              value={password}
-              maxLength={PASSWORD_MAX}
-              aria-invalid={!!passwordError}
-              aria-describedby="room-password-hint"
-              onChange={(e) => {
-                setPassword(e.target.value)
-              }}
-            />
-            <p
-              id="room-password-hint"
-              className={
-                passwordError ? 'text-sm text-destructive' : 'text-sm text-muted-foreground'
-              }
-            >
-              {passwordError ?? 'Để trống thì ai có link cũng vào được.'}
-            </p>
-          </div>
+    <MysticBackdrop>
+      <main className="mx-auto flex min-h-svh max-w-6xl flex-col lg:grid lg:grid-cols-2 lg:items-center lg:gap-10 lg:px-8">
+        <div className="flex flex-col lg:col-start-1 lg:row-start-1 lg:self-stretch">
+          <header className="flex items-center gap-3 p-4 lg:px-0">
+            <Button asChild variant="ghost" size="icon" className="size-11">
+              <Link to="/" aria-label="Về trang chủ">
+                <ArrowLeft aria-hidden />
+              </Link>
+            </Button>
+          </header>
+          <RoleMoon className="mx-auto w-[120px] sm:w-[200px] lg:my-auto lg:w-[min(420px,100%)]" />
         </div>
 
-        <footer className="sticky bottom-0 flex flex-col gap-2 border-t border-border bg-background p-4">
-          {create.isError && (
-            <p role="alert" className="text-sm text-destructive">
-              Không tạo được phòng. Thử lại sau nhé.
-            </p>
-          )}
-          <Button
-            type="submit"
-            aria-disabled={!valid || create.isPending}
-            className="h-11 aria-disabled:opacity-50"
-          >
-            Tiếp tục: phân vai
-          </Button>
-        </footer>
-      </form>
-    </main>
+        <form
+          noValidate
+          onSubmit={(e) => {
+            e.preventDefault()
+            submit()
+          }}
+          className="flex flex-1 flex-col lg:col-start-2 lg:row-start-1 lg:flex-none"
+        >
+          <div className="mx-auto flex w-full max-w-[440px] flex-1 flex-col gap-5 px-4 pb-4 lg:px-0">
+            <h1 className="pt-4 text-center font-display text-2xl font-bold sm:text-3xl lg:text-left lg:text-[2rem]">
+              Tạo phòng
+            </h1>
+            <GlassPanel className="flex flex-col gap-5 p-5">
+              <div className="flex flex-col gap-2">
+                <div className="flex justify-between">
+                  <Label htmlFor="room-name">Tên phòng *</Label>
+                  <span className="text-xs text-muted-foreground" aria-hidden>
+                    {trimmed.length}/{NAME_MAX}
+                  </span>
+                </div>
+                <Input
+                  id="room-name"
+                  ref={nameRef}
+                  value={name}
+                  maxLength={NAME_MAX}
+                  required
+                  aria-invalid={touched && !!nameError}
+                  aria-describedby={touched && nameError ? 'room-name-error' : undefined}
+                  onChange={(e) => {
+                    setName(e.target.value)
+                  }}
+                  onBlur={() => {
+                    if (name) setTouched(true)
+                  }}
+                  placeholder="Làng Sói Đêm Rằm"
+                  className="h-12 bg-input/40"
+                />
+                {touched && nameError && (
+                  <p
+                    id="room-name-error"
+                    className="flex items-center gap-1.5 text-sm text-destructive"
+                  >
+                    <AlertCircle className="size-4 shrink-0" aria-hidden /> {nameError}
+                  </p>
+                )}
+              </div>
+
+              <div className="flex flex-col gap-2">
+                <Label htmlFor="room-password">Mật khẩu (không bắt buộc)</Label>
+                <PasswordInput
+                  id="room-password"
+                  ref={passwordRef}
+                  value={password}
+                  maxLength={PASSWORD_MAX}
+                  aria-invalid={!!passwordError}
+                  aria-describedby="room-password-hint"
+                  onChange={(e) => {
+                    setPassword(e.target.value)
+                  }}
+                />
+                <p
+                  id="room-password-hint"
+                  className={
+                    passwordError ? 'text-sm text-destructive' : 'text-sm text-muted-foreground'
+                  }
+                >
+                  {passwordError ?? 'Để trống thì ai có link cũng vào được.'}
+                </p>
+              </div>
+            </GlassPanel>
+          </div>
+
+          <footer className="sticky bottom-0 mx-auto flex w-full max-w-[440px] flex-col gap-2 border-t border-border bg-background/90 p-4 backdrop-blur sm:static sm:border-0 sm:bg-transparent sm:backdrop-blur-none lg:px-0">
+            {create.isError && (
+              <p role="alert" className="text-sm text-destructive">
+                Không tạo được phòng. Thử lại sau nhé.
+              </p>
+            )}
+            <Button
+              type="submit"
+              aria-disabled={!valid || create.isPending}
+              className="h-12 aria-disabled:opacity-60"
+            >
+              Tiếp tục: phân vai
+            </Button>
+          </footer>
+        </form>
+      </main>
+    </MysticBackdrop>
   )
 }

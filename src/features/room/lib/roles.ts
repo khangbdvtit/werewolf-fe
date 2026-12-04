@@ -70,3 +70,15 @@ export const roleSummary = (counts: RoleCounts) =>
   ROLES.filter(({ role }) => count(counts, role) > 0)
     .map(({ role, label }) => `${String(count(counts, role))} ${label}`)
     .join(' · ')
+
+/** One line under the role name (docs/design/components/role-icons.md). */
+export const ROLE_BLURB: Record<Role, string> = {
+  WEREWOLF: 'Săn mồi mỗi đêm',
+  CURSED_WOLF: 'Biến một người thành sói',
+  VILLAGER: 'Một phiếu, đôi tai tinh',
+  SEER: 'Soi một người mỗi đêm',
+  BODYGUARD: 'Che chở một người',
+  WITCH: 'Một cứu, một độc',
+  HUNTER: 'Ngã xuống kéo theo một kẻ',
+  SILENCER: 'Khép miệng một người',
+}
