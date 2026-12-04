@@ -40,5 +40,7 @@ export default defineConfig({
     setupFiles: ['./src/test/setup.ts'],
     css: false,
     globals: true,
+    // Tests use the mock Google button whatever the local .env says.
+    env: { VITE_GOOGLE_AUTH_MOCK: 'true' },
   },
 })
