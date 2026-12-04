@@ -23,7 +23,7 @@ describe('ChatPanel', () => {
     expect(screen.getByText('Minh:')).toBeInTheDocument()
     expect(screen.getByText('chào làng')).toBeInTheDocument()
 
-    const box = screen.getByLabelText('Tin nhắn')
+    const box = screen.getByLabelText('Tin nhắn chat')
     expect(box).toHaveAttribute('maxLength', '200')
     await userEvent.type(box, '  hi  {Enter}')
     await userEvent.type(box, 'again{Enter}')
@@ -42,8 +42,20 @@ describe('ChatPanel', () => {
 
   it('keeps the text when the socket is down', async () => {
     render(<ChatPanel players={players} send={() => false} />)
-    await userEvent.type(screen.getByLabelText('Tin nhắn'), 'hi{Enter}')
+    await userEvent.type(screen.getByLabelText('Tin nhắn chat'), 'hi{Enter}')
     expect(screen.getByRole('alert')).toHaveTextContent('Mất kết nối')
-    expect(screen.getByLabelText('Tin nhắn')).toHaveValue('hi')
+    expect(screen.getByLabelText('Tin nhắn chat')).toHaveValue('hi')
+  })
+
+  it('locks the box and says why', () => {
+    const send = vi.fn(() => true)
+    render(
+      <ChatPanel players={players} send={send} disabledReason="Bạn bị câm lặng, không thể chat" />,
+    )
+    expect(screen.getByLabelText('Tin nhắn chat')).toBeDisabled()
+    expect(screen.getByLabelText('Tin nhắn chat')).toHaveAttribute(
+      'placeholder',
+      'Bạn bị câm lặng, không thể chat',
+    )
   })
 })
