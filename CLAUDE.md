@@ -14,6 +14,7 @@ Frontend game Ma Sói (React 19, TS strict, Vite, Tailwind + shadcn). Trả lờ
 - Server quyết định pha, quyền chat, quyền mic. FE chỉ hiển thị theo sự kiện, đếm ngược theo `endsAt`.
 - REST qua TanStack Query. Sự kiện STOMP đi qua reducer thuần trong Zustand, có test Vitest.
 - Màu, chữ, khoảng cách lấy từ design tokens (`text-moon`, `bg-silenced-surface`, `--rc-*`), không hard-code. Theme đêm/ngày đặt bằng `data-phase` trên `<html>`.
+- Làm hoặc sửa giao diện: gọi skill `frontend-design` trước, rồi bám design tokens và `docs/design/`.
 - Truy cập: nút chạm tối thiểu 44px (`h-11`), có `aria-label`, trạng thái không chỉ dựa vào màu.
 - Không sửa: `src/styles/tokens*` và `docs/design/` (Designer), `e2e/` (QA), `.github/` (Infra).
 - Access token chỉ giữ trong bộ nhớ (ADR-0005). Mã phòng: ADR-0009.
