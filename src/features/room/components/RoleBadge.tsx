@@ -1,12 +1,13 @@
-import { Crosshair, FlaskConical, House, MicOff, PawPrint, ShieldCheck } from 'lucide-react'
+import { Crosshair, FlaskConical, House, ShieldCheck } from 'lucide-react'
 import type { ComponentType, CSSProperties, SVGProps } from 'react'
 import { cn } from '@/lib/utils'
 import type { Role } from '../api'
 import { ROLES } from '../lib/roles'
+import { Cursed, Mute, Wolf } from './RoleArt'
 
 type Icon = ComponentType<SVGProps<SVGSVGElement>>
 
-// The two glyphs lucide lacks come from docs/design/assets/role-icons.svg (same 24px grid, 1.75 stroke).
+// The crystal ball is drawn here (docs/design/assets/role-icons.svg); wolf, cursed wolf and mute use the art in RoleArt.
 const strokeProps = {
   viewBox: '0 0 24 24',
   fill: 'none',
@@ -15,14 +16,6 @@ const strokeProps = {
   strokeLinecap: 'round',
   strokeLinejoin: 'round',
 } as const
-
-const Claw: Icon = (props) => (
-  <svg {...strokeProps} {...props}>
-    <path d="M6 3c2.6 5.2 2.6 12.8 0 18" />
-    <path d="M12 3c2.6 5.2 2.6 12.8 0 18" />
-    <path d="M18 3c2.6 5.2 2.6 12.8 0 18" />
-  </svg>
-)
 
 const CrystalBall: Icon = (props) => (
   <svg {...strokeProps} {...props}>
@@ -35,14 +28,14 @@ const CrystalBall: Icon = (props) => (
 )
 
 const ROLE_ICON: Record<Role, Icon> = {
-  WEREWOLF: Claw,
-  CURSED_WOLF: PawPrint,
+  WEREWOLF: Wolf,
+  CURSED_WOLF: Cursed,
   VILLAGER: House,
   SEER: CrystalBall,
   BODYGUARD: ShieldCheck,
   WITCH: FlaskConical,
   HUNTER: Crosshair,
-  SILENCER: MicOff,
+  SILENCER: Mute,
 }
 
 /** Round team-coloured badge; `on` lights it, off is a dashed, unlit ring. Decorative: the name sits beside it. */
@@ -82,7 +75,7 @@ export function RoleBadge({
         className,
       )}
     >
-      <Icon className="size-6 lg:size-7" />
+      <Icon className="size-7 lg:size-8" />
     </span>
   )
 }
