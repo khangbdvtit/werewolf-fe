@@ -222,6 +222,8 @@ function Game({ code, session }: { code: string; session: Session }) {
           <PlayerGrid
             className={mine.role ? 'lg:grid-cols-3' : undefined}
             players={g.players}
+            // My own tile is redundant next to my role card.
+            hideId={mine.role ? me?.id : undefined}
             avatars={avatars}
             meId={me?.id}
             roleOf={roleOf}

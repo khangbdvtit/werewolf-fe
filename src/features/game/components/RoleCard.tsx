@@ -22,7 +22,7 @@ const emphasize = (text: string) =>
   )
 
 const FACE = cn(
-  'absolute inset-0 flex flex-col items-center overflow-hidden rounded-card border border-[var(--rc-frame)] p-2.5 text-[var(--rc-text)] shadow-[0_18px_40px_rgb(0_0_0/0.6)] backface-hidden',
+  'relative flex min-h-max flex-col items-center overflow-hidden rounded-card [grid-area:1/1] border border-[var(--rc-frame)] p-2.5 text-[var(--rc-text)] shadow-[0_18px_40px_rgb(0_0_0/0.6)] backface-hidden',
   'bg-[radial-gradient(120%_70%_at_50%_0,var(--rc-bg-2)_0,var(--rc-bg)_60%)]',
   'motion-reduce:transition-opacity motion-reduce:duration-(--dur-flip-reduced)',
   CORNERS,
@@ -117,14 +117,15 @@ export function RoleCard({
           : `Thẻ ${label}, ${back ? 'mặt sau' : 'mặt trước'}. Nhấn để lật`
       }
       className={cn(
-        '@container relative block aspect-[5/7] w-full max-w-80 cursor-pointer rounded-card text-left perspective-[1200px] focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-[var(--rc-gold)]',
+        '@container relative grid aspect-[5/7] w-full max-w-80 cursor-pointer rounded-card text-left perspective-[1200px] focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-[var(--rc-gold)]',
         className,
       )}
     >
       {side !== 'sealed' && (
         <div
           className={cn(
-            'absolute inset-0 transition-transform duration-(--dur-flip) ease-(--ease-standard) transform-3d motion-reduce:transition-none',
+            // Both faces share one grid cell, so the card grows to fit the longer face instead of scrolling.
+            'grid min-h-full transition-transform duration-(--dur-flip) ease-(--ease-standard) transform-3d motion-reduce:transition-none',
             back && 'rotate-y-180 motion-reduce:rotate-y-0',
           )}
         >
@@ -140,7 +141,7 @@ export function RoleCard({
             aria-hidden={!back}
             className={cn(
               FACE,
-              'rotate-y-180 overflow-y-auto px-4 pt-[18px] pb-3 motion-reduce:rotate-y-0',
+              'rotate-y-180 px-4 pt-[18px] pb-3 motion-reduce:rotate-y-0',
               !back && 'motion-reduce:opacity-0',
             )}
           >

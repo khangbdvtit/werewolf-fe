@@ -171,7 +171,7 @@ describe('GamePage', () => {
       ],
     })
     expect(screen.getByText('Sói chọn: B, D')).toBeInTheDocument()
-    emit('WOLF_TARGETS', { choices: [{ wolfId: 'b', targetId: 'me' }] })
+    emit('WOLF_TARGETS', { choices: [{ wolfId: 'b', targetId: 'd' }] })
     expect(screen.getByText('Sói chọn: B')).toBeInTheDocument()
     expect(screen.queryByText('Sói chọn: B, D')).not.toBeInTheDocument()
   })
