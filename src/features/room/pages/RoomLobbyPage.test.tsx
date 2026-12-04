@@ -1,3 +1,4 @@
+import { RoomSession } from '@/features/room/RoomSession'
 import { act, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { useAuthStore } from '@/features/auth/auth-store'
@@ -21,8 +22,14 @@ const me = {
 function renderLobby(path = '/r/ABC123') {
   return renderRoutes(
     [
-      { path: '/r/:code', element: <RoomLobbyPage /> },
-      { path: '/r/:code/play', element: <p>game</p> },
+      {
+        path: '/r/:code',
+        element: <RoomSession />,
+        children: [
+          { index: true, element: <RoomLobbyPage /> },
+          { path: 'play', element: <p>game</p> },
+        ],
+      },
       { path: '/', element: <p>home</p> },
     ],
     path,

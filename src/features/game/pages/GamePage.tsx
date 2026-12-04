@@ -1,6 +1,6 @@
 import { Eye, MicOff, Moon, Skull, Sun } from 'lucide-react'
 import { useEffect } from 'react'
-import { Link, useNavigate, useParams } from 'react-router'
+import { Link, Navigate, useNavigate, useParams } from 'react-router'
 import { Button } from '@/components/ui/button'
 import { useAuthStore } from '@/features/auth/auth-store'
 import { leaveRoom } from '@/features/room/api'
@@ -8,7 +8,7 @@ import { ChatPanel } from '@/features/room/components/ChatPanel'
 import { NarratorLine } from '@/features/room/components/NarratorLine'
 import { normalizeRoomCode } from '@/features/room/lib/parse-room-input'
 import { useRoomStore } from '@/features/room/room-store'
-import { useJoinedRoom } from '@/features/room/use-joined-room'
+import { useRoomSession, type Session } from '@/features/room/RoomSession'
 import { ActionPanel } from '../components/ActionPanel'
 import { CardTable } from '../components/CardTable'
 import { Countdown } from '../components/Countdown'
@@ -18,13 +18,18 @@ import { isChatPhase, isNightPhase, isWolf, PHASE_LABEL } from '../lib/labels'
 
 /** Game screen (design S2/S3, C1–C3, W6–W9), driven by server events. */
 export function GamePage() {
-  const code = normalizeRoomCode(useParams().code ?? '') ?? ''
+  const code = normalizeRoomCode(useParams().code ?? '')
+  const session = useRoomSession()
+  return code && session ? <Game code={code} session={session} /> : <Navigate to="/" replace />
+}
+
+function Game({ code, session }: { code: string; session: Session }) {
   const navigate = useNavigate()
   const me = useAuthStore((s) => s.user)
   const room = useRoomStore((s) => (s.room?.code === code ? s.room : null))
   const narration = useRoomStore((s) => s.narration)
   const g = useGameStore()
-  const { join, sendAction, sendChat } = useJoinedRoom(code)
+  const { join, sendAction, sendChat } = session
 
   // RETURNED_TO_LOBBY (or opening /play when no game runs) goes back to the role-assignment screen.
   const backInLobby = room?.status === 'LOBBY' && g.phase === null

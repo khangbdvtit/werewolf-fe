@@ -1,3 +1,4 @@
+import { RoomSession } from '@/features/room/RoomSession'
 import { act, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { useAuthStore } from '@/features/auth/auth-store'
@@ -62,8 +63,14 @@ async function renderGame(me: object, extra?: object) {
   mockFetch({ 'POST /rooms/ABC123/join': { body: inGame } })
   const router = renderRoutes(
     [
-      { path: '/r/:code/play', element: <GamePage /> },
-      { path: '/r/:code', element: <p>lobby</p> },
+      {
+        path: '/r/:code',
+        element: <RoomSession />,
+        children: [
+          { index: true, element: <p>lobby</p> },
+          { path: 'play', element: <GamePage /> },
+        ],
+      },
     ],
     '/r/ABC123/play',
   )

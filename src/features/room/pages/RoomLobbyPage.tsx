@@ -18,7 +18,7 @@ import { normalizeRoomCode } from '../lib/parse-room-input'
 import { startBlocker, totalRoles } from '../lib/roles'
 import { RoleCountsEditor } from '../components/RoleCountsEditor'
 import { useRoomStore } from '../room-store'
-import { useJoinedRoom } from '../use-joined-room'
+import { useRoomSession, type Session } from '../RoomSession'
 import { errorMessage, isCode, JOIN_ERRORS, START_ERRORS } from '../lib/lobby-errors'
 import { useRoleDraft } from '../use-role-draft'
 import { Button } from '@/components/ui/button'
@@ -32,12 +32,13 @@ const DEALING = [
 export function RoomLobbyPage() {
   const params = useParams()
   const code = normalizeRoomCode(params.code ?? '')
+  const session = useRoomSession()
   if (!code) return <LobbyError message="Mã phòng không hợp lệ." />
   if (code !== params.code) return <Navigate to={`/r/${code}`} replace />
-  return <Lobby code={code} />
+  return session ? <Lobby code={code} session={session} /> : null
 }
 
-function Lobby({ code }: { code: string }) {
+function Lobby({ code, session }: { code: string; session: Session }) {
   const navigate = useNavigate()
   const me = useAuthStore((s) => s.user)
   const room = useRoomStore((s) => s.room)
@@ -45,13 +46,7 @@ function Lobby({ code }: { code: string }) {
   const narration = useRoomStore((s) => s.narration)
   const [editing, setEditing] = useState(false)
 
-  const { join, joined, sendChat } = useJoinedRoom(code)
-  useEffect(
-    () => () => {
-      setRoom(null)
-    },
-    [setRoom],
-  )
+  const { join, joined, sendChat } = session
 
   const start = useMutation({
     mutationFn: async () => {
