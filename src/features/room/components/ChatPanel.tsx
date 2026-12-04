@@ -3,7 +3,6 @@ import { useEffect, useId, useRef, useState } from 'react'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { useRoomStore } from '../room-store'
-import { PlayerAvatar } from './PlayerAvatar'
 
 export const CHAT_MAX = 200
 const THROTTLE_MS = 1000
@@ -26,7 +25,7 @@ export function ChatPanel({
   disabledReason,
   placeholder = 'Nhắn cho cả phòng…',
 }: {
-  players: { id: string; displayName: string; avatarUrl?: string }[]
+  players: { id: string; displayName: string }[]
   send: (text: string) => boolean
   messages?: { id: string; fromId: string; text: string }[]
   title?: string
@@ -66,12 +65,7 @@ export function ChatPanel({
         {messages.map((m) => {
           const from = byId.get(m.fromId)
           return (
-            <li key={m.id} className="flex items-start gap-2 text-sm">
-              <PlayerAvatar
-                name={from?.displayName ?? '?'}
-                url={from?.avatarUrl ?? ''}
-                className="size-8"
-              />
+            <li key={m.id} className="text-sm">
               <p className="min-w-0 break-words">
                 <span className="font-semibold">{from?.displayName ?? 'Người đã rời'}: </span>
                 {m.text}

@@ -20,6 +20,8 @@ export type GamePlayer = {
   seat: number
   alive: boolean
   revealedRole?: Role | null
+  /** Left mid-game (PLAYER_DIED cause LEFT): counts as dead, role still hidden. */
+  left?: boolean
 }
 
 export type ChatLine = { id: string; fromId: string; text: string }
@@ -124,11 +126,12 @@ export const initialGame: GameState = {
 const CHAT_LIMIT = 100
 const append = (list: ChatLine[], line: ChatLine) => [...list, line].slice(-CHAT_LIMIT)
 
-function kill(s: GameState, deaths: { playerId: string; role?: Role | null }[], meId?: string) {
-  const dead = new Map(deaths.map((d) => [d.playerId, d.role ?? null]))
+// Roles stay hidden on death even if the server sends one; GAME_ENDED reveals everybody's.
+function kill(s: GameState, deaths: { playerId: string }[], meId?: string, left = false) {
+  const dead = new Set(deaths.map((d) => d.playerId))
   return {
     players: s.players.map((p) =>
-      dead.has(p.id) ? { ...p, alive: false, revealedRole: dead.get(p.id) ?? p.revealedRole } : p,
+      dead.has(p.id) ? { ...p, alive: false, ...(left && { left: true }) } : p,
     ),
     me: meId && dead.has(meId) ? { ...s.me, alive: false } : s.me,
   }
@@ -157,7 +160,11 @@ export function fromSnapshot(game: Snapshot | null, meId?: string): GameState {
     phase: game.phase,
     day: game.day,
     endsAt: game.endsAt,
-    players: game.players,
+    // Roles of the dead stay hidden until the game ends.
+    players:
+      game.phase === 'ENDED'
+        ? game.players
+        : game.players.map((p) => ({ ...p, revealedRole: null })),
     narrator: game.narrator,
     me: { ...noMe, ...me, teammates: me.teammates ?? [], seerHistory: me.seerHistory ?? [] },
     cards: (cards ?? []).map((c) => (c.mine ? (meId ?? '') : c.taken ? '' : null)),
@@ -253,11 +260,10 @@ export function applyGameEvent(
         me: { ...next.me, silenced: silencedId !== null && silencedId === meId },
       }
     }
-    case 'PLAYER_DIED':
-      return {
-        ...s,
-        ...kill(s, [event.payload as { playerId: string; role?: Role | null }], meId),
-      }
+    case 'PLAYER_DIED': {
+      const died = event.payload as { playerId: string; cause?: 'LEFT' | 'SHOT' }
+      return { ...s, ...kill(s, [died], meId, died.cause === 'LEFT') }
+    }
     case 'VOTE_PROGRESS':
       return { ...s, votes: event.payload as GameState['votes'] }
     case 'VOTE_RESULT': {

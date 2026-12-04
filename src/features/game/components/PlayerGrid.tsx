@@ -1,4 +1,4 @@
-import { Crosshair, MicOff, Skull, Volume2 } from 'lucide-react'
+import { Crosshair, DoorOpen, MicOff, Skull, Volume2 } from 'lucide-react'
 import type { Role } from '@/features/room/api'
 import { PlayerAvatar } from '@/features/room/components/PlayerAvatar'
 import { CARD_GRID } from '@/features/room/components/RoleCountsEditor'
@@ -21,6 +21,7 @@ export function PlayerGrid({
   onSelect,
   tags,
   speaking,
+  wolfPicks,
 }: {
   players: GamePlayer[]
   avatars: Map<string, string>
@@ -34,7 +35,10 @@ export function PlayerGrid({
   tags?: Map<string, string>
   /** Voice: ids currently talking (ring + icon + text, not colour alone). */
   speaking?: ReadonlySet<string>
+  /** Night: target id → the other wolves who picked it (WOLF_TARGETS). */
+  wolfPicks?: Map<string, string[]>
 }) {
+  const names = new Map(players.map((p) => [p.id, p.displayName]))
   return (
     <ul aria-label="Người chơi" className={CARD_GRID}>
       {players.map((p) => {
@@ -43,6 +47,7 @@ export function PlayerGrid({
         const selected = selectedId === p.id
         const silenced = silencedId === p.id
         const talking = speaking?.has(p.id) ?? false
+        const pickers = wolfPicks?.get(p.id) ?? []
         const body = (
           <>
             {/* The name follows, so the photo stays out of the tile's accessible name. */}
@@ -61,7 +66,15 @@ export function PlayerGrid({
               <p className="flex flex-wrap items-center gap-x-2 text-xs text-muted-foreground">
                 {!p.alive && (
                   <span className="inline-flex items-center gap-1">
-                    <Skull className="size-3" aria-hidden /> Đã loại
+                    {p.left ? (
+                      <>
+                        <DoorOpen className="size-3" aria-hidden /> Đã rời phòng
+                      </>
+                    ) : (
+                      <>
+                        <Skull className="size-3" aria-hidden /> Đã loại
+                      </>
+                    )}
                   </span>
                 )}
                 {talking && (
@@ -83,6 +96,23 @@ export function PlayerGrid({
               </p>
             </div>
             {selected && <Crosshair className="size-5 text-primary" aria-label="Đang chọn" />}
+            {pickers.length > 0 && (
+              // Teammates' picks, bottom-right; each avatar covers a quarter of the previous one.
+              <span className="flex shrink-0 -space-x-3 self-end">
+                <span className="sr-only">
+                  Sói chọn: {pickers.map((id) => names.get(id) ?? '?').join(', ')}
+                </span>
+                {pickers.map((id) => (
+                  <span key={id} aria-hidden title={names.get(id)}>
+                    <PlayerAvatar
+                      name={names.get(id) ?? '?'}
+                      url={avatars.get(id) ?? ''}
+                      className="size-12 ring-2 ring-wolf"
+                    />
+                  </span>
+                ))}
+              </span>
+            )}
           </>
         )
         const tile = cn(

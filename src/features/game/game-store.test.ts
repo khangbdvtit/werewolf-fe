@@ -30,7 +30,7 @@ describe('applyGameEvent', () => {
     expect(s.me.role).toBe('SEER')
   })
 
-  it('applies night deaths with revealed roles and silences me for the day only', () => {
+  it('applies night deaths with roles kept hidden and silences me for the day only', () => {
     const day = run([
       started,
       ['PHASE_CHANGED', { phase: 'NIGHT', day: 1, endsAt: 'x' }],
@@ -39,10 +39,9 @@ describe('applyGameEvent', () => {
       ['NIGHT_RESULT', { day: 1, deaths: [{ playerId: 'c', role: 'WEREWOLF' }], silencedId: 'me' }],
       ['PHASE_CHANGED', { phase: 'DAY_ANNOUNCE', day: 1, endsAt: 'x' }],
     ])
-    expect(day.players.find((p) => p.id === 'c')).toMatchObject({
-      alive: false,
-      revealedRole: 'WEREWOLF',
-    })
+    const c = day.players.find((p) => p.id === 'c')
+    expect(c?.alive).toBe(false)
+    expect(c?.revealedRole).toBeUndefined()
     expect(day).toMatchObject({ silencedId: 'me', action: null, choice: null })
     expect(day.me.silenced).toBe(true)
 
@@ -61,10 +60,17 @@ describe('applyGameEvent', () => {
     expect(s.me.alive).toBe(false)
   })
 
+  it('marks a player who left mid-game as dead and gone, role hidden', () => {
+    const s = run([started, ['PLAYER_DIED', { playerId: 'b', role: 'WEREWOLF', cause: 'LEFT' }]])
+    const b = s.players.find((p) => p.id === 'b')
+    expect(b).toMatchObject({ alive: false, left: true })
+    expect(b?.revealedRole).toBeUndefined()
+  })
+
   it('keeps wolf and spectator chat, full views and the final roles', () => {
     const s = run([
       started,
-      ['WOLF_CHAT', { id: '1', fromId: 'b', text: 'cắn c' }],
+      ['WOLF_CHAT', { id: '1', fromId: 'b', text: 'cáº¯n c' }],
       ['SPECTATOR_CHAT', { id: '2', fromId: 'z', text: 'hay' }],
       [
         'SPECTATOR_VIEW',

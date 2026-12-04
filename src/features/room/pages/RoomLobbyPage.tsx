@@ -7,6 +7,7 @@ import { leaveRoom, startGame, updateSettings, type Narrator, type RoleDealing }
 import { ChatPanel } from '../components/ChatPanel'
 import { CopyButton } from '../components/CopyButton'
 import { GameSettingsDialog } from '../components/GameSettingsDialog'
+import { LeaveRoomButton } from '../components/LeaveRoomButton'
 import { NarratorLine } from '../components/NarratorLine'
 import { GlassPanel, MysticBackdrop } from '../components/MysticBackdrop'
 import { NarratorPicker } from '../components/NarratorPicker'
@@ -110,17 +111,12 @@ function Lobby({ code, session }: { code: string; session: Session }) {
             </p>
             <SeatDots filled={members.length} total={seats} />
           </div>
-          <Button
-            type="button"
-            onClick={() => {
+          <LeaveRoomButton
+            onLeave={() => {
               leave.mutate()
             }}
-            disabled={leave.isPending}
-            variant="outline"
-            className="h-11 border-wolf/50 bg-transparent text-wolf hover:bg-wolf-surface hover:text-wolf"
-          >
-            Rời phòng
-          </Button>
+            pending={leave.isPending}
+          />
         </header>
 
         <section aria-label="Mời bạn bè" className="flex flex-wrap gap-2">

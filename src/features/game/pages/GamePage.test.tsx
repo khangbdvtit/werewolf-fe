@@ -161,6 +161,31 @@ describe('GamePage', () => {
     expect(sendAction).toHaveBeenCalledWith({ type: 'WOLF_CHAT', text: 'cắn C' })
   })
 
+  it("wolves see their teammates' picks on the target's tile", async () => {
+    await renderGame({ role: 'WEREWOLF', teammates: ['b', 'd'] })
+    emit('WOLF_TARGETS', {
+      choices: [
+        { wolfId: 'b', targetId: 'c' },
+        { wolfId: 'd', targetId: 'c' },
+        { wolfId: 'me', targetId: 'c' },
+      ],
+    })
+    expect(screen.getByText('Sói chọn: B, D')).toBeInTheDocument()
+    emit('WOLF_TARGETS', { choices: [{ wolfId: 'b', targetId: 'me' }] })
+    expect(screen.getByText('Sói chọn: B')).toBeInTheDocument()
+    expect(screen.queryByText('Sói chọn: B, D')).not.toBeInTheDocument()
+  })
+
+  it('asks before leaving the room', async () => {
+    const user = userEvent.setup()
+    await renderGame({})
+    await user.click(screen.getByRole('button', { name: 'Rời phòng' }))
+    const dialog = screen.getByRole('dialog', { name: 'Rời phòng?' })
+    expect(dialog).toHaveTextContent(/vai của bạn vẫn được giữ kín/)
+    await user.click(screen.getByRole('button', { name: 'Ở lại' }))
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+  })
+
   it('minion sees the wolves but has no wolf chat', async () => {
     await renderGame({ role: 'MINION', teammates: ['b'] })
     expect(screen.getByText('🐺 Sói')).toBeInTheDocument()
@@ -192,12 +217,17 @@ describe('GamePage', () => {
     emit('NIGHT_RESULT', { day: 1, deaths: [{ playerId: 'c', role: 'SEER' }], silencedId: 'd' })
     expect(screen.getByText('Đã loại')).toBeInTheDocument()
     expect(screen.getByText('Câm')).toBeInTheDocument()
+    expect(screen.queryByText('Tiên tri')).not.toBeInTheDocument()
     emit('PHASE_CHANGED', { phase: 'ENDED', day: 1, endsAt: 'x' })
     emit('GAME_ENDED', {
       winner: 'WEREWOLVES',
-      roles: [{ playerId: 'b', role: 'WEREWOLF', alive: true }],
+      roles: [
+        { playerId: 'b', role: 'WEREWOLF', alive: true },
+        { playerId: 'c', role: 'SEER', alive: false },
+      ],
     })
     expect(screen.getByText(/Ma sói thắng!/)).toBeInTheDocument()
+    expect(screen.getByText('Tiên tri')).toBeInTheDocument()
     emit('RETURNED_TO_LOBBY', { room: room(people) })
     await vi.waitFor(() => {
       expect(router.state.location.pathname).toBe('/r/ABC123')

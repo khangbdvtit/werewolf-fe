@@ -5,6 +5,7 @@ import { Button } from '@/components/ui/button'
 import { useAuthStore } from '@/features/auth/auth-store'
 import { leaveRoom } from '@/features/room/api'
 import { ChatPanel } from '@/features/room/components/ChatPanel'
+import { LeaveRoomButton } from '@/features/room/components/LeaveRoomButton'
 import { NarratorLine } from '@/features/room/components/NarratorLine'
 import { normalizeRoomCode } from '@/features/room/lib/parse-room-input'
 import { useRoomStore } from '@/features/room/room-store'
@@ -111,6 +112,13 @@ function Game({ code, session }: { code: string; session: Session }) {
     for (const c of g.view.nightChoices)
       if (c.targetId) tags.set(c.playerId, `→ ${nameOf(c.targetId)}`)
 
+  // Night: which teammates picked whom, drawn on the target's tile (WOLF_TARGETS, wolves only).
+  const wolfPicks = new Map<string, string[]>()
+  if (phase === 'NIGHT')
+    for (const t of g.wolfTargets)
+      if (t.targetId && t.wolfId !== me?.id)
+        wolfPicks.set(t.targetId, [...(wolfPicks.get(t.targetId) ?? []), t.wolfId])
+
   const roomChatReason =
     watching && !mine.isNarrator
       ? 'Chỉ người chơi còn sống mới chat ở đây'
@@ -141,16 +149,12 @@ function Game({ code, session }: { code: string; session: Session }) {
         </div>
         <div className="flex items-center gap-3">
           {g.endsAt && <Countdown endsAt={g.endsAt} className="font-mono text-lg tabular-nums" />}
-          <Button
-            type="button"
-            variant="ghost"
-            className="h-11 text-muted-foreground"
-            onClick={() => {
+          <LeaveRoomButton
+            inGame={phase !== 'ENDED' && !watching}
+            onLeave={() => {
               void leaveRoom(code).finally(() => void navigate('/'))
             }}
-          >
-            Rời phòng
-          </Button>
+          />
         </div>
       </header>
 
@@ -198,6 +202,7 @@ function Game({ code, session }: { code: string; session: Session }) {
           onSelect={onSelect}
           tags={tags}
           speaking={voice.speaking}
+          wolfPicks={wolfPicks}
         />
       )}
 
