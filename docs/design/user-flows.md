@@ -15,11 +15,11 @@ flowchart TD
   F -->|Chưa| G[Sheet: Đăng nhập Google hoặc Chơi với tư cách khách]
   F -->|Rồi| H(Kiểm tra phòng)
   G --> H
-  H -->|Phòng có mật khẩu| PW[Nhập mật khẩu, xem S5 trong screens.md]
+  H -->|Phòng có mật khẩu| PW[Nhập mật khẩu, xem screens/home-join.md]
   PW -->|Đúng| I[Kiểm tra mic]
   H -->|Phòng tồn tại, còn chỗ| I
   H -->|Không tồn tại| E2[Lỗi: 'Không tìm thấy phòng ABC123']
-  H -->|Ván đã bắt đầu| SP[Vào với tư cách khán giả, xem S3 trong screens.md; hết 20 chỗ: Phòng khán giả đã đầy]
+  H -->|Ván đã bắt đầu| SP[Vào với tư cách khán giả, xem screens/spectator.md; hết 20 chỗ: Phòng khán giả đã đầy]
   H -->|Chưa bắt đầu nhưng đã đủ người| FULL[Phòng đã đầy, về trang chủ]
   I --> J[Màn Phân vai, nơi chờ người chơi]
 ```
@@ -48,7 +48,7 @@ flowchart TD
   A[Trang chủ: Tạo phòng] --> B{Đã đăng nhập / khách?}
   B -->|Chưa| L[Sheet đăng nhập] --> C
   B -->|Rồi| C[Tạo phòng: tên bắt buộc, mật khẩu tuỳ chọn]
-  C --> D(Tạo phòng, cấp mã) --> E[Màn Phân vai và chờ người chơi, xem S1b trong screens.md]
+  C --> D(Tạo phòng, cấp mã) --> E[Màn Phân vai và chờ người chơi, xem screens/create-room.md]
   E --> F[Chủ phòng chia số lượng từng vai; mời: link, mã, email]
 ```
 
@@ -66,7 +66,7 @@ flowchart TD
   D1 --> E
 ```
 
-- Người vào phòng sau khi ván bắt đầu thành khán giả (S3, tối đa 20). Nếu phòng đã đủ người trước khi bắt đầu thì người vào sau nhận "Phòng đã đầy", không thành khán giả.
+- Người vào phòng sau khi ván bắt đầu thành khán giả (screens/spectator.md, tối đa 20). Nếu phòng đã đủ người trước khi bắt đầu thì người vào sau nhận "Phòng đã đầy", không thành khán giả.
 
 ## 5. Vòng lặp một ván
 
