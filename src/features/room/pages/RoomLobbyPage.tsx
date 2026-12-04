@@ -3,16 +3,7 @@ import { Lock, Settings2 } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { Link, Navigate, useNavigate, useParams } from 'react-router'
 import { useAuthStore } from '@/features/auth/auth-store'
-import { ApiError } from '@/lib/api'
-import {
-  leaveRoom,
-  MIN_PLAYERS,
-  startGame,
-  updateSettings,
-  type Narrator,
-  type RoleCounts,
-  type RoleDealing,
-} from '../api'
+import { leaveRoom, startGame, updateSettings, type Narrator, type RoleDealing } from '../api'
 import { ChatPanel } from '../components/ChatPanel'
 import { CopyButton } from '../components/CopyButton'
 import { GameSettingsDialog } from '../components/GameSettingsDialog'
@@ -24,37 +15,19 @@ import { PlayerList } from '../components/PlayerList'
 import { SpectatorList } from '../components/SpectatorList'
 import { narratorLabel } from '../lib/narrator-label'
 import { normalizeRoomCode } from '../lib/parse-room-input'
-import { roomSizeFor, startBlocker, totalRoles } from '../lib/roles'
+import { startBlocker, totalRoles } from '../lib/roles'
 import { RoleCountsEditor } from '../components/RoleCountsEditor'
 import { useRoomStore } from '../room-store'
 import { useJoinedRoom } from '../use-joined-room'
+import { errorMessage, isCode, JOIN_ERRORS, START_ERRORS } from '../lib/lobby-errors'
+import { useRoleDraft } from '../use-role-draft'
 import { Button } from '@/components/ui/button'
 import { cn } from '@/lib/utils'
-
-const JOIN_ERRORS: Record<string, string> = {
-  ROOM_NOT_FOUND: 'Phòng không tồn tại hoặc đã kết thúc.',
-  ROOM_FULL: 'Phòng đã đầy.',
-  GAME_IN_PROGRESS: 'Ván đang diễn ra, chưa vào được.',
-}
-
-const START_ERRORS: Record<string, string> = {
-  NOT_ENOUGH_PLAYERS: `Cần ít nhất ${String(MIN_PLAYERS)} người để bắt đầu.`,
-  GAME_IN_PROGRESS: 'Ván đã bắt đầu.',
-  FORBIDDEN: 'Chỉ chủ phòng mới bắt đầu được.',
-  ROLE_COUNT_MISMATCH: 'Số vai chưa khớp số người chơi.',
-}
 
 const DEALING = [
   { value: 'PICK', label: 'Tự lật thẻ' },
   { value: 'AUTO', label: 'Hệ thống chia' },
 ] as const
-
-const isCode = (error: unknown, ...codes: string[]) =>
-  error instanceof ApiError && codes.includes(error.code)
-
-function errorMessage(error: unknown, messages: Record<string, string>) {
-  return (error instanceof ApiError && messages[error.code]) || 'Có lỗi xảy ra, thử lại sau nhé.'
-}
 
 export function RoomLobbyPage() {
   const params = useParams()
@@ -93,39 +66,7 @@ function Lobby({ code }: { code: string }) {
     mutationFn: (narrator: Narrator) => updateSettings(code, { narrator }),
     onSuccess: setRoom,
   })
-  // Host edits roles locally; the whole object is saved 400ms after the last tap, so quick taps
-  // never build on a stale server echo. The draft wins over incoming SETTINGS_UPDATED until saved.
-  const [draftRoles, setDraftRoles] = useState<RoleCounts | null>(null)
-  const changeRoles = useMutation({
-    scope: { id: `roles-${code}` },
-    mutationFn: (roleCounts: RoleCounts) => {
-      // Design S1b: the card total is the game size, so the room fills up at exactly that many.
-      const current = useRoomStore.getState().room
-      const members = current?.players.filter((p) => !p.isSpectator).length ?? 0
-      const humanNarrator = current?.settings.narrator.mode !== 'AUTO'
-      return updateSettings(code, {
-        roleCounts,
-        maxPlayers: roomSizeFor(roleCounts, members, humanNarrator),
-      })
-    },
-    onSuccess: (next, sent) => {
-      setRoom(next)
-      setDraftRoles((d) => (d === sent ? null : d))
-    },
-    onError: () => {
-      setDraftRoles(null)
-    },
-  })
-  const { mutate: saveRoles } = changeRoles
-  useEffect(() => {
-    if (!draftRoles) return
-    const t = setTimeout(() => {
-      saveRoles(draftRoles)
-    }, 400)
-    return () => {
-      clearTimeout(t)
-    }
-  }, [draftRoles, saveRoles])
+  const { draftRoles, setDraftRoles, changeRoles } = useRoleDraft(code)
   const leave = useMutation({
     mutationFn: () => leaveRoom(code),
     onSettled: () => void navigate('/'),
