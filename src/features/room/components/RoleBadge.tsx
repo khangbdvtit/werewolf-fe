@@ -3,7 +3,6 @@ import type { ComponentType, CSSProperties, SVGProps } from 'react'
 import { cn } from '@/lib/utils'
 import type { Role } from '../api'
 import { ROLES } from '../lib/roles'
-import { Cursed, Mute, Wolf } from './RoleArt'
 
 type Icon = ComponentType<SVGProps<SVGSVGElement>>
 
@@ -27,15 +26,40 @@ const CrystalBall: Icon = (props) => (
   </svg>
 )
 
+/**
+ * Art kept as files in public/icons/roles. Drawn as a mask over `currentColor` so the badge still
+ * sets the colour (an <img> would ignore it).
+ */
+const fileIcon =
+  (name: string): Icon =>
+  ({ className }) => {
+    const url = `url(/icons/roles/${name}.svg)`
+    return (
+      <span
+        className={cn('bg-current', className)}
+        style={{
+          WebkitMaskImage: url,
+          maskImage: url,
+          WebkitMaskRepeat: 'no-repeat',
+          maskRepeat: 'no-repeat',
+          WebkitMaskPosition: 'center',
+          maskPosition: 'center',
+          WebkitMaskSize: 'contain',
+          maskSize: 'contain',
+        }}
+      />
+    )
+  }
+
 const ROLE_ICON: Record<Role, Icon> = {
-  WEREWOLF: Wolf,
-  CURSED_WOLF: Cursed,
+  WEREWOLF: fileIcon('wolf'),
+  CURSED_WOLF: fileIcon('cursed'),
   VILLAGER: House,
   SEER: CrystalBall,
   BODYGUARD: ShieldCheck,
   WITCH: FlaskConical,
   HUNTER: Crosshair,
-  SILENCER: Mute,
+  SILENCER: fileIcon('mute'),
 }
 
 /** Round team-coloured badge; `on` lights it, off is a dashed, unlit ring. Decorative: the name sits beside it. */
