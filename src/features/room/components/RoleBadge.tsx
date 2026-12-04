@@ -1,4 +1,3 @@
-import { Crosshair, FlaskConical, House, ShieldCheck } from 'lucide-react'
 import type { ComponentType, CSSProperties, SVGProps } from 'react'
 import { cn } from '@/lib/utils'
 import type { Role } from '../api'
@@ -7,24 +6,6 @@ import { ROLES } from '../lib/roles'
 type Icon = ComponentType<SVGProps<SVGSVGElement>>
 
 // The crystal ball is drawn here (docs/design/assets/role-icons.svg); wolf, cursed wolf and mute use the art in RoleArt.
-const strokeProps = {
-  viewBox: '0 0 24 24',
-  fill: 'none',
-  stroke: 'currentColor',
-  strokeWidth: 1.75,
-  strokeLinecap: 'round',
-  strokeLinejoin: 'round',
-} as const
-
-const CrystalBall: Icon = (props) => (
-  <svg {...strokeProps} {...props}>
-    <circle cx="12" cy="10" r="7" />
-    <path d="M7.5 20.5h9" />
-    <path d="M8.2 16.4 7 20.5M15.8 16.4l1.2 4.1" />
-    <path d="M8.6 8.2a4 4 0 0 1 2.6-2" />
-    <path d="M12.5 9.2v3M11 10.7h3" />
-  </svg>
-)
 
 /**
  * Art kept as files in public/icons/roles. Drawn as a mask over `currentColor` so the badge still
@@ -54,11 +35,11 @@ const fileIcon =
 const ROLE_ICON: Record<Role, Icon> = {
   WEREWOLF: fileIcon('wolf'),
   CURSED_WOLF: fileIcon('cursed'),
-  VILLAGER: House,
-  SEER: CrystalBall,
-  BODYGUARD: ShieldCheck,
-  WITCH: FlaskConical,
-  HUNTER: Crosshair,
+  VILLAGER: fileIcon('villager'),
+  SEER: fileIcon('crystal-ball'),
+  BODYGUARD: fileIcon('shield'),
+  WITCH: fileIcon('flask-conical'),
+  HUNTER: fileIcon('crosshair'),
   SILENCER: fileIcon('mute'),
 }
 
@@ -87,7 +68,7 @@ export function RoleBadge({
         ...style,
       }}
       className={cn(
-        'inline-flex size-12 shrink-0 items-center justify-center rounded-full transition-[background-color,box-shadow,color] duration-[var(--dur-base)] lg:size-14',
+        'inline-flex size-12 shrink-0 items-center justify-center rounded-full transition-[background-color,box-shadow,color] duration-(--dur-base) lg:size-14',
         on
           ? cn(
               'border-[1.5px] border-solid',

@@ -190,7 +190,7 @@ function Lobby({ code }: { code: string }) {
           <CopyButton text={room.code} label="Sao chép mã phòng" />
         </section>
 
-        <div className="mx-auto grid w-full max-w-[720px] grid-cols-[minmax(0,1fr)] gap-6 lg:max-w-none lg:grid-cols-[minmax(0,880px)_360px] lg:items-start lg:justify-center">
+        <div className="mx-auto grid w-full max-w-180 grid-cols-[minmax(0,1fr)] gap-6 lg:max-w-none lg:grid-cols-[minmax(0,880px)_360px] lg:items-start lg:justify-center">
           <div className="flex min-w-0 flex-col gap-6">
             <section aria-label="Cách chia vai" className="flex flex-wrap items-center gap-3">
               <span id="dealing-label" className="font-medium">
@@ -250,7 +250,7 @@ function Lobby({ code }: { code: string }) {
           <GlassPanel
             as="aside"
             plain
-            className="flex flex-col gap-6 lg:sticky lg:top-[var(--header-h)] lg:rounded-card lg:border lg:border-border lg:bg-card lg:p-4 lg:supports-[backdrop-filter]:bg-[color-mix(in_oklab,var(--card)_72%,transparent)] lg:supports-[backdrop-filter]:backdrop-blur-[12px]"
+            className="flex flex-col gap-6 lg:sticky lg:top-(--header-h) lg:rounded-card lg:border lg:border-border lg:bg-card lg:p-4 lg:supports-backdrop-filter:bg-[color-mix(in_oklab,var(--card)_72%,transparent)] lg:supports-backdrop-filter:backdrop-blur-md"
           >
             <section aria-labelledby="players-title" className="flex flex-col gap-3">
               <h2 id="players-title" className="font-display text-lg font-semibold">

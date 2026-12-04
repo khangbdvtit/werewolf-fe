@@ -109,7 +109,7 @@ export function RoleCountsEditor({
                   role="group"
                   aria-label={`${name}, ${String(n)} người`}
                   className={cn(
-                    'flex min-h-[72px] flex-row items-center gap-3 rounded-card border bg-gradient-to-b to-card p-3.5 transition-[opacity,border-color] duration-[var(--dur-base)] min-[480px]:min-h-[132px] min-[480px]:flex-col min-[480px]:items-start min-[480px]:justify-between',
+                    'flex min-h-18 flex-row items-center gap-3 rounded-card border bg-linear-to-b to-card p-3.5 transition-[opacity,border-color] duration-(--dur-base) min-[480px]:min-h-33 min-[480px]:flex-col min-[480px]:items-start min-[480px]:justify-between',
                     wolf ? 'from-wolf/8' : 'from-village/8',
                     n > 0
                       ? wolf
