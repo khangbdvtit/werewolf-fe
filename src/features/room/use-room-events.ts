@@ -1,35 +1,49 @@
 import { Client } from '@stomp/stompjs'
 import { useCallback, useEffect, useRef } from 'react'
-import { getAccessToken } from '@/lib/api'
 import { useAuthStore } from '@/features/auth/auth-store'
-import { GAME_EVENTS, useGameStore } from '@/features/game/game-store'
-import { handleMockAction } from '@/features/game/mock-game'
+import { fromSnapshot, GAME_EVENTS, useGameStore } from '@/features/game/game-store'
+import { getAccessToken } from '@/lib/api'
 import { env } from '@/lib/env'
+import type { RoomDetail } from './api'
 import { useRoomStore } from './room-store'
 
 const WS_URL = `${env.apiUrl.replace(/^http/, 'ws')}/ws`
 
-type ServerEvent = { type: string; payload: unknown }
+/** Envelope from WEBSOCKET.md; only public (/topic) events carry `seq`. */
+export type ServerEvent = { type: string; seq?: number | null; payload: unknown }
 
-/** Room events go to the room store, game events (public or private) to the game store. */
+/** Feeds one server event into the room and game stores. */
 export function dispatchServerEvent(event: ServerEvent) {
-  if (GAME_EVENTS.has(event.type))
-    useGameStore.getState().apply(event, useAuthStore.getState().user?.id)
-  else useRoomStore.getState().applyEvent(event)
+  const meId = useAuthStore.getState().user?.id
+  const room = useRoomStore.getState()
+  const game = useGameStore.getState()
+  if (event.type === 'ROOM_SNAPSHOT') {
+    const snap = event.payload as { room: RoomDetail; game: Parameters<typeof fromSnapshot>[0] }
+    room.setRoom(snap.room)
+    game.load(fromSnapshot(snap.game, meId))
+    return
+  }
+  if (event.type === 'RETURNED_TO_LOBBY') {
+    room.setRoom((event.payload as { room: RoomDetail }).room)
+    game.reset()
+    return
+  }
+  if (GAME_EVENTS.has(event.type)) game.apply(event, meId)
+  room.applyEvent(event) // GAME_STARTED also flips the room to IN_GAME
 }
 
 /**
- * Subscribes to `/topic/rooms/{code}` and feeds events into the room store.
- * `onSubscribed` runs after every (re)subscribe so the caller can reload the room: events sent
- * between the REST join and the subscription (or while disconnected) would otherwise be missed.
- * Only members may subscribe, so pass `enabled` once the REST join has succeeded.
+ * Subscribes to the room topic and the user's private queues, then asks for a ROOM_SNAPSHOT so
+ * nothing sent before the subscription (or while disconnected) is missed. A gap in public `seq`
+ * asks again. Only members may subscribe, so pass `enabled` once the REST join has succeeded.
  * Returns senders for chat and game actions; each returns false when the socket is not connected.
  */
-export function useRoomEvents(code: string, enabled: boolean, onSubscribed: () => void) {
+export function useRoomEvents(code: string, enabled: boolean) {
   const clientRef = useRef<Client | null>(null)
 
   useEffect(() => {
     if (!enabled) return
+    let lastSeq = -1 // unknown until the first snapshot
     const client = new Client({
       brokerURL: WS_URL,
       heartbeatIncoming: 10_000,
@@ -39,8 +53,18 @@ export function useRoomEvents(code: string, enabled: boolean, onSubscribed: () =
         c.connectHeaders = token ? { Authorization: `Bearer ${token}` } : {}
       },
       onConnect: () => {
+        const sync = () => {
+          client.publish({ destination: `/app/rooms/${code}/sync`, body: '{}' })
+        }
         const onEvent = (message: { body: string }) => {
-          dispatchServerEvent(JSON.parse(message.body) as ServerEvent)
+          const event = JSON.parse(message.body) as ServerEvent
+          if (event.type === 'ROOM_SNAPSHOT')
+            lastSeq = (event.payload as { publicSeq: number }).publicSeq
+          else if (typeof event.seq === 'number') {
+            if (lastSeq >= 0 && event.seq > lastSeq + 1) sync()
+            lastSeq = Math.max(lastSeq, event.seq)
+          }
+          dispatchServerEvent(event)
         }
         client.subscribe(`/topic/rooms/${code}`, onEvent)
         client.subscribe('/user/queue/events', onEvent)
@@ -48,8 +72,7 @@ export function useRoomEvents(code: string, enabled: boolean, onSubscribed: () =
           const { code: errorCode } = JSON.parse(message.body) as { code: string }
           useRoomStore.getState().setActionError(errorCode)
         })
-        // shortcut: reload the whole room instead of tracking `seq` gaps; switch to /sync once the game screen needs it.
-        onSubscribed()
+        sync()
       },
     })
     client.activate()
@@ -58,7 +81,7 @@ export function useRoomEvents(code: string, enabled: boolean, onSubscribed: () =
       clientRef.current = null
       void client.deactivate()
     }
-  }, [code, enabled, onSubscribed])
+  }, [code, enabled])
 
   const publish = useCallback(
     (path: 'chat' | 'actions', body: unknown) => {
@@ -69,10 +92,12 @@ export function useRoomEvents(code: string, enabled: boolean, onSubscribed: () =
     },
     [code],
   )
-  const sendChat = useCallback((text: string) => publish('chat', { text }), [publish])
+  const sendChat = useCallback(
+    (text: string, channel: 'ROOM' | 'SPECTATOR' = 'ROOM') => publish('chat', { text, channel }),
+    [publish],
+  )
   const sendAction = useCallback(
-    (action: { type: string } & Record<string, unknown>) =>
-      env.mockGame ? handleMockAction(action) : publish('actions', action),
+    (action: { type: string } & Record<string, unknown>) => publish('actions', action),
     [publish],
   )
   return { sendChat, sendAction }
