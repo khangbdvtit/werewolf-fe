@@ -5,19 +5,20 @@
 
 Đọc từng file theo màn hình đang làm, không cần đọc hết.
 
-| File                                                     | Nội dung                                                   |
-| -------------------------------------------------------- | ---------------------------------------------------------- |
-| [user-flows.md](user-flows.md)                           | Luồng người dùng từ trang chủ tới hết ván                  |
-| [screens/home-join.md](screens/home-join.md)             | Trang chủ, đăng nhập/khách, ô tìm kiếm, nhập mật khẩu      |
-| [screens/create-room.md](screens/create-room.md)         | Tạo phòng, phân vai (số lượng vai), chờ người chơi         |
-| [screens/card-dealing.md](screens/card-dealing.md)       | Hai cách chia vai, lưới chọn thẻ trên bàn, nhận vai        |
-| [screens/game.md](screens/game.md)                       | Đêm, ngày, quản trò, chat, bỏ phiếu, kết thúc ván          |
-| [screens/spectator.md](screens/spectator.md)             | Khán giả                                                   |
-| [components/player-tile.md](components/player-tile.md)   | Ô người chơi, lưới tối đa 20, avatar                       |
-| [components/role-card.md](components/role-card.md)       | Thẻ vai trò: trạng thái, mặt trước/sau, hiệu ứng lật, hình |
-| [components/role-content.md](components/role-content.md) | Văn bản 8 vai và các luật đã/chưa xác nhận                 |
-| [components/silenced.md](components/silenced.md)         | Trạng thái câm lặng                                        |
-| [assets/](assets/)                                       | `role-card-preview.html`, `wolf.svg`, `avatar-default.svg` |
+| File                                                     | Nội dung                                                                     |
+| -------------------------------------------------------- | ---------------------------------------------------------------------------- |
+| [user-flows.md](user-flows.md)                           | Luồng người dùng từ trang chủ tới hết ván                                    |
+| [screens/home-join.md](screens/home-join.md)             | Trang chủ, đăng nhập/khách, ô tìm kiếm, nhập mật khẩu                        |
+| [screens/create-room.md](screens/create-room.md)         | Tạo phòng, phân vai (số lượng vai), chờ người chơi                           |
+| [screens/card-dealing.md](screens/card-dealing.md)       | Hai cách chia vai, lưới chọn thẻ trên bàn, nhận vai                          |
+| [screens/game.md](screens/game.md)                       | Đêm, ngày, quản trò, chat, bỏ phiếu, kết thúc ván                            |
+| [screens/spectator.md](screens/spectator.md)             | Khán giả                                                                     |
+| [components/player-tile.md](components/player-tile.md)   | Ô người chơi, lưới tối đa 20, avatar                                         |
+| [components/role-icons.md](components/role-icons.md)     | Biểu tượng từng vai, huy hiệu, ô vai ở màn Phân vai, vòng trăng              |
+| [components/role-card.md](components/role-card.md)       | Thẻ vai trò: trạng thái, mặt trước/sau, hiệu ứng lật, hình                   |
+| [components/role-content.md](components/role-content.md) | Văn bản 8 vai và các luật đã/chưa xác nhận                                   |
+| [components/silenced.md](components/silenced.md)         | Trạng thái câm lặng                                                          |
+| [assets/](assets/)                                       | `role-card-preview.html`, `wolf.svg`, `avatar-default.svg`, `role-icons.svg` |
 
 Ánh xạ shadcn/ui: sheet đăng nhập, "Vai tôi", chat mobile → `Sheet` (mobile) / `Dialog` (desktop); chọn cách chia vai → `ToggleGroup`; toast chuyển pha/sao chép → `Sonner`; danh sách người chơi → `ScrollArea` + `Avatar`; tuỳ chọn nâng cao khi tạo phòng → `Collapsible`.
 
