@@ -1,4 +1,4 @@
-import { Crosshair, MicOff, Skull } from 'lucide-react'
+import { Crosshair, MicOff, Skull, Volume2 } from 'lucide-react'
 import type { Role } from '@/features/room/api'
 import { PlayerAvatar } from '@/features/room/components/PlayerAvatar'
 import { CARD_GRID } from '@/features/room/components/RoleCountsEditor'
@@ -20,6 +20,7 @@ export function PlayerGrid({
   selectable,
   onSelect,
   tags,
+  speaking,
 }: {
   players: GamePlayer[]
   avatars: Map<string, string>
@@ -31,6 +32,8 @@ export function PlayerGrid({
   onSelect?: (id: string) => void
   /** Extra short text per tile, e.g. "2 phiếu" or who a wolf targets. */
   tags?: Map<string, string>
+  /** Voice: ids currently talking (ring + icon + text, not colour alone). */
+  speaking?: ReadonlySet<string>
 }) {
   return (
     <ul aria-label="Người chơi" className={CARD_GRID}>
@@ -39,6 +42,7 @@ export function PlayerGrid({
         const canSelect = selectable?.(p.id) ?? false
         const selected = selectedId === p.id
         const silenced = silencedId === p.id
+        const talking = speaking?.has(p.id) ?? false
         const body = (
           <>
             {/* The name follows, so the photo stays out of the tile's accessible name. */}
@@ -60,6 +64,11 @@ export function PlayerGrid({
                     <Skull className="size-3" aria-hidden /> Đã loại
                   </span>
                 )}
+                {talking && (
+                  <span className="inline-flex items-center gap-1 text-speaking">
+                    <Volume2 className="size-3" aria-hidden /> Đang nói
+                  </span>
+                )}
                 {silenced && (
                   <span className="inline-flex items-center gap-1 text-silenced">
                     <MicOff className="size-3" aria-hidden /> Câm
@@ -79,6 +88,7 @@ export function PlayerGrid({
         const tile = cn(
           'flex w-full items-center gap-3 rounded-card border bg-card p-3',
           selected ? 'border-primary ring-2 ring-primary' : 'border-border',
+          talking && 'ring-2 ring-speaking',
           silenced && 'border-dashed border-silenced bg-silenced-surface',
           !p.alive && 'opacity-60',
         )

@@ -23,6 +23,12 @@ export default defineConfig({
             { name: 'router', test: /node_modules[\\/]react-router/, priority: 4 },
             { name: 'query', test: /node_modules[\\/]@tanstack/, priority: 3 },
             { name: 'stomp', test: /node_modules[\\/]@stomp/, priority: 2 },
+            // Voice only loads with the game screen.
+            {
+              name: 'livekit',
+              test: /node_modules[\\/](livekit-client|@livekit|@bufbuild)/,
+              priority: 2,
+            },
             { name: 'vendor', test: /node_modules/, priority: 1 },
           ],
         },

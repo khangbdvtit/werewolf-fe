@@ -9,6 +9,9 @@ import { NarratorLine } from '@/features/room/components/NarratorLine'
 import { normalizeRoomCode } from '@/features/room/lib/parse-room-input'
 import { useRoomStore } from '@/features/room/room-store'
 import { useRoomSession, type Session } from '@/features/room/RoomSession'
+import { useVoice } from '@/features/voice/use-voice'
+import { VoiceBar } from '@/features/voice/VoiceBar'
+import { voiceRules } from '@/features/voice/voice-rules'
 import { ActionPanel } from '../components/ActionPanel'
 import { CardTable } from '../components/CardTable'
 import { Countdown } from '../components/Countdown'
@@ -36,6 +39,10 @@ function Game({ code, session }: { code: string; session: Session }) {
   useEffect(() => {
     if (backInLobby) void navigate(`/r/${code}`, { replace: true })
   }, [backInLobby, code, navigate])
+
+  // Voice runs while a game runs; the token is re-issued when the role (wolf channel) changes.
+  const rules = voiceRules(g.phase, g.me)
+  const voice = useVoice(code, g.phase !== null, g.me.role ?? '', rules)
 
   // Day phases switch the whole page to the day palette (tokens.css [data-phase='day']).
   const night = isNightPhase(g.phase)
@@ -169,6 +176,8 @@ function Game({ code, session }: { code: string; session: Session }) {
         </p>
       )}
 
+      <VoiceBar voice={voice} rules={rules} />
+
       <ActionPanel nameOf={nameOf} isHost={room.hostId === me?.id} send={sendAction} />
 
       {phase === 'ROLE_PICK' ? (
@@ -188,6 +197,7 @@ function Game({ code, session }: { code: string; session: Session }) {
           selectable={selectable}
           onSelect={onSelect}
           tags={tags}
+          speaking={voice.speaking}
         />
       )}
 

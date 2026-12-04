@@ -88,3 +88,16 @@ export const leaveRoom = (code: string) =>
 
 export const startGame = (code: string) =>
   api<undefined>(`/rooms/${code}/start`, { method: 'POST' })
+
+/** LiveKit tokens (REST.md "RTC"), audio only; `wolfRoom` is null unless a living wolf or the human narrator. */
+export type RtcToken = {
+  url: string
+  identity: string
+  /** Whether the server lets this member publish audio right now (it also updates it on phase changes). */
+  canPublish: boolean
+  room: { roomName: string; token: string }
+  wolfRoom: { roomName: string; token: string } | null
+}
+
+export const getRtcToken = (code: string) =>
+  api<RtcToken>(`/rooms/${code}/rtc-token`, { method: 'POST' })
