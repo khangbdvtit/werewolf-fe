@@ -35,7 +35,6 @@ export function GamePage() {
       {phase === 'ROLE_PICK' ? (
         <CardTable
           players={room.players}
-          meId={me?.id}
           spectator={spectator}
           pick={(index) => sendAction({ type: 'PICK_CARD', index })}
         />

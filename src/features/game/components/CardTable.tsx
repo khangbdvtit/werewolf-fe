@@ -3,6 +3,7 @@ import { useEffect, useState } from 'react'
 import { Button } from '@/components/ui/button'
 import type { Player } from '@/features/room/api'
 import { PlayerAvatar } from '@/features/room/components/PlayerAvatar'
+import { CARD_GRID } from '@/features/room/components/RoleCountsEditor'
 import { ROLES } from '@/features/room/lib/roles'
 import { useRoomStore } from '@/features/room/room-store'
 import { cn } from '@/lib/utils'
@@ -27,17 +28,16 @@ function useSecondsLeft(endsAt: string | null) {
 }
 
 /**
- * Design C3 CardTable (roleDealing PICK): a grid of face-down cards; each player takes one.
+ * Design C3 CardTable (roleDealing PICK): a grid of face-down cards (same 1/2/3/4 columns as S1b);
+ * each player takes one.
  * Taken cards show who took them, never the role. Spectators watch without touching.
  */
 export function CardTable({
   players,
-  meId,
   spectator,
   pick,
 }: {
   players: Player[]
-  meId: string | undefined
   spectator: boolean
   pick: (index: number) => void
 }) {
@@ -62,13 +62,7 @@ export function CardTable({
         </p>
       </header>
 
-      <ul
-        aria-label="Bàn thẻ"
-        className={cn(
-          'grid gap-2 sm:gap-3 md:grid-cols-5 lg:grid-cols-6',
-          cards.length <= 9 ? 'grid-cols-3' : 'grid-cols-4',
-        )}
-      >
+      <ul aria-label="Bàn thẻ" className={CARD_GRID}>
         {cards.map((pickerId, i) => {
           const mine = i === myCard
           const picker = pickerId ? byId(pickerId) : undefined
@@ -90,7 +84,7 @@ export function CardTable({
                   else if (!locked) pick(i)
                 }}
                 className={cn(
-                  'relative flex aspect-[5/7] w-full min-w-11 flex-col items-center justify-center gap-1 rounded-card border border-[var(--rc-frame)] bg-[var(--rc-bg)] p-1 text-[var(--rc-gold)] transition-opacity',
+                  'relative flex aspect-[5/7] w-full max-w-80 min-w-11 flex-col items-center justify-center gap-1 rounded-card border border-[var(--rc-frame)] bg-[var(--rc-bg)] p-1 text-[var(--rc-gold)] transition-opacity',
                   pickerId && !mine && 'opacity-50',
                   mine && 'ring-2 ring-primary',
                   !locked && 'hover:border-[var(--rc-gold)]',
