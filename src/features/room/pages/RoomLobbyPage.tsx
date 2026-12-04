@@ -13,6 +13,7 @@ import {
   updateSettings,
   type Narrator,
   type RoleCounts,
+  type RoleDealing,
 } from '../api'
 import { ChatPanel } from '../components/ChatPanel'
 import { CopyButton } from '../components/CopyButton'
@@ -24,7 +25,7 @@ import { PlayerList } from '../components/PlayerList'
 import { SpectatorList } from '../components/SpectatorList'
 import { narratorLabel } from '../lib/narrator-label'
 import { normalizeRoomCode } from '../lib/parse-room-input'
-import { roleCountsError, totalRoles } from '../lib/roles'
+import { roomSizeFor, startBlocker, totalRoles } from '../lib/roles'
 import { RoleCountsEditor } from '../components/RoleCountsEditor'
 import { useRoomStore } from '../room-store'
 import { useJoinedRoom } from '../use-joined-room'
@@ -42,6 +43,11 @@ const START_ERRORS: Record<string, string> = {
   FORBIDDEN: 'Chỉ chủ phòng mới bắt đầu được.',
   ROLE_COUNT_MISMATCH: 'Số vai chưa khớp số người chơi.',
 }
+
+const DEALING = [
+  { value: 'PICK', label: 'Tự lật thẻ' },
+  { value: 'AUTO', label: 'Hệ thống chia' },
+] as const
 
 const isCode = (error: unknown, ...codes: string[]) =>
   error instanceof ApiError && codes.includes(error.code)
@@ -79,6 +85,10 @@ function Lobby({ code }: { code: string }) {
       else await startGame(code)
     },
   })
+  const changeDealing = useMutation({
+    mutationFn: (roleDealing: RoleDealing) => updateSettings(code, { roleDealing }),
+    onSuccess: setRoom,
+  })
   const changeNarrator = useMutation({
     mutationFn: (narrator: Narrator) => updateSettings(code, { narrator }),
     onSuccess: setRoom,
@@ -88,7 +98,16 @@ function Lobby({ code }: { code: string }) {
   const [draftRoles, setDraftRoles] = useState<RoleCounts | null>(null)
   const changeRoles = useMutation({
     scope: { id: `roles-${code}` },
-    mutationFn: (roleCounts: RoleCounts) => updateSettings(code, { roleCounts }),
+    mutationFn: (roleCounts: RoleCounts) => {
+      // Design S1b: the card total is the game size, so the room fills up at exactly that many.
+      const current = useRoomStore.getState().room
+      const members = current?.players.filter((p) => !p.isSpectator).length ?? 0
+      const humanNarrator = current?.settings.narrator.mode !== 'AUTO'
+      return updateSettings(code, {
+        roleCounts,
+        maxPlayers: roomSizeFor(roleCounts, members, humanNarrator),
+      })
+    },
     onSuccess: (next, sent) => {
       setRoom(next)
       setDraftRoles((d) => (d === sent ? null : d))
@@ -136,17 +155,10 @@ function Lobby({ code }: { code: string }) {
   const spectators = room.players.filter((p) => p.isSpectator)
   // A person narrating (chosen or drawn) does not count as a player (REST.md /start).
   const playing = members.length - (narrator.mode === 'AUTO' ? 0 : 1)
-  const missing = MIN_PLAYERS - playing
-  const roleGap = totalRoles(roleCounts) - playing
-  const startHint =
-    missing > 0
-      ? `Cần thêm ${String(missing)} người`
-      : roleGap !== 0 || roleCountsError(roleCounts, room.maxPlayers)
-        ? 'Số vai cần khớp số người chơi'
-        : ''
+  const startHint = startBlocker(roleCounts, playing)
 
   return (
-    <main className="mx-auto flex min-h-svh max-w-5xl flex-col gap-6 p-4 sm:p-6">
+    <main className="mx-auto flex min-h-svh max-w-6xl flex-col gap-6 p-4 sm:p-6">
       <header className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <h1 className="flex items-center gap-2 font-display text-2xl font-bold">
@@ -154,7 +166,7 @@ function Lobby({ code }: { code: string }) {
             {room.name}
           </h1>
           <p className="text-sm text-muted-foreground">
-            Mã {room.code} · {members.length}/{room.maxPlayers} người chơi
+            Mã {room.code}
             {spectators.length > 0 && ` · 👁 ${String(spectators.length)}`}
           </p>
         </div>
@@ -171,110 +183,149 @@ function Lobby({ code }: { code: string }) {
         </Button>
       </header>
 
-      <section aria-label="Mời bạn bè" className="flex flex-wrap gap-2">
-        <CopyButton text={room.inviteUrl} label="Sao chép link" />
-        <CopyButton text={room.code} label="Sao chép mã phòng" />
-      </section>
+      <div className="grid gap-6 lg:grid-cols-[1fr_320px]">
+        <div className="flex min-w-0 flex-col gap-6">
+          <section aria-label="Cách chia vai" className="flex flex-wrap items-center gap-3">
+            <span id="dealing-label" className="font-medium">
+              Chia vai
+            </span>
+            {isHost ? (
+              <div
+                role="radiogroup"
+                aria-labelledby="dealing-label"
+                className="flex rounded-md border border-border p-0.5"
+              >
+                {DEALING.map((d) => (
+                  <Button
+                    key={d.value}
+                    type="button"
+                    role="radio"
+                    aria-checked={room.settings.roleDealing === d.value}
+                    variant={room.settings.roleDealing === d.value ? 'default' : 'ghost'}
+                    disabled={changeDealing.isPending}
+                    onClick={() => {
+                      changeDealing.mutate(d.value)
+                    }}
+                    className="h-10"
+                  >
+                    {d.label}
+                  </Button>
+                ))}
+              </div>
+            ) : (
+              <span className="text-muted-foreground">
+                {DEALING.find((d) => d.value === room.settings.roleDealing)?.label}
+              </span>
+            )}
+          </section>
 
-      <RoleCountsEditor
-        value={roleCounts}
-        players={playing}
-        maxPlayers={room.maxPlayers}
-        onChange={
-          isHost
-            ? (next) => {
-                setDraftRoles(next)
-              }
-            : undefined
-        }
-      />
-      {changeRoles.isError && (
-        <p role="alert" className="text-sm text-destructive">
-          Không lưu được phân vai, thử lại nhé.
-        </p>
-      )}
+          <RoleCountsEditor
+            value={roleCounts}
+            playing={playing}
+            onChange={
+              isHost
+                ? (next) => {
+                    setDraftRoles(next)
+                  }
+                : undefined
+            }
+          />
+          {(changeRoles.isError || changeDealing.isError) && (
+            <p role="alert" className="text-sm text-destructive">
+              Không lưu được, thử lại nhé.
+            </p>
+          )}
 
-      <section aria-label="Người chơi" className="flex flex-col gap-3">
-        <PlayerList players={members} meId={me?.id} />
-        <SpectatorList spectators={spectators} />
-      </section>
+          <NarratorLine messages={narration} />
+          <ChatPanel players={room.players} send={sendChat} />
+        </div>
 
-      <NarratorLine messages={narration} />
+        <aside className="flex flex-col gap-6">
+          <section aria-label="Mời bạn bè" className="flex flex-wrap gap-2">
+            <CopyButton text={room.inviteUrl} label="Sao chép link" />
+            <CopyButton text={room.code} label="Sao chép mã phòng" />
+          </section>
 
-      <section aria-label="Cách chia vai" className="flex flex-wrap items-center gap-2 text-sm">
-        <span className="text-muted-foreground">
-          {room.settings.roleDealing === 'PICK' ? 'Người chơi tự lật thẻ' : 'Hệ thống chia vai'} ·
-          Đêm {room.settings.nightSeconds}s · Thảo luận {room.settings.discussionSeconds}s · Bỏ
-          phiếu {room.settings.voteSeconds}s
-        </span>
-        {isHost && (
-          <Button
-            type="button"
-            variant="outline"
-            className="h-11"
-            onClick={() => {
-              setEditing(true)
-            }}
+          <section aria-labelledby="players-title" className="flex flex-col gap-3">
+            <h2 id="players-title" className="font-display text-lg font-semibold">
+              Người chơi ({members.length}/{totalRoles(roleCounts)})
+            </h2>
+            <PlayerList players={members} meId={me?.id} />
+            <SpectatorList spectators={spectators} />
+          </section>
+
+          <section
+            aria-label="Thời gian các pha"
+            className="flex flex-wrap items-center gap-2 text-sm"
           >
-            <Settings2 aria-hidden /> Cài đặt phòng
-          </Button>
-        )}
-      </section>
-      {editing && (
-        <GameSettingsDialog
-          room={room}
-          onSaved={setRoom}
-          onClose={() => {
-            setEditing(false)
-          }}
-        />
-      )}
-
-      <ChatPanel players={room.players} send={sendChat} />
-
-      <footer className="mt-auto flex flex-col gap-3 border-t border-border pt-4 sm:flex-row sm:items-end sm:justify-between">
-        {isHost ? (
-          <>
-            <div className="flex flex-col gap-1">
-              <NarratorPicker
-                players={members}
-                value={narrator}
-                disabled={changeNarrator.isPending}
-                onChange={(next) => {
-                  changeNarrator.mutate(next)
-                }}
-              />
-              {changeNarrator.isError && (
-                <p role="alert" className="text-sm text-destructive">
-                  Không đổi được quản trò, thử lại nhé.
-                </p>
-              )}
-            </div>
-            <div className="flex flex-col items-stretch gap-1 sm:items-end">
+            <span className="text-muted-foreground">
+              Đêm {room.settings.nightSeconds}s · Thảo luận {room.settings.discussionSeconds}s · Bỏ
+              phiếu {room.settings.voteSeconds}s
+            </span>
+            {isHost && (
               <Button
                 type="button"
-                disabled={startHint !== '' || draftRoles !== null || start.isPending}
-                aria-describedby="start-hint"
-                onClick={() => {
-                  start.mutate()
-                }}
-                size="lg"
+                variant="outline"
                 className="h-11"
+                onClick={() => {
+                  setEditing(true)
+                }}
               >
-                Bắt đầu
+                <Settings2 aria-hidden /> Thời gian
               </Button>
-              <p id="start-hint" role="status" className="text-sm text-muted-foreground">
-                {start.isError ? errorMessage(start.error, START_ERRORS) : startHint}
-              </p>
-            </div>
-          </>
-        ) : (
-          <div className="flex flex-col gap-1 text-muted-foreground">
-            <p>Quản trò: {narratorLabel(narrator, room.players)}</p>
-            <p>Đang chờ chủ phòng bắt đầu…</p>
-          </div>
-        )}
-      </footer>
+            )}
+          </section>
+          {editing && (
+            <GameSettingsDialog
+              room={room}
+              onSaved={setRoom}
+              onClose={() => {
+                setEditing(false)
+              }}
+            />
+          )}
+
+          <footer className="sticky bottom-0 mt-auto flex flex-col gap-3 border-t border-border bg-background py-4">
+            {isHost ? (
+              <>
+                <NarratorPicker
+                  players={members}
+                  value={narrator}
+                  disabled={changeNarrator.isPending}
+                  onChange={(next) => {
+                    changeNarrator.mutate(next)
+                  }}
+                />
+                {changeNarrator.isError && (
+                  <p role="alert" className="text-sm text-destructive">
+                    Không đổi được quản trò, thử lại nhé.
+                  </p>
+                )}
+                <p id="start-hint" role="status" className="text-sm text-muted-foreground">
+                  {start.isError ? errorMessage(start.error, START_ERRORS) : startHint}
+                </p>
+                <Button
+                  type="button"
+                  disabled={startHint !== '' || draftRoles !== null || start.isPending}
+                  aria-describedby="start-hint"
+                  onClick={() => {
+                    start.mutate()
+                  }}
+                  size="lg"
+                  className="h-11"
+                >
+                  Bắt đầu
+                </Button>
+              </>
+            ) : (
+              <div className="flex flex-col gap-1 text-muted-foreground">
+                <p>Quản trò: {narratorLabel(narrator, room.players)}</p>
+                <p>Đang chờ chủ phòng bắt đầu…</p>
+              </div>
+            )}
+          </footer>
+        </aside>
+      </div>
     </main>
   )
 }

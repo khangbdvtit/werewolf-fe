@@ -46,11 +46,11 @@ describe('RoomLobbyPage', () => {
     renderLobby()
 
     expect(await screen.findByRole('heading', { name: 'Phòng test' })).toBeInTheDocument()
-    expect(screen.getByText('Mã ABC123 · 2/12 người chơi')).toBeInTheDocument()
+    expect(screen.getByRole('heading', { name: 'Người chơi (2/8)' })).toBeInTheDocument()
     expect(screen.getByText('Bạn')).toBeInTheDocument()
     expect(screen.getByText('Chủ phòng')).toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Bắt đầu' })).toBeDisabled()
-    expect(screen.getByText('Cần thêm 6 người')).toBeInTheDocument()
+    expect(screen.getByText('Cần thêm 6 người', { selector: '#start-hint' })).toBeInTheDocument()
 
     expect(screen.getByLabelText('Quản trò')).toHaveValue('AUTO')
   })
@@ -69,7 +69,9 @@ describe('RoomLobbyPage', () => {
     expect(await screen.findByRole('button', { name: 'Bắt đầu' })).toBeEnabled()
     await userEvent.selectOptions(screen.getByLabelText('Quản trò'), 'b')
 
-    expect(await screen.findByText('Cần thêm 1 người')).toBeInTheDocument()
+    expect(
+      await screen.findByText('Cần thêm 1 người', { selector: '#start-hint' }),
+    ).toBeInTheDocument()
     expect(screen.getByLabelText('Quản trò')).toHaveValue('b')
     const patch = fetch.mock.calls.find(([, init]) => init?.method === 'PATCH')
     expect(JSON.parse(patch?.[1]?.body as string)).toEqual({
@@ -195,7 +197,8 @@ describe('RoomLobbyPage', () => {
       },
     })
     renderLobby()
-    expect(await screen.findByText('Mã ABC123 · 2/12 người chơi · 👁 1')).toBeInTheDocument()
+    expect(await screen.findByText('Mã ABC123 · 👁 1')).toBeInTheDocument()
+    expect(screen.getByRole('heading', { name: 'Người chơi (2/8)' })).toBeInTheDocument()
     expect(screen.getByRole('heading', { name: 'Khán giả (1)' })).toBeInTheDocument()
     expect(screen.queryByRole('option', { name: 'Khách xem' })).not.toBeInTheDocument()
   })
@@ -211,9 +214,10 @@ describe('RoomLobbyPage', () => {
     })
     renderLobby()
 
-    expect(await screen.findByText('Số vai cần khớp số người chơi')).toBeInTheDocument()
-    expect(screen.getByText('Thiếu 1 vai')).toBeInTheDocument()
-    await user.click(screen.getByRole('button', { name: 'Tăng Dân làng' }))
+    expect(
+      await screen.findByText('Thừa 1 người, thêm 1 vai', { selector: '#start-hint' }),
+    ).toBeInTheDocument()
+    await user.click(screen.getByRole('button', { name: 'Thêm 1 Dân làng' }))
 
     await waitFor(() => {
       expect(screen.getByRole('button', { name: 'Bắt đầu' })).toBeEnabled()
@@ -221,6 +225,7 @@ describe('RoomLobbyPage', () => {
     const patch = fetch.mock.calls.find(([, init]) => init?.method === 'PATCH')
     expect(JSON.parse(patch?.[1]?.body as string)).toEqual({
       roleCounts: { WEREWOLF: 2, SEER: 1, BODYGUARD: 1, WITCH: 1, VILLAGER: 4 },
+      maxPlayers: 9,
     })
   })
 
@@ -229,6 +234,26 @@ describe('RoomLobbyPage', () => {
     renderLobby()
     expect(await screen.findByLabelText('Ma sói: 2')).toBeInTheDocument()
     expect(screen.queryByRole('button', { name: 'Tăng Ma sói' })).not.toBeInTheDocument()
-    expect(screen.queryByRole('button', { name: 'Cài đặt phòng' })).not.toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Thời gian' })).not.toBeInTheDocument()
+    expect(screen.queryByRole('radio', { name: 'Tự lật thẻ' })).not.toBeInTheDocument()
+  })
+
+  it('host switches the dealing mode', async () => {
+    const saved = room([player('me')])
+    saved.settings.roleDealing = 'AUTO'
+    const fetch = mockFetch({
+      'POST /rooms/ABC123/join': {
+        body: { ...room([player('me')]), settings: { ...room([]).settings, roleDealing: 'PICK' } },
+      },
+      'PATCH /rooms/ABC123/settings': { body: saved },
+    })
+    renderLobby()
+    await userEvent.click(await screen.findByRole('radio', { name: 'Hệ thống chia' }))
+    expect(await screen.findByRole('radio', { name: 'Hệ thống chia' })).toHaveAttribute(
+      'aria-checked',
+      'true',
+    )
+    const patch = fetch.mock.calls.find(([, init]) => init?.method === 'PATCH')
+    expect(JSON.parse(patch?.[1]?.body as string)).toEqual({ roleDealing: 'AUTO' })
   })
 })

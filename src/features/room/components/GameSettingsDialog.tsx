@@ -11,14 +11,7 @@ import {
 } from '@/components/ui/dialog'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
-import {
-  MAX_PLAYERS,
-  MIN_PLAYERS,
-  updateSettings,
-  type RoomDetail,
-  type RoomSettings,
-} from '../api'
-import { Stepper } from './Stepper'
+import { updateSettings, type RoomDetail, type RoomSettings } from '../api'
 
 // REST.md RoomSettings bounds, in seconds.
 const TIMERS = [
@@ -27,17 +20,9 @@ const TIMERS = [
   { key: 'voteSeconds', label: 'Bỏ phiếu', min: 15, max: 120 },
 ] as const
 
-const DEALING = [
-  { value: 'PICK', label: 'Tự lật thẻ' },
-  { value: 'AUTO', label: 'Hệ thống chia' },
-] as const
+type Draft = Pick<RoomSettings, 'nightSeconds' | 'discussionSeconds' | 'voteSeconds'>
 
-type Draft = Pick<
-  RoomSettings,
-  'maxPlayers' | 'roleDealing' | 'nightSeconds' | 'discussionSeconds' | 'voteSeconds'
->
-
-/** Host-only lobby settings: room size, dealing mode and phase timers, saved in one PATCH. */
+/** Host-only phase timers, saved in one PATCH. */
 export function GameSettingsDialog({
   room,
   onSaved,
@@ -47,10 +32,8 @@ export function GameSettingsDialog({
   onSaved: (room: RoomDetail) => void
   onClose: () => void
 }) {
-  const { maxPlayers, roleDealing, nightSeconds, discussionSeconds, voteSeconds } = room.settings
+  const { nightSeconds, discussionSeconds, voteSeconds } = room.settings
   const [draft, setDraft] = useState<Draft>({
-    maxPlayers,
-    roleDealing,
     nightSeconds,
     discussionSeconds,
     voteSeconds,
@@ -75,7 +58,7 @@ export function GameSettingsDialog({
     >
       <DialogContent className="max-h-[90svh] gap-4 overflow-y-auto rounded-card sm:max-w-md">
         <DialogHeader>
-          <DialogTitle className="font-display text-2xl">Cài đặt phòng</DialogTitle>
+          <DialogTitle className="font-display text-2xl">Thời gian các pha</DialogTitle>
           <DialogDescription>Mọi người trong phòng thấy thay đổi ngay khi lưu.</DialogDescription>
         </DialogHeader>
         <form
@@ -85,45 +68,6 @@ export function GameSettingsDialog({
             if (valid) save.mutate()
           }}
         >
-          <div className="flex items-center justify-between gap-3">
-            <span className="font-medium">Số người tối đa</span>
-            <Stepper
-              label="Số người tối đa"
-              value={draft.maxPlayers}
-              // BE rejects a size below the current member count.
-              min={Math.max(MIN_PLAYERS, room.players.length)}
-              max={MAX_PLAYERS}
-              onChange={(n) => {
-                setDraft((d) => ({ ...d, maxPlayers: n }))
-              }}
-            />
-          </div>
-          <div className="flex items-center justify-between gap-3">
-            <span id="dealing-label" className="font-medium">
-              Chia vai
-            </span>
-            <div
-              role="radiogroup"
-              aria-labelledby="dealing-label"
-              className="flex rounded-md border border-border p-0.5"
-            >
-              {DEALING.map((d) => (
-                <Button
-                  key={d.value}
-                  type="button"
-                  role="radio"
-                  aria-checked={draft.roleDealing === d.value}
-                  variant={draft.roleDealing === d.value ? 'default' : 'ghost'}
-                  onClick={() => {
-                    setDraft((x) => ({ ...x, roleDealing: d.value }))
-                  }}
-                  className="h-10"
-                >
-                  {d.label}
-                </Button>
-              ))}
-            </div>
-          </div>
           <fieldset className="flex flex-col gap-3">
             <legend className="mb-2 font-display text-lg font-semibold">Thời gian (giây)</legend>
             {TIMERS.map(({ key, label, min, max }) => (

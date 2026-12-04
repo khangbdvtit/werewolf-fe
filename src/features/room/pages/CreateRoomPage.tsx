@@ -146,7 +146,7 @@ export function CreateRoomPage() {
             aria-disabled={!valid || create.isPending}
             className="h-11 aria-disabled:opacity-50"
           >
-            Tạo phòng
+            Tiếp tục: phân vai
           </Button>
         </footer>
       </form>

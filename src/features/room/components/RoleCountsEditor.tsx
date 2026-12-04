@@ -3,28 +3,36 @@ import { Button } from '@/components/ui/button'
 import { Switch } from '@/components/ui/switch'
 import { cn } from '@/lib/utils'
 import type { RoleCounts } from '../api'
-import { count, ROLES, roleCountsError, suggestRoles, totalRoles } from '../lib/roles'
+import { count, MAX_TOTAL, ROLES, startBlocker, suggestRoles, totalRoles } from '../lib/roles'
 import { Stepper } from './Stepper'
 
+const TEAMS = [
+  { team: 'WOLF', label: 'Phe Ma sói', dot: 'bg-destructive' },
+  { team: 'VILLAGE', label: 'Phe Dân làng', dot: 'bg-primary' },
+] as const
+
+/** Design S1b grid: 1 column at 320px, 2 from 480px, 3 from 768px, 4 from 1024px. */
+export const CARD_GRID =
+  'grid grid-cols-1 gap-2 min-[480px]:grid-cols-2 md:grid-cols-3 lg:grid-cols-4'
+
 /**
- * Role-assignment grid (Kam 03/12: 1 column at 320px, then 2/3/4). Wolves and villagers use
- * steppers (min 1), unique roles are switches. The counter compares cards with `players`.
- * Without `onChange` it is read-only (non-host view).
+ * Role-assignment list (design S1b). The card total is the game size; the counter compares it with
+ * the people playing. Wolves/villagers use steppers (min 1), unique roles are switches, and the total
+ * never goes past 20. Without `onChange` it is read-only (everyone but the host).
  */
 export function RoleCountsEditor({
   value,
-  players,
-  maxPlayers,
+  playing,
   onChange,
 }: {
   value: RoleCounts
-  players: number
-  maxPlayers: number
+  playing: number
   onChange?: (value: RoleCounts) => void
 }) {
   const total = totalRoles(value)
-  const error = roleCountsError(value, maxPlayers)
-  const gap = players - total
+  const room = MAX_TOTAL - total
+  const blocker = startBlocker(value, playing)
+  const extraPlayers = playing - total
   const set = (role: keyof RoleCounts, n: number) => {
     onChange?.({ ...value, [role]: n })
   }
@@ -40,7 +48,7 @@ export function RoleCountsEditor({
             type="button"
             variant="ghost"
             onClick={() => {
-              onChange(suggestRoles(Math.max(players, 4)))
+              onChange(suggestRoles(Math.min(MAX_TOTAL, Math.max(total, 8))))
             }}
           >
             Gợi ý
@@ -48,92 +56,84 @@ export function RoleCountsEditor({
         )}
       </div>
 
-      <ul className="grid grid-cols-1 gap-2 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4">
-        {ROLES.map(({ role, label, team, unique }) => (
-          <li
-            key={role}
-            className={cn(
-              'flex min-h-16 items-center justify-between gap-3 rounded-card border bg-card p-3',
-              team === 'WOLF' ? 'border-destructive/40' : 'border-border',
-              count(value, role) === 0 && 'opacity-70',
-            )}
-          >
-            <div className="min-w-0">
-              <p id={`role-${role}`} className="font-display font-semibold">
-                {label}
-              </p>
-              <p className="text-xs text-muted-foreground">
-                {team === 'WOLF' ? 'Phe Ma sói' : 'Phe Dân làng'}
-              </p>
-            </div>
-            {!onChange ? (
-              <span
-                className="text-lg font-semibold"
-                aria-label={`${label}: ${String(count(value, role))}`}
-              >
-                {count(value, role)}
-              </span>
-            ) : unique ? (
-              <Switch
-                aria-labelledby={`role-${role}`}
-                checked={count(value, role) > 0}
-                onCheckedChange={(on) => {
-                  set(role, on ? 1 : 0)
-                }}
-              />
-            ) : (
-              <Stepper
-                label={label}
-                value={count(value, role)}
-                min={1}
-                onChange={(n) => {
-                  set(role, n)
-                }}
-              />
-            )}
-          </li>
-        ))}
-      </ul>
-
-      <div
+      <p
         aria-live="polite"
         className={cn(
           'flex flex-wrap items-center gap-x-3 gap-y-1 text-sm font-medium',
-          error || gap < 0
-            ? 'text-destructive'
-            : gap > 0
-              ? 'text-primary'
-              : 'text-muted-foreground',
+          blocker ? 'text-primary' : 'text-muted-foreground',
         )}
       >
         <span>
-          Vai: {total}/{players} người chơi
+          Vai: {total} · Người chơi: {playing}/{total}
         </span>
-        {error ? (
-          <span role="alert" className="inline-flex items-center gap-1">
-            <AlertTriangle className="size-4" aria-hidden /> {error}
+        {blocker && (
+          <span className="inline-flex items-center gap-1">
+            <AlertTriangle className="size-4" aria-hidden /> {blocker}
           </span>
-        ) : gap !== 0 ? (
-          <>
-            <span className="inline-flex items-center gap-1">
-              <AlertTriangle className="size-4" aria-hidden />{' '}
-              {gap > 0 ? `Thiếu ${String(gap)} vai` : `Thừa ${String(-gap)} vai`}
-            </span>
-            {onChange && gap > 0 && (
-              <Button
-                type="button"
-                variant="link"
-                className="h-auto p-0"
-                onClick={() => {
-                  set('VILLAGER', count(value, 'VILLAGER') + gap)
-                }}
-              >
-                Thêm {gap} Dân làng
-              </Button>
-            )}
-          </>
-        ) : null}
-      </div>
+        )}
+        {onChange && extraPlayers > 0 && extraPlayers <= room && (
+          <Button
+            type="button"
+            variant="link"
+            className="h-auto p-0"
+            onClick={() => {
+              set('VILLAGER', count(value, 'VILLAGER') + extraPlayers)
+            }}
+          >
+            Thêm {extraPlayers} Dân làng
+          </Button>
+        )}
+      </p>
+
+      {TEAMS.map(({ team, label, dot }) => (
+        <div key={team} className="flex flex-col gap-2">
+          <h3 className="flex items-center gap-2 text-xs font-semibold tracking-wide text-muted-foreground uppercase">
+            <span className={cn('size-2 rounded-full', dot)} aria-hidden /> {label}
+          </h3>
+          <ul className={CARD_GRID}>
+            {ROLES.filter((r) => r.team === team).map(({ role, label: name, unique }) => {
+              const n = count(value, role)
+              return (
+                <li
+                  key={role}
+                  className={cn(
+                    'flex min-h-16 max-w-80 items-center justify-between gap-3 rounded-card border border-border bg-card p-3',
+                    n === 0 && 'opacity-70',
+                  )}
+                >
+                  <span id={`role-${role}`} className="font-display font-semibold">
+                    {name}
+                  </span>
+                  {!onChange ? (
+                    <span className="text-lg font-semibold" aria-label={`${name}: ${String(n)}`}>
+                      {n}
+                    </span>
+                  ) : unique ? (
+                    <Switch
+                      aria-labelledby={`role-${role}`}
+                      checked={n > 0}
+                      disabled={n === 0 && room === 0}
+                      onCheckedChange={(on) => {
+                        set(role, on ? 1 : 0)
+                      }}
+                    />
+                  ) : (
+                    <Stepper
+                      label={name}
+                      value={n}
+                      min={1}
+                      max={n + room}
+                      onChange={(next) => {
+                        set(role, next)
+                      }}
+                    />
+                  )}
+                </li>
+              )
+            })}
+          </ul>
+        </div>
+      ))}
     </section>
   )
 }

@@ -12,6 +12,9 @@ export type Role =
 /** Cards per role; a missing role means 0. Always sent as a whole object. */
 export type RoleCounts = Partial<Record<Role, number>>
 
+/** PICK (default): players flip face-down cards; AUTO: the server deals. */
+export type RoleDealing = 'AUTO' | 'PICK'
+
 export type RoomSettings = {
   maxPlayers: number
   nightSeconds: number
@@ -19,7 +22,7 @@ export type RoomSettings = {
   voteSeconds: number
   revealRoleOnDeath: boolean
   roleCounts: RoleCounts
-  roleDealing: 'AUTO' | 'PICK'
+  roleDealing: RoleDealing
   narrator: Narrator
 }
 

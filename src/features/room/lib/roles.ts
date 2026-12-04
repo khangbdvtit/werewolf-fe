@@ -31,17 +31,39 @@ export function suggestRoles(players: number): RoleCounts {
   return counts
 }
 
+/** Design S1b: the card total is the game size, 8 to 20 (no separate player-count field). */
+export const MIN_TOTAL = 8
+export const MAX_TOTAL = 20
+
 /**
- * Blocking problem with the role set, or null (GAME_RULES §2). Kam 03/12 dropped the "wolves under
+ * Problem with the role set itself, or null (GAME_RULES §2). Kam 03/12 dropped the "wolves under
  * half" rule: wolves only need to be fewer than players, which a villager minimum of 1 guarantees.
  */
-export function roleCountsError(counts: RoleCounts, maxPlayers: number): string | null {
+export function roleCountsError(counts: RoleCounts): string | null {
   const total = totalRoles(counts)
   if (count(counts, 'WEREWOLF') < 1 || count(counts, 'VILLAGER') < 1)
     return 'Cần ít nhất 1 Ma sói và 1 Dân làng'
-  if (total > maxPlayers) return `Thừa ${String(total - maxPlayers)} vai`
+  if (total < MIN_TOTAL || total > MAX_TOTAL)
+    return `Cần từ ${String(MIN_TOTAL)} đến ${String(MAX_TOTAL)} vai`
   return null
 }
+
+/** Why the host cannot start yet ('' when cards match players exactly). */
+export function startBlocker(counts: RoleCounts, playing: number): string {
+  const error = roleCountsError(counts)
+  if (error) return error
+  const gap = totalRoles(counts) - playing
+  if (gap > 0) return `Cần thêm ${String(gap)} người`
+  if (gap < 0) return `Thừa ${String(-gap)} người, thêm ${String(-gap)} vai`
+  return ''
+}
+
+/**
+ * maxPlayers that makes the room full at exactly the card total (+1 for a person narrating),
+ * never below the people already in (BE rule) and within 8..20.
+ */
+export const roomSizeFor = (counts: RoleCounts, members: number, humanNarrator: boolean) =>
+  Math.min(MAX_TOTAL, Math.max(MIN_TOTAL, members, totalRoles(counts) + (humanNarrator ? 1 : 0)))
 
 /** "3 Ma sói · 1 Tiên tri · 5 Dân làng" in design order, skipping roles at 0. */
 export const roleSummary = (counts: RoleCounts) =>

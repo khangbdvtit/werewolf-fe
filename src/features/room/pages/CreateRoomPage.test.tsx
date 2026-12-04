@@ -23,7 +23,7 @@ describe('CreateRoomPage', () => {
     const fetch = mockFetch({ 'POST /rooms': { status: 201, body: room([player('me')]) } })
     const router = renderPage()
     await userEvent.type(screen.getByLabelText('Tên phòng *'), '  Làng Sói  ')
-    await userEvent.click(screen.getByRole('button', { name: 'Tạo phòng' }))
+    await userEvent.click(screen.getByRole('button', { name: 'Tiếp tục: phân vai' }))
 
     await waitFor(() => {
       expect(router.state.location.pathname).toBe('/r/ABC123')
@@ -39,7 +39,7 @@ describe('CreateRoomPage', () => {
     await user.type(screen.getByLabelText('Mật khẩu (không bắt buộc)'), 'trang')
     await user.click(screen.getByRole('button', { name: 'Hiện mật khẩu' }))
     expect(screen.getByLabelText('Mật khẩu (không bắt buộc)')).toHaveAttribute('type', 'text')
-    await user.click(screen.getByRole('button', { name: 'Tạo phòng' }))
+    await user.click(screen.getByRole('button', { name: 'Tiếp tục: phân vai' }))
 
     await waitFor(() => {
       expect(fetch).toHaveBeenCalled()
@@ -50,7 +50,7 @@ describe('CreateRoomPage', () => {
   it('blocks a missing name and focuses it', async () => {
     const fetch = mockFetch({})
     renderPage()
-    await userEvent.click(screen.getByRole('button', { name: 'Tạo phòng' }))
+    await userEvent.click(screen.getByRole('button', { name: 'Tiếp tục: phân vai' }))
     expect(screen.getByText('Tên phòng cần 3–30 ký tự')).toBeInTheDocument()
     expect(screen.getByLabelText('Tên phòng *')).toHaveFocus()
     expect(fetch).not.toHaveBeenCalled()
