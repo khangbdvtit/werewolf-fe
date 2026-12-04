@@ -1,11 +1,14 @@
 import { createBrowserRouter } from 'react-router'
 import { LoginPage } from '@/features/auth/pages/LoginPage'
 import { RequireAuth } from '@/features/auth/RequireAuth'
-import { GamePage } from '@/features/game/pages/GamePage'
-import { CreateRoomPage } from '@/features/room/pages/CreateRoomPage'
-import { RoomLobbyPage } from '@/features/room/pages/RoomLobbyPage'
 import { HomePage } from '@/pages/HomePage'
 import { NotFoundPage } from '@/pages/NotFoundPage'
+
+// Room and game screens pull in STOMP and the game store, so the home and login pages skip them.
+const route = (path: string, load: () => Promise<{ default: React.ComponentType }>) => ({
+  path,
+  lazy: async () => ({ Component: (await load()).default }),
+})
 
 export const router = createBrowserRouter([
   { path: '/', element: <HomePage /> },
@@ -13,9 +16,15 @@ export const router = createBrowserRouter([
   {
     element: <RequireAuth />,
     children: [
-      { path: '/new', element: <CreateRoomPage /> },
-      { path: '/r/:code', element: <RoomLobbyPage /> },
-      { path: '/r/:code/play', element: <GamePage /> },
+      route('/new', () =>
+        import('@/features/room/pages/CreateRoomPage').then((m) => ({ default: m.CreateRoomPage })),
+      ),
+      route('/r/:code', () =>
+        import('@/features/room/pages/RoomLobbyPage').then((m) => ({ default: m.RoomLobbyPage })),
+      ),
+      route('/r/:code/play', () =>
+        import('@/features/game/pages/GamePage').then((m) => ({ default: m.GamePage })),
+      ),
     ],
   },
   { path: '*', element: <NotFoundPage /> },
