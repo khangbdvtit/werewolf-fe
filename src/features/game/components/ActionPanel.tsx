@@ -194,7 +194,8 @@ function WitchPanel({
   nameOf: (id: string | null | undefined) => string
   send: Send
 }) {
-  const { action, choice } = useGameStore()
+  const action = useGameStore((s) => s.action)
+  const choice = useGameStore((s) => s.choice)
   const bittenId = action?.constraints?.bittenId ?? null
   const potions = action?.constraints?.potions ?? { heal: false, poison: false }
   const [heal, setHeal] = useState(false)

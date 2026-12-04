@@ -67,7 +67,9 @@ export function RoomLobbyPage() {
 function Lobby({ code }: { code: string }) {
   const navigate = useNavigate()
   const me = useAuthStore((s) => s.user)
-  const { room, setRoom, narration } = useRoomStore()
+  const room = useRoomStore((s) => s.room)
+  const setRoom = useRoomStore((s) => s.setRoom)
+  const narration = useRoomStore((s) => s.narration)
   const [editing, setEditing] = useState(false)
 
   const { join, joined, sendChat } = useJoinedRoom(code)

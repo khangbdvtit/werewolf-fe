@@ -11,9 +11,9 @@ import { useRoomStore } from '@/features/room/room-store'
 import { useJoinedRoom } from '@/features/room/use-joined-room'
 import { ActionPanel } from '../components/ActionPanel'
 import { CardTable } from '../components/CardTable'
+import { Countdown } from '../components/Countdown'
 import { PlayerGrid } from '../components/PlayerGrid'
 import { useGameStore } from '../game-store'
-import { useCountdown } from '../lib/use-countdown'
 import { isChatPhase, isNightPhase, isWolf, PHASE_LABEL } from '../lib/labels'
 
 /** Game screen (design S2/S3, C1–C3, W6–W9), driven by server events. */
@@ -22,10 +22,9 @@ export function GamePage() {
   const navigate = useNavigate()
   const me = useAuthStore((s) => s.user)
   const room = useRoomStore((s) => (s.room?.code === code ? s.room : null))
-  const { narration, chat } = useRoomStore()
+  const narration = useRoomStore((s) => s.narration)
   const g = useGameStore()
   const { join, sendAction, sendChat } = useJoinedRoom(code)
-  const seconds = useCountdown(g.endsAt)
 
   // RETURNED_TO_LOBBY (or opening /play when no game runs) goes back to the role-assignment screen.
   const backInLobby = room?.status === 'LOBBY' && g.phase === null
@@ -127,14 +126,7 @@ export function GamePage() {
           </h1>
         </div>
         <div className="flex items-center gap-3">
-          {g.endsAt && (
-            <p
-              className="font-mono text-lg tabular-nums"
-              aria-label={`Còn ${String(seconds)} giây`}
-            >
-              ⏱ {Math.floor(seconds / 60)}:{String(seconds % 60).padStart(2, '0')}
-            </p>
-          )}
+          {g.endsAt && <Countdown endsAt={g.endsAt} className="font-mono text-lg tabular-nums" />}
           <Button
             type="button"
             variant="ghost"
@@ -198,7 +190,6 @@ export function GamePage() {
         <ChatPanel
           title="Chat"
           players={room.players}
-          messages={chat}
           send={(text) => sendChat(text)}
           disabledReason={roomChatReason}
         />

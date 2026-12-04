@@ -7,8 +7,9 @@ import { CARD_GRID } from '@/features/room/components/RoleCountsEditor'
 import { ROLES } from '@/features/room/lib/roles'
 import { useRoomStore } from '@/features/room/room-store'
 import { cn } from '@/lib/utils'
+import { useShallow } from 'zustand/react/shallow'
+import { Countdown } from './Countdown'
 import { useGameStore } from '../game-store'
-import { useCountdown } from '../lib/use-countdown'
 
 const PICK_ERRORS: Record<string, string> = {
   CARD_TAKEN: 'Thẻ này vừa có người chọn, chọn thẻ khác nhé.',
@@ -29,11 +30,17 @@ export function CardTable({
   spectator: boolean
   pick: (index: number) => void
 }) {
-  const { cards, endsAt, myCard, autoPicked } = useGameStore()
+  const { cards, endsAt, myCard, autoPicked } = useGameStore(
+    useShallow((s) => ({
+      cards: s.cards,
+      endsAt: s.endsAt,
+      myCard: s.myCard,
+      autoPicked: s.autoPicked,
+    })),
+  )
   const myRole = useGameStore((s) => s.me.role)
   const actionError = useRoomStore((s) => s.actionError)
   const [sealed, setSealed] = useState(false)
-  const seconds = useCountdown(endsAt)
   const taken = cards.filter((p) => p !== null).length
   const byId = (id: string) => players.find((p) => p.id === id)
   const roleLabel = ROLES.find((r) => r.role === myRole)?.label
@@ -46,8 +53,7 @@ export function CardTable({
           {spectator ? 'Mọi người đang chọn thẻ' : myCard === null ? 'Chọn 1 thẻ' : 'Vai của bạn'}
         </h2>
         <p className="text-sm text-muted-foreground">
-          ⏱ {Math.floor(seconds / 60)}:{String(seconds % 60).padStart(2, '0')} · {taken}/
-          {cards.length} đã chọn
+          <Countdown endsAt={endsAt} /> · {taken}/{cards.length} đã chọn
         </p>
       </header>
 
