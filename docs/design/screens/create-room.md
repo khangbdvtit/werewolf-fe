@@ -1,6 +1,6 @@
 # Tạo phòng, phân vai và chờ người chơi
 
-Bản thiết kế 2 (2026-12-04): huyền bí pha hiện đại. **Màu và font giữ nguyên** (token hiện có, không thêm hex mới; Be Vietnam Pro cho UI, Lora cho tiêu đề và tên vai). Biểu tượng từng vai: [../components/role-icons.md](../components/role-icons.md).
+Bản thiết kế 2 (2026-12-04): huyền bí pha hiện đại. **Màu và font giữ nguyên** (token hiện có, không thêm hex mới; Be Vietnam Pro cho UI, Lora cho tiêu đề và tên vai). Biểu tượng từng vai: [../components/role-icons.md](../components/role-icons.md). **Bản HTML chạy thử cả hai màn, kéo giãn để xem mobile/tablet/desktop: [../assets/create-room-preview.html](../assets/create-room-preview.html)** (mở thẳng bằng trình duyệt; chỉ là mẫu thiết kế, Frontend dựng lại bằng React).
 
 Quy trình: **Tạo phòng** (tên, mật khẩu) → **Phân vai và chờ người chơi** (cùng một màn hình) → chủ phòng bấm **Bắt đầu** → **Màn hình trò chơi**, nơi người chơi lật thẻ ([card-dealing.md](card-dealing.md), [game.md](game.md)).
 
