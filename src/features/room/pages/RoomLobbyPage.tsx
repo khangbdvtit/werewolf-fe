@@ -183,6 +183,11 @@ function Lobby({ code }: { code: string }) {
         </Button>
       </header>
 
+      <section aria-label="Mời bạn bè" className="flex flex-wrap gap-2">
+        <CopyButton text={room.inviteUrl} label="Sao chép link" />
+        <CopyButton text={room.code} label="Sao chép mã phòng" />
+      </section>
+
       <div className="grid gap-6 lg:grid-cols-[1fr_320px]">
         <div className="flex min-w-0 flex-col gap-6">
           <section aria-label="Cách chia vai" className="flex flex-wrap items-center gap-3">
@@ -241,11 +246,6 @@ function Lobby({ code }: { code: string }) {
         </div>
 
         <aside className="flex flex-col gap-6">
-          <section aria-label="Mời bạn bè" className="flex flex-wrap gap-2">
-            <CopyButton text={room.inviteUrl} label="Sao chép link" />
-            <CopyButton text={room.code} label="Sao chép mã phòng" />
-          </section>
-
           <section aria-labelledby="players-title" className="flex flex-col gap-3">
             <h2 id="players-title" className="font-display text-lg font-semibold">
               Người chơi ({members.length}/{totalRoles(roleCounts)})
@@ -285,7 +285,7 @@ function Lobby({ code }: { code: string }) {
             />
           )}
 
-          <footer className="sticky bottom-0 mt-auto flex flex-col gap-3 border-t border-border bg-background py-4">
+          <footer className="mt-auto flex flex-col gap-3 border-t border-border pt-4">
             {isHost ? (
               <>
                 <NarratorPicker

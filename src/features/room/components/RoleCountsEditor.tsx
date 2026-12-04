@@ -97,7 +97,7 @@ export function RoleCountsEditor({
                 <li
                   key={role}
                   className={cn(
-                    'flex min-h-16 max-w-80 items-center justify-between gap-3 rounded-card border border-border bg-card p-3',
+                    'flex min-h-16 max-w-80 flex-wrap items-center justify-between gap-x-3 gap-y-2 rounded-card border border-border bg-card p-3',
                     n === 0 && 'opacity-70',
                   )}
                 >

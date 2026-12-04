@@ -20,7 +20,10 @@ const body = (fetch: ReturnType<typeof mockFetch>) =>
 
 describe('CreateRoomPage', () => {
   it('creates with just a name and opens the lobby (role assignment happens there)', async () => {
-    const fetch = mockFetch({ 'POST /rooms': { status: 201, body: room([player('me')]) } })
+    const fetch = mockFetch({
+      'POST /rooms': { status: 201, body: room([player('me')]) },
+      'PATCH /rooms/ABC123/settings': { body: room([player('me')]) },
+    })
     const router = renderPage()
     await userEvent.type(screen.getByLabelText('Tên phòng *'), '  Làng Sói  ')
     await userEvent.click(screen.getByRole('button', { name: 'Tiếp tục: phân vai' }))
@@ -29,11 +32,16 @@ describe('CreateRoomPage', () => {
       expect(router.state.location.pathname).toBe('/r/ABC123')
     })
     expect(body(fetch)).toEqual({ name: 'Làng Sói' })
+    // BE default 12 seats vs 8 default cards: the room is resized to fill at 8.
+    expect(JSON.parse(fetch.mock.calls[1]?.[1]?.body as string)).toEqual({ maxPlayers: 8 })
   })
 
   it('sends an optional password, with a show/hide toggle', async () => {
     const user = userEvent.setup()
-    const fetch = mockFetch({ 'POST /rooms': { status: 201, body: room([player('me')]) } })
+    const fetch = mockFetch({
+      'POST /rooms': { status: 201, body: room([player('me')]) },
+      'PATCH /rooms/ABC123/settings': { body: room([player('me')]) },
+    })
     renderPage()
     await user.type(screen.getByLabelText('Tên phòng *'), 'Đêm Rằm')
     await user.type(screen.getByLabelText('Mật khẩu (không bắt buộc)'), 'trang')

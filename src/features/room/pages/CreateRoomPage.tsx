@@ -5,7 +5,8 @@ import { Link, useNavigate } from 'react-router'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
-import { createRoom } from '../api'
+import { createRoom, updateSettings } from '../api'
+import { roomSizeFor } from '../lib/roles'
 import { PasswordInput } from '../components/PasswordInput'
 import { useRoomStore } from '../room-store'
 
@@ -37,11 +38,12 @@ export function CreateRoomPage() {
   const valid = !nameError && !passwordError
 
   const create = useMutation({
-    mutationFn: () =>
-      createRoom({
-        name: trimmed,
-        ...(password && { password }),
-      }),
+    mutationFn: async () => {
+      const room = await createRoom({ name: trimmed, ...(password && { password }) })
+      // Design S1b: the room fills at the card total; BE defaults (12 seats, 8 cards) differ.
+      const size = roomSizeFor(room.settings.roleCounts, 1, room.settings.narrator.mode !== 'AUTO')
+      return size === room.maxPlayers ? room : updateSettings(room.code, { maxPlayers: size })
+    },
     onSuccess: (room) => {
       useRoomStore.getState().setRoom(room)
       void navigate(`/r/${room.code}`)
