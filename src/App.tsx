@@ -18,6 +18,8 @@ export function App() {
   return env.googleAuthMock ? (
     app
   ) : (
-    <GoogleOAuthProvider clientId={env.googleClientId}>{app}</GoogleOAuthProvider>
+    <GoogleOAuthProvider clientId={env.googleClientId} locale="vi">
+      {app}
+    </GoogleOAuthProvider>
   )
 }

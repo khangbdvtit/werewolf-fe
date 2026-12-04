@@ -57,6 +57,12 @@ describe('GoogleSignIn (real Google)', () => {
     useAuthStore.getState().clear()
   })
 
+  it('shows our own Google button with the real Google button over it', () => {
+    renderSignIn()
+    expect(screen.getByText('Đăng nhập với Google')).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'google ok' })).toBeInTheDocument()
+  })
+
   it('sends the Google ID token to the backend and signs in', async () => {
     const fetch = mockFetch({ 'POST /auth/google': { body: session } })
     const onDone = renderSignIn()
@@ -92,7 +98,7 @@ describe('GoogleSignIn (real Google)', () => {
   it('shows a hint while the Google script is not loaded', () => {
     google.loaded = false
     renderSignIn()
-    expect(screen.getByRole('status')).toHaveTextContent('Đang tải nút Google')
+    expect(screen.getByRole('status')).toHaveTextContent('Đang tải đăng nhập Google')
     expect(screen.queryByRole('button')).not.toBeInTheDocument()
   })
 })
