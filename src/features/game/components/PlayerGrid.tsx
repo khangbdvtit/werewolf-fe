@@ -1,0 +1,104 @@
+import { Crosshair, MicOff, Skull } from 'lucide-react'
+import type { Role } from '@/features/room/api'
+import { PlayerAvatar } from '@/features/room/components/PlayerAvatar'
+import { CARD_GRID } from '@/features/room/components/RoleCountsEditor'
+import { cn } from '@/lib/utils'
+import type { GamePlayer } from '../game-store'
+import { isWolf, roleLabel } from '../lib/labels'
+
+/**
+ * Design C1/C2 player tiles. Shows death (icon + "Đã loại", greyscale), the silenced badge, a role
+ * badge when this viewer may know it, and a selection ring. Tiles are buttons only while selectable.
+ */
+export function PlayerGrid({
+  players,
+  avatars,
+  meId,
+  roleOf,
+  silencedId,
+  selectedId,
+  selectable,
+  onSelect,
+  tags,
+}: {
+  players: GamePlayer[]
+  avatars: Map<string, string>
+  meId: string | undefined
+  roleOf: (id: string) => Role | null | undefined
+  silencedId: string | null
+  selectedId?: string | null
+  selectable?: (id: string) => boolean
+  onSelect?: (id: string) => void
+  /** Extra short text per tile, e.g. "2 phiếu" or who a wolf targets. */
+  tags?: Map<string, string>
+}) {
+  return (
+    <ul aria-label="Người chơi" className={CARD_GRID}>
+      {players.map((p) => {
+        const role = roleOf(p.id)
+        const canSelect = selectable?.(p.id) ?? false
+        const selected = selectedId === p.id
+        const silenced = silencedId === p.id
+        const body = (
+          <>
+            {/* The name follows, so the photo stays out of the tile's accessible name. */}
+            <span aria-hidden>
+              <PlayerAvatar
+                name={p.displayName}
+                url={avatars.get(p.id) ?? ''}
+                className={cn('size-12', !p.alive && 'grayscale')}
+              />
+            </span>
+            <div className="min-w-0 flex-1 text-left">
+              <p className="truncate font-medium">
+                {p.displayName}
+                {p.id === meId && <span className="ml-1 text-xs text-moon">(Bạn)</span>}
+              </p>
+              <p className="flex flex-wrap items-center gap-x-2 text-xs text-muted-foreground">
+                {!p.alive && (
+                  <span className="inline-flex items-center gap-1">
+                    <Skull className="size-3" aria-hidden /> Đã loại
+                  </span>
+                )}
+                {silenced && (
+                  <span className="inline-flex items-center gap-1 text-silenced">
+                    <MicOff className="size-3" aria-hidden /> Câm
+                  </span>
+                )}
+                {role && (
+                  <span className={isWolf(role) ? 'text-destructive' : 'text-primary'}>
+                    {roleLabel(role)}
+                  </span>
+                )}
+                {tags?.get(p.id) && <span>{tags.get(p.id)}</span>}
+              </p>
+            </div>
+            {selected && <Crosshair className="size-5 text-primary" aria-label="Đang chọn" />}
+          </>
+        )
+        const tile = cn(
+          'flex w-full items-center gap-3 rounded-card border bg-card p-3',
+          selected ? 'border-primary ring-2 ring-primary' : 'border-border',
+          silenced && 'border-dashed border-silenced bg-silenced-surface',
+          !p.alive && 'opacity-60',
+        )
+        return (
+          <li key={p.id}>
+            {canSelect ? (
+              <button
+                type="button"
+                aria-pressed={selected}
+                onClick={() => onSelect?.(p.id)}
+                className={cn(tile, 'min-h-11 hover:border-primary')}
+              >
+                {body}
+              </button>
+            ) : (
+              <div className={tile}>{body}</div>
+            )}
+          </li>
+        )
+      })}
+    </ul>
+  )
+}

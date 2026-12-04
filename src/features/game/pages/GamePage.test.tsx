@@ -1,0 +1,193 @@
+import { act, screen } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
+import { useAuthStore } from '@/features/auth/auth-store'
+import { dispatchServerEvent } from '@/features/room/use-room-events'
+import { mockFetch } from '@/test/fetch-mock'
+import { player, room } from '@/test/fixtures'
+import { renderRoutes } from '@/test/render'
+import { useGameStore } from '../game-store'
+import { GamePage } from './GamePage'
+
+const sendAction = vi.fn(() => true)
+const sendChat = vi.fn(() => true)
+vi.mock('@/features/room/use-room-events', async (importOriginal) => ({
+  ...(await importOriginal<object>()),
+  useRoomEvents: () => ({ sendAction, sendChat }),
+}))
+
+const ids = ['me', 'b', 'c', 'd']
+const people = ids.map((id) => player(id, { displayName: id.toUpperCase() }))
+const inGame = { ...room(people), status: 'IN_GAME' as const }
+
+function snapshot(me: object, extra: object = {}) {
+  act(() => {
+    dispatchServerEvent({
+      type: 'ROOM_SNAPSHOT',
+      payload: {
+        room: inGame,
+        publicSeq: 1,
+        game: {
+          gameId: 'g',
+          phase: 'NIGHT',
+          day: 1,
+          endsAt: new Date(Date.now() + 30_000).toISOString(),
+          narrator: { mode: 'AUTO', playerId: null },
+          players: ids.map((id, seat) => ({
+            id,
+            displayName: id.toUpperCase(),
+            seat,
+            alive: true,
+          })),
+          me: {
+            role: 'VILLAGER',
+            alive: true,
+            isNarrator: false,
+            isSpectator: false,
+            silenced: false,
+            ...me,
+          },
+          ...extra,
+        },
+      },
+    })
+  })
+}
+const emit = (type: string, payload: unknown) => {
+  act(() => {
+    dispatchServerEvent({ type, payload })
+  })
+}
+
+async function renderGame(me: object, extra?: object) {
+  mockFetch({ 'POST /rooms/ABC123/join': { body: inGame } })
+  const router = renderRoutes(
+    [
+      { path: '/r/:code/play', element: <GamePage /> },
+      { path: '/r/:code', element: <p>lobby</p> },
+    ],
+    '/r/ABC123/play',
+  )
+  await screen.findByText('Đang vào ván…')
+  snapshot(me, extra)
+  return router
+}
+
+beforeEach(() => {
+  useAuthStore.setState({ user: { id: 'me', displayName: 'ME', avatarUrl: '', kind: 'GUEST' } })
+  useGameStore.getState().reset()
+  sendAction.mockClear()
+})
+
+describe('GamePage', () => {
+  it('seer picks a night target among candidates', async () => {
+    const user = userEvent.setup()
+    await renderGame({ role: 'SEER' })
+    expect(screen.getByRole('heading', { name: /Đêm 1 · Ban đêm/ })).toBeInTheDocument()
+    expect(screen.getByText('Làng đang ngủ…')).toBeInTheDocument()
+
+    emit('NIGHT_ACTION_REQUIRED', { role: 'SEER', candidates: ['b', 'c'], endsAt: 'x' })
+    expect(screen.getByText('Chọn người để soi')).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: /^D(\s|$)/ })).not.toBeInTheDocument()
+    await user.click(screen.getByRole('button', { name: /^B(\s|$)/ }))
+    expect(sendAction).toHaveBeenCalledWith({ type: 'NIGHT_TARGET', targetId: 'b' })
+    expect(screen.getByLabelText('Tin nhắn chat')).toBeDisabled()
+  })
+
+  it('bodyguard cannot protect the same person twice', async () => {
+    await renderGame({ role: 'BODYGUARD' })
+    emit('NIGHT_ACTION_REQUIRED', {
+      role: 'BODYGUARD',
+      candidates: ['me', 'b', 'c'],
+      endsAt: 'x',
+      constraints: { cannotProtect: 'b' },
+    })
+    expect(screen.queryByRole('button', { name: /^B(\s|$)/ })).not.toBeInTheDocument()
+    expect(screen.getByRole('button', { name: /^C(\s|$)/ })).toBeInTheDocument()
+  })
+
+  it('a silenced player sees why and can neither vote nor chat', async () => {
+    await renderGame({ silenced: true }, { phase: 'DAY_VOTE' })
+    expect(screen.getByText(/Hôm nay bạn không thể nói, chat, bỏ phiếu/)).toBeInTheDocument()
+    expect(screen.getByLabelText('Tin nhắn chat')).toHaveAttribute(
+      'placeholder',
+      'Bạn bị câm lặng, không thể chat',
+    )
+    expect(screen.queryByRole('button', { name: 'Bỏ phiếu trắng' })).not.toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: /^B(\s|$)/ })).not.toBeInTheDocument()
+  })
+
+  it('a living player votes by tapping, or votes blank', async () => {
+    const user = userEvent.setup()
+    await renderGame({}, { phase: 'DAY_VOTE' })
+    await user.click(screen.getByRole('button', { name: /^C(\s|$)/ }))
+    expect(sendAction).toHaveBeenCalledWith({ type: 'VOTE', targetId: 'c' })
+    await user.click(screen.getByRole('button', { name: 'Bỏ phiếu trắng' }))
+    expect(sendAction).toHaveBeenLastCalledWith({ type: 'VOTE', targetId: null })
+    expect(screen.getByLabelText('Tin nhắn chat')).toBeEnabled()
+  })
+
+  it('spectators see every role and get their own chat', async () => {
+    await renderGame({ role: null, alive: false, isSpectator: true })
+    emit('SPECTATOR_VIEW', {
+      roles: [
+        { playerId: 'b', role: 'WEREWOLF', alive: true },
+        { playerId: 'c', role: 'SEER', alive: true },
+      ],
+      nightChoices: [{ playerId: 'b', role: 'WEREWOLF', targetId: 'c' }],
+      silencedId: null,
+      bittenId: null,
+      curseIntent: false,
+    })
+    expect(screen.getByText(/Bạn đang xem với tư cách khán giả/)).toBeInTheDocument()
+    expect(screen.getByText('Ma sói')).toBeInTheDocument()
+    expect(screen.getByText('Tiên tri')).toBeInTheDocument()
+    expect(screen.getByText('→ C')).toBeInTheDocument()
+    expect(screen.getByLabelText('Tin nhắn chat khán giả')).toBeEnabled()
+    expect(screen.getByLabelText('Tin nhắn chat')).toBeDisabled()
+  })
+
+  it('wolves chat at night', async () => {
+    const user = userEvent.setup()
+    await renderGame({ role: 'WEREWOLF', teammates: ['b'] })
+    expect(screen.getByText('🐺 Đồng đội')).toBeInTheDocument()
+    await user.type(screen.getByLabelText('Tin nhắn chat sói'), 'cắn C{Enter}')
+    expect(sendAction).toHaveBeenCalledWith({ type: 'WOLF_CHAT', text: 'cắn C' })
+  })
+
+  it('witch saves the bitten player and poisons someone', async () => {
+    const user = userEvent.setup()
+    await renderGame({ role: 'WITCH' }, { phase: 'NIGHT_WITCH' })
+    emit('NIGHT_ACTION_REQUIRED', {
+      role: 'WITCH',
+      candidates: ['b', 'c', 'd'],
+      endsAt: 'x',
+      constraints: { bittenId: 'b', potions: { heal: true, poison: true } },
+    })
+    expect(screen.getByText('Đêm nay Sói cắn B.')).toBeInTheDocument()
+    await user.click(screen.getByRole('switch', { name: 'Dùng bình cứu cho B' }))
+    await user.click(screen.getByRole('button', { name: /^D(\s|$)/ }))
+    await user.click(screen.getByRole('button', { name: 'Xác nhận' }))
+    expect(sendAction).toHaveBeenCalledWith({
+      type: 'WITCH_ACTION',
+      heal: true,
+      poisonTargetId: 'd',
+    })
+  })
+
+  it('shows deaths and the winner, then goes back to the lobby', async () => {
+    const router = await renderGame({})
+    emit('NIGHT_RESULT', { day: 1, deaths: [{ playerId: 'c', role: 'SEER' }], silencedId: 'd' })
+    expect(screen.getByText('Đã loại')).toBeInTheDocument()
+    expect(screen.getByText('Câm')).toBeInTheDocument()
+    emit('PHASE_CHANGED', { phase: 'ENDED', day: 1, endsAt: 'x' })
+    emit('GAME_ENDED', {
+      winner: 'WEREWOLVES',
+      roles: [{ playerId: 'b', role: 'WEREWOLF', alive: true }],
+    })
+    expect(screen.getByText(/Ma sói thắng!/)).toBeInTheDocument()
+    emit('RETURNED_TO_LOBBY', { room: room(people) })
+    await vi.waitFor(() => {
+      expect(router.state.location.pathname).toBe('/r/ABC123')
+    })
+  })
+})

@@ -1,0 +1,233 @@
+import { useState } from 'react'
+import { Button } from '@/components/ui/button'
+import { Label } from '@/components/ui/label'
+import { Switch } from '@/components/ui/switch'
+import { useGameStore } from '../game-store'
+import { isWolf, NIGHT_PROMPT, roleLabel } from '../lib/labels'
+
+type Send = (action: { type: string } & Record<string, unknown>) => boolean
+
+/**
+ * The line of instructions and buttons under the phase bar: what this viewer can do right now.
+ * Target picking itself happens on the player grid (see `useTargeting`).
+ */
+export function ActionPanel({
+  nameOf,
+  isHost,
+  send,
+}: {
+  nameOf: (id: string | null | undefined) => string
+  isHost: boolean
+  send: Send
+}) {
+  const g = useGameStore()
+  const { phase, me, action, choice } = g
+  const canAct = me.alive && !me.isSpectator && !me.isNarrator && !me.silenced
+
+  const narratorTools = (me.isNarrator || (isHost && g.narrator.mode === 'AUTO')) && (
+    <div className="flex flex-wrap gap-2">
+      {phase === 'DAY_DISCUSSION' && !me.silenced && (
+        <Button
+          type="button"
+          variant="outline"
+          className="h-11"
+          onClick={() => send({ type: 'SKIP_DISCUSSION' })}
+        >
+          Bỏ qua thảo luận
+        </Button>
+      )}
+      {me.isNarrator && (
+        <Button
+          type="button"
+          variant="outline"
+          className="h-11"
+          onClick={() => send({ type: 'ADVANCE_PHASE' })}
+        >
+          Chuyển pha
+        </Button>
+      )}
+    </div>
+  )
+
+  let body: React.ReactNode = null
+  if (phase === 'ROLE_REVEAL' && me.role) {
+    body = (
+      <p>
+        Bạn là <strong className="font-display">{roleLabel(me.role)}</strong>.
+        {me.teammates.length > 0 && ` Đồng đội Sói: ${me.teammates.map(nameOf).join(', ')}.`}
+      </p>
+    )
+  } else if ((phase === 'NIGHT' || phase === 'HUNTER_SHOT') && action && action.role !== 'WITCH') {
+    body = (
+      <div className="flex flex-col gap-2">
+        <p className="font-medium">{NIGHT_PROMPT[action.role]}</p>
+        <p className="text-sm text-muted-foreground">
+          {choice ? `Đang chọn: ${nameOf(choice)}` : 'Chạm vào một người trong lưới.'}
+        </p>
+        {isWolf(me.role) && g.wolfTargets.length > 0 && (
+          <p className="text-sm">
+            Bầy Sói:{' '}
+            {g.wolfTargets
+              .map((t) => `${nameOf(t.wolfId)} → ${t.targetId ? nameOf(t.targetId) : 'chưa chọn'}`)
+              .join(' · ')}
+          </p>
+        )}
+        {me.role === 'CURSED_WOLF' && (
+          <div className="flex items-center gap-3">
+            <Switch
+              id="curse"
+              checked={g.curse}
+              onCheckedChange={(on) => {
+                if (send({ type: 'CURSE', enabled: on })) useGameStore.getState().setCurse(on)
+              }}
+            />
+            <Label htmlFor="curse">Nguyền thay vì giết (một lần mỗi ván)</Label>
+          </div>
+        )}
+        <div>
+          <Button
+            type="button"
+            variant="ghost"
+            className="h-11"
+            onClick={() =>
+              send({
+                type: action.role === 'HUNTER' ? 'HUNTER_SHOT' : 'NIGHT_TARGET',
+                targetId: null,
+              })
+            }
+          >
+            {action.role === 'HUNTER' ? 'Không bắn' : 'Bỏ lượt'}
+          </Button>
+        </div>
+      </div>
+    )
+  } else if (phase === 'NIGHT_WITCH' && action?.role === 'WITCH') {
+    body = <WitchPanel key={action.endsAt} nameOf={nameOf} send={send} />
+  } else if (phase === 'NIGHT' || phase === 'NIGHT_WITCH') {
+    body = <p className="text-muted-foreground">Làng đang ngủ…</p>
+  } else if (phase === 'HUNTER_SHOT') {
+    body = <p className="text-muted-foreground">Thợ săn đang ngắm…</p>
+  } else if (phase === 'DAY_VOTE') {
+    body = canAct ? (
+      <div className="flex flex-col gap-2">
+        <p className="font-medium">Chạm vào người bạn muốn loại.</p>
+        <p className="text-sm text-muted-foreground">
+          {choice ? `Bạn bầu: ${nameOf(choice)}` : 'Chưa bầu.'}
+          {g.votes && ` · Đã bầu ${String(g.votes.votedCount)}/${String(g.votes.aliveCount)}`}
+        </p>
+        <div>
+          <Button
+            type="button"
+            variant="ghost"
+            className="h-11"
+            onClick={() => send({ type: 'VOTE', targetId: null })}
+          >
+            Bỏ phiếu trắng
+          </Button>
+        </div>
+      </div>
+    ) : (
+      <p className="text-muted-foreground">
+        Mọi người đang bỏ phiếu
+        {g.votes && ` (${String(g.votes.votedCount)}/${String(g.votes.aliveCount)})`}…
+      </p>
+    )
+  } else if (phase === 'VOTE_RESULT' && g.voteResult) {
+    const { tally, blank, eliminated } = g.voteResult
+    body = (
+      <div className="flex flex-col gap-1 text-sm">
+        <p className="font-medium">
+          {eliminated ? `${nameOf(eliminated.playerId)} bị loại.` : 'Không ai bị loại.'}
+        </p>
+        <ul>
+          {tally.map((t) => (
+            <li key={t.targetId}>
+              {nameOf(t.targetId)}: {t.votes} phiếu ({t.voterIds.map(nameOf).join(', ')})
+            </li>
+          ))}
+          {blank > 0 && <li>Phiếu trắng: {blank}</li>}
+        </ul>
+      </div>
+    )
+  } else if (phase === 'ENDED' && g.ended) {
+    body = (
+      <p className="font-display text-xl font-bold">
+        {g.ended.winner === 'VILLAGERS' ? 'Dân làng thắng!' : 'Ma sói thắng!'}{' '}
+        <span className="font-sans text-sm font-normal text-muted-foreground">
+          Phòng sẽ về sảnh sau ít giây.
+        </span>
+      </p>
+    )
+  }
+
+  if (me.role === 'SEER' && me.seerHistory.length > 0 && phase !== 'ROLE_PICK') {
+    body = (
+      <>
+        {body}
+        <p className="text-sm text-muted-foreground">
+          Đã soi:{' '}
+          {me.seerHistory
+            .map((r) => `${nameOf(r.targetId)} ${r.isWerewolf ? 'là Sói' : 'không phải Sói'}`)
+            .join(' · ')}
+        </p>
+      </>
+    )
+  }
+
+  if (!body && !narratorTools) return null
+  return (
+    <section
+      aria-label="Hành động"
+      aria-live="polite"
+      className="flex flex-col gap-3 rounded-card border border-border bg-card p-4"
+    >
+      {body}
+      {narratorTools}
+    </section>
+  )
+}
+
+function WitchPanel({
+  nameOf,
+  send,
+}: {
+  nameOf: (id: string | null | undefined) => string
+  send: Send
+}) {
+  const { action, choice } = useGameStore()
+  const bittenId = action?.constraints?.bittenId ?? null
+  const potions = action?.constraints?.potions ?? { heal: false, poison: false }
+  const [heal, setHeal] = useState(false)
+  const [sent, setSent] = useState(false)
+  return (
+    <div className="flex flex-col gap-3">
+      <p className="font-medium">
+        {bittenId ? `Đêm nay Sói cắn ${nameOf(bittenId)}.` : 'Đêm nay Sói không cắn ai.'}
+      </p>
+      {potions.heal && bittenId && (
+        <div className="flex items-center gap-3">
+          <Switch id="heal" checked={heal} onCheckedChange={setHeal} />
+          <Label htmlFor="heal">Dùng bình cứu cho {nameOf(bittenId)}</Label>
+        </div>
+      )}
+      <p className="text-sm text-muted-foreground">
+        {potions.poison
+          ? choice
+            ? `Bình độc: ${nameOf(choice)} (chạm lại để bỏ)`
+            : 'Bình độc: chạm vào một người trong lưới nếu muốn dùng.'
+          : 'Bạn đã dùng bình độc.'}
+      </p>
+      <div>
+        <Button
+          type="button"
+          className="h-11"
+          onClick={() => {
+            setSent(send({ type: 'WITCH_ACTION', heal, poisonTargetId: choice }))
+          }}
+        >
+          {sent ? 'Đã gửi, gửi lại' : 'Xác nhận'}
+        </Button>
+      </div>
+    </div>
+  )
+}

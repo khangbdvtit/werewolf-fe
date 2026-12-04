@@ -1,5 +1,5 @@
 import { Moon } from 'lucide-react'
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
 import { Button } from '@/components/ui/button'
 import type { Player } from '@/features/room/api'
 import { PlayerAvatar } from '@/features/room/components/PlayerAvatar'
@@ -8,23 +8,11 @@ import { ROLES } from '@/features/room/lib/roles'
 import { useRoomStore } from '@/features/room/room-store'
 import { cn } from '@/lib/utils'
 import { useGameStore } from '../game-store'
+import { useCountdown } from '../lib/use-countdown'
 
 const PICK_ERRORS: Record<string, string> = {
   CARD_TAKEN: 'Thẻ này vừa có người chọn, chọn thẻ khác nhé.',
   ALREADY_PICKED: 'Bạn đã chọn thẻ rồi.',
-}
-
-function useSecondsLeft(endsAt: string | null) {
-  const [now, setNow] = useState(() => Date.now())
-  useEffect(() => {
-    const t = setInterval(() => {
-      setNow(Date.now())
-    }, 1000)
-    return () => {
-      clearInterval(t)
-    }
-  }, [])
-  return endsAt ? Math.max(0, Math.ceil((Date.parse(endsAt) - now) / 1000)) : 0
 }
 
 /**
@@ -41,10 +29,11 @@ export function CardTable({
   spectator: boolean
   pick: (index: number) => void
 }) {
-  const { cards, endsAt, myCard, myRole, autoPicked } = useGameStore()
+  const { cards, endsAt, myCard, autoPicked } = useGameStore()
+  const myRole = useGameStore((s) => s.me.role)
   const actionError = useRoomStore((s) => s.actionError)
   const [sealed, setSealed] = useState(false)
-  const seconds = useSecondsLeft(endsAt)
+  const seconds = useCountdown(endsAt)
   const taken = cards.filter((p) => p !== null).length
   const byId = (id: string) => players.find((p) => p.id === id)
   const roleLabel = ROLES.find((r) => r.role === myRole)?.label
@@ -65,12 +54,12 @@ export function CardTable({
       <ul aria-label="Bàn thẻ" className={CARD_GRID}>
         {cards.map((pickerId, i) => {
           const mine = i === myCard
-          const picker = pickerId ? byId(pickerId) : undefined
+          const picker = pickerId ? byId(pickerId) : undefined // '' = taken, picker unknown (after a sync)
           const open = mine && roleLabel && !sealed
           const locked = spectator || pickerId !== null || myCard !== null
           const label = mine
             ? `Thẻ số ${String(i + 1)}, thẻ của bạn${open ? `: ${roleLabel}` : ''}`
-            : pickerId
+            : pickerId !== null
               ? `Thẻ số ${String(i + 1)}, ${picker?.displayName ?? 'một người'} đã chọn`
               : `Thẻ số ${String(i + 1)}, còn trống`
           return (
@@ -85,7 +74,7 @@ export function CardTable({
                 }}
                 className={cn(
                   'relative flex aspect-[5/7] w-full max-w-80 min-w-11 flex-col items-center justify-center gap-1 rounded-card border border-[var(--rc-frame)] bg-[var(--rc-bg)] p-1 text-[var(--rc-gold)] transition-opacity',
-                  pickerId && !mine && 'opacity-50',
+                  pickerId !== null && !mine && 'opacity-50',
                   mine && 'ring-2 ring-primary',
                   !locked && 'hover:border-[var(--rc-gold)]',
                 )}
