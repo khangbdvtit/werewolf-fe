@@ -31,7 +31,6 @@ export function useJoinedRoom(code: string) {
     staleTime: Infinity,
     retry: false,
   })
-  const { refetch } = join
   /** For the password dialog: store a room joined outside this query. */
   const joined = useCallback(
     (detail: RoomDetail) => {
@@ -40,10 +39,6 @@ export function useJoinedRoom(code: string) {
     },
     [code, queryClient, setRoom],
   )
-  const senders = useRoomEvents(
-    code,
-    join.isSuccess,
-    useCallback(() => void refetch(), [refetch]),
-  )
+  const senders = useRoomEvents(code, join.isSuccess)
   return { join, joined, ...senders }
 }

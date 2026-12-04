@@ -3,9 +3,7 @@ import { Lock, Settings2 } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { Link, Navigate, useNavigate, useParams } from 'react-router'
 import { useAuthStore } from '@/features/auth/auth-store'
-import { startMockGame } from '@/features/game/mock-game'
 import { ApiError } from '@/lib/api'
-import { env } from '@/lib/env'
 import {
   leaveRoom,
   MIN_PLAYERS,
@@ -80,9 +78,7 @@ function Lobby({ code }: { code: string }) {
 
   const start = useMutation({
     mutationFn: async () => {
-      const current = useRoomStore.getState().room
-      if (env.mockGame && current && me) startMockGame(current, me.id)
-      else await startGame(code)
+      await startGame(code)
     },
   })
   const changeDealing = useMutation({

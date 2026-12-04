@@ -1,33 +1,117 @@
-import { applyGameEvent, initialGame } from './game-store'
+import { applyGameEvent, fromSnapshot, initialGame, type GameState } from './game-store'
+
+const run = (events: [string, unknown][], meId = 'me', from: GameState = initialGame) =>
+  events.reduce((s, [type, payload]) => applyGameEvent(s, { type, payload }, meId), from)
+
+const started: [string, unknown] = [
+  'GAME_STARTED',
+  {
+    gameId: 'g',
+    narrator: { mode: 'AUTO', playerId: null },
+    players: ['me', 'b', 'c'].map((id, seat) => ({ id, displayName: id, seat })),
+  },
+]
 
 describe('applyGameEvent', () => {
-  const started = applyGameEvent(
-    initialGame,
-    { type: 'ROLE_PICK_STARTED', payload: { cardCount: 3, endsAt: '2026-12-03T10:00:00Z' } },
-    'me',
-  )
-
-  it('lays out face-down cards', () => {
-    expect(started).toMatchObject({ phase: 'ROLE_PICK', cards: [null, null, null] })
+  it('starts with everyone alive; a non-player is a spectator', () => {
+    expect(run([started]).me).toMatchObject({ alive: true, isSpectator: false })
+    expect(run([started], 'z').me).toMatchObject({ alive: false, isSpectator: true })
   })
 
-  it('marks picked cards and remembers mine, then my role', () => {
-    let s = applyGameEvent(
+  it('deals cards, marks mine, then my role', () => {
+    const s = run([
       started,
-      { type: 'CARD_PICKED', payload: { index: 0, playerId: 'b', auto: false } },
-      'me',
-    )
-    s = applyGameEvent(
-      s,
-      { type: 'CARD_PICKED', payload: { index: 2, playerId: 'me', auto: true } },
-      'me',
-    )
-    s = applyGameEvent(s, { type: 'ROLE_ASSIGNED', payload: { role: 'SEER' } }, 'me')
-    expect(s).toMatchObject({
-      cards: ['b', null, 'me'],
-      myCard: 2,
-      autoPicked: true,
-      myRole: 'SEER',
+      ['ROLE_PICK_STARTED', { cardCount: 3, endsAt: 'x' }],
+      ['CARD_PICKED', { index: 0, playerId: 'b', auto: false }],
+      ['CARD_PICKED', { index: 2, playerId: 'me', auto: true }],
+      ['ROLE_ASSIGNED', { role: 'SEER' }],
+    ])
+    expect(s).toMatchObject({ cards: ['b', null, 'me'], myCard: 2, autoPicked: true })
+    expect(s.me.role).toBe('SEER')
+  })
+
+  it('applies night deaths with revealed roles and silences me for the day only', () => {
+    const day = run([
+      started,
+      ['PHASE_CHANGED', { phase: 'NIGHT', day: 1, endsAt: 'x' }],
+      ['NIGHT_ACTION_REQUIRED', { role: 'SEER', candidates: ['b', 'c'], endsAt: 'x' }],
+      ['ACTION_ACK', { actionType: 'NIGHT_TARGET', targetId: 'b' }],
+      ['NIGHT_RESULT', { day: 1, deaths: [{ playerId: 'c', role: 'WEREWOLF' }], silencedId: 'me' }],
+      ['PHASE_CHANGED', { phase: 'DAY_ANNOUNCE', day: 1, endsAt: 'x' }],
+    ])
+    expect(day.players.find((p) => p.id === 'c')).toMatchObject({
+      alive: false,
+      revealedRole: 'WEREWOLF',
     })
+    expect(day).toMatchObject({ silencedId: 'me', action: null, choice: null })
+    expect(day.me.silenced).toBe(true)
+
+    const night = run([['PHASE_CHANGED', { phase: 'NIGHT', day: 2, endsAt: 'x' }]], 'me', day)
+    expect(night.me.silenced).toBe(false)
+    expect(night.silencedId).toBe(null)
+  })
+
+  it('records votes and the eliminated player, including me', () => {
+    const s = run([
+      started,
+      ['VOTE_PROGRESS', { votedCount: 1, aliveCount: 3 }],
+      ['VOTE_RESULT', { day: 1, tally: [], blank: 0, eliminated: { playerId: 'me' } }],
+    ])
+    expect(s.votes).toEqual({ votedCount: 1, aliveCount: 3 })
+    expect(s.me.alive).toBe(false)
+  })
+
+  it('keeps wolf and spectator chat, full views and the final roles', () => {
+    const s = run([
+      started,
+      ['WOLF_CHAT', { id: '1', fromId: 'b', text: 'cắn c' }],
+      ['SPECTATOR_CHAT', { id: '2', fromId: 'z', text: 'hay' }],
+      [
+        'SPECTATOR_VIEW',
+        { roles: [], nightChoices: [], silencedId: null, bittenId: 'c', curseIntent: false },
+      ],
+      [
+        'GAME_ENDED',
+        { winner: 'VILLAGERS', roles: [{ playerId: 'b', role: 'WEREWOLF', alive: false }] },
+      ],
+    ])
+    expect(s.wolfChat).toHaveLength(1)
+    expect(s.spectatorChat).toHaveLength(1)
+    expect(s.view?.bittenId).toBe('c')
+    expect(s.ended?.winner).toBe('VILLAGERS')
+    expect(s.players.find((p) => p.id === 'b')).toMatchObject({ revealedRole: 'WEREWOLF' })
+  })
+})
+
+describe('fromSnapshot', () => {
+  it('restores phase, my state, cards and current choice', () => {
+    const s = fromSnapshot(
+      {
+        gameId: 'g',
+        phase: 'ROLE_PICK',
+        day: 0,
+        endsAt: 'x',
+        players: [{ id: 'me', displayName: 'me', seat: 0, alive: true }],
+        narrator: { mode: 'AUTO', playerId: null },
+        me: {
+          role: 'WITCH',
+          alive: true,
+          isNarrator: false,
+          isSpectator: false,
+          silenced: true,
+          currentChoice: 'b',
+          cards: [
+            { index: 0, taken: true, mine: false },
+            { index: 1, taken: true, mine: true },
+            { index: 2, taken: false, mine: false },
+          ],
+        },
+      },
+      'me',
+    )
+    expect(s).toMatchObject({ phase: 'ROLE_PICK', cards: ['', 'me', null], myCard: 1, choice: 'b' })
+    expect(s.me).toMatchObject({ role: 'WITCH', silenced: true, teammates: [] })
+    expect(s.silencedId).toBe('me')
+    expect(fromSnapshot(null)).toBe(initialGame)
   })
 })

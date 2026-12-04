@@ -1,8 +1,7 @@
 import { SendHorizontal } from 'lucide-react'
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useId, useRef, useState } from 'react'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
-import type { Player } from '../api'
 import { useRoomStore } from '../room-store'
 import { PlayerAvatar } from './PlayerAvatar'
 
@@ -14,16 +13,30 @@ const CHAT_ERRORS: Record<string, string> = {
   CHAT_NOT_ALLOWED: 'Bạn chưa chat được lúc này.',
 }
 
-/** Room chat (design S2 DayChat, used in the lobby for now). The server enforces who may chat. */
+/**
+ * A chat channel (design S2 DayChat): room chat by default, or the wolf/spectator channels in a game.
+ * With `disabledReason` the box is locked and says why (night, silenced, dead...). The server
+ * still enforces who may chat.
+ */
 export function ChatPanel({
   players,
   send,
+  messages: given,
+  title = 'Chat',
+  disabledReason,
+  placeholder = 'Nhắn cho cả phòng…',
 }: {
-  players: Player[]
+  players: { id: string; displayName: string; avatarUrl?: string }[]
   send: (text: string) => boolean
+  messages?: { id: string; fromId: string; text: string }[]
+  title?: string
+  disabledReason?: string | null
+  placeholder?: string
 }) {
-  const messages = useRoomStore((s) => s.chat)
+  const roomChat = useRoomStore((s) => s.chat)
+  const messages = given ?? roomChat
   const actionError = useRoomStore((s) => s.actionError)
+  const errorId = useId()
   const [text, setText] = useState('')
   const [offline, setOffline] = useState(false)
   const lastSent = useRef(0)
@@ -40,10 +53,8 @@ export function ChatPanel({
     (offline ? 'Mất kết nối, chưa gửi được tin.' : null)
 
   return (
-    <section aria-labelledby="chat-title" className="flex flex-col gap-2">
-      <h2 id="chat-title" className="font-display text-lg font-semibold">
-        Chat
-      </h2>
+    <section aria-label={title} className="flex flex-col gap-2">
+      <h2 className="font-display text-lg font-semibold">{title}</h2>
       <ol
         ref={listRef}
         aria-live="polite"
@@ -75,7 +86,7 @@ export function ChatPanel({
           e.preventDefault()
           const trimmed = text.trim()
           const now = Date.now()
-          if (!trimmed || now - lastSent.current < THROTTLE_MS) return
+          if (disabledReason || !trimmed || now - lastSent.current < THROTTLE_MS) return
           useRoomStore.getState().setActionError(null)
           const sent = send(trimmed)
           setOffline(!sent)
@@ -85,22 +96,29 @@ export function ChatPanel({
         }}
       >
         <Input
-          aria-label="Tin nhắn"
+          aria-label={`Tin nhắn ${title.toLowerCase()}`}
           value={text}
           maxLength={CHAT_MAX}
-          placeholder="Nhắn cho cả phòng…"
-          aria-describedby={error ? 'chat-error' : undefined}
+          disabled={!!disabledReason}
+          placeholder={disabledReason ?? placeholder}
+          aria-describedby={error ? errorId : undefined}
           onChange={(e) => {
             setText(e.target.value)
           }}
-          className="h-11"
+          className="h-11 disabled:bg-silenced-surface disabled:opacity-100"
         />
-        <Button type="submit" size="icon" aria-label="Gửi" className="size-11 shrink-0">
+        <Button
+          type="submit"
+          size="icon"
+          aria-label="Gửi"
+          aria-disabled={!!disabledReason}
+          className="size-11 shrink-0 aria-disabled:opacity-50"
+        >
           <SendHorizontal aria-hidden />
         </Button>
       </form>
       {error && (
-        <p id="chat-error" role="alert" className="text-sm text-destructive">
+        <p id={errorId} role="alert" className="text-sm text-destructive">
           {error}
         </p>
       )}
