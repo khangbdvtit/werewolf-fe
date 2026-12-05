@@ -118,13 +118,13 @@ export function RoleCountsEditor({
                       : 'border-border opacity-70',
                   )}
                 >
-                  <div className="flex min-w-0 flex-1 items-center gap-3 min-[480px]:flex-col min-[480px]:items-start min-[480px]:gap-2">
+                  <div className="flex min-w-0 flex-1 items-center gap-3 min-[480px]:w-full min-[480px]:flex-col min-[480px]:items-start min-[480px]:gap-2">
                     <RoleBadge role={role} on={n > 0} />
-                    <div className="min-w-0">
+                    <div className="min-w-0 min-[480px]:w-full">
                       <span id={`role-${role}`} className="block font-display font-semibold">
                         {name}
                       </span>
-                      <span className="block truncate text-xs text-muted-foreground">
+                      <span className="line-clamp-2 text-xs text-muted-foreground">
                         {ROLE_BLURB[role]}
                       </span>
                     </div>
