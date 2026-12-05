@@ -36,7 +36,7 @@ export function ActionPanel({
           Bỏ qua thảo luận
         </Button>
       )}
-      {me.isNarrator && (
+      {me.isNarrator && phase !== 'ENDED' && (
         <Button
           type="button"
           variant="outline"
@@ -153,17 +153,28 @@ export function ActionPanel({
       </div>
     )
   } else if (phase === 'ENDED' && g.ended) {
+    // Host or narrator may send everyone back to the lobby now (the server also does after 15s).
+    const canReplay = isHost || me.isNarrator
     body = (
-      <p className="font-display text-xl font-bold">
-        {g.ended.winner === 'VILLAGERS'
-          ? 'Dân làng thắng!'
-          : me.role === 'MINION'
-            ? 'Phe Sói thắng, bạn cùng phe!'
-            : 'Ma sói thắng!'}{' '}
-        <span className="font-sans text-sm font-normal text-muted-foreground">
-          Phòng sẽ về sảnh sau ít giây.
-        </span>
-      </p>
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <p className="font-display text-xl font-bold">
+          {g.ended.winner === 'VILLAGERS'
+            ? 'Dân làng thắng!'
+            : me.role === 'MINION'
+              ? 'Phe Sói thắng, bạn cùng phe!'
+              : 'Ma sói thắng!'}{' '}
+          <span className="font-sans text-sm font-normal text-muted-foreground">
+            {canReplay
+              ? 'Cả phòng sẽ về sảnh, giữ nguyên số vai.'
+              : 'Chờ chủ phòng chơi lại, hoặc phòng tự về sảnh sau ít giây.'}
+          </span>
+        </p>
+        {canReplay && (
+          <Button type="button" className="h-11" onClick={() => send({ type: 'ADVANCE_PHASE' })}>
+            Chơi lại
+          </Button>
+        )}
+      </div>
     )
   }
 

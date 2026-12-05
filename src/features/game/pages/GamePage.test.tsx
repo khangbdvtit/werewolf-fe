@@ -199,6 +199,15 @@ describe('GamePage', () => {
     expect(screen.getByRole('button', { name: /Thẻ Tiên tri, mặt sau/ })).toBeInTheDocument()
   })
 
+  it("drops emoji on players' avatars by day, not at night", async () => {
+    await renderGame({})
+    expect(screen.queryByRole('group', { name: 'Thả emoji' })).not.toBeInTheDocument()
+    emit('PHASE_CHANGED', { phase: 'DAY_DISCUSSION', day: 1, endsAt: 'x' })
+    expect(screen.getByRole('group', { name: 'Thả emoji' })).toBeInTheDocument()
+    emit('REACTION', { fromId: 'b', emoji: '😂' })
+    expect(screen.getByText('😂', { selector: '.animate-reaction' })).toBeInTheDocument()
+  })
+
   it('asks before leaving the room', async () => {
     const user = userEvent.setup()
     await renderGame({})
@@ -251,6 +260,9 @@ describe('GamePage', () => {
     })
     expect(screen.getByText(/Ma sói thắng!/)).toBeInTheDocument()
     expect(screen.getByText('Tiên tri')).toBeInTheDocument()
+    // I host this room, so I can send everyone back for another game right away.
+    await userEvent.click(screen.getByRole('button', { name: 'Chơi lại' }))
+    expect(sendAction).toHaveBeenCalledWith({ type: 'ADVANCE_PHASE' })
     emit('RETURNED_TO_LOBBY', { room: room(people) })
     await vi.waitFor(() => {
       expect(router.state.location.pathname).toBe('/r/ABC123')

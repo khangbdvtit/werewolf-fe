@@ -1,10 +1,13 @@
-import { Eye, MicOff, Moon, Skull, Sun } from 'lucide-react'
+import { Eye, MicOff, Moon, Skull, Sun, Volume2, VolumeX } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { Link, Navigate, useNavigate, useParams } from 'react-router'
 import { Button } from '@/components/ui/button'
 import { useAuthStore } from '@/features/auth/auth-store'
 import { leaveRoom } from '@/features/room/api'
 import { ChatPanel } from '@/features/room/components/ChatPanel'
+import { ConnectionBanner } from '@/features/room/components/ConnectionBanner'
+import { LockRoomButton } from '@/features/room/components/LockRoomButton'
+import { ReactionBar, ReactionBubble } from '@/features/room/components/Reactions'
 import { LeaveRoomButton } from '@/features/room/components/LeaveRoomButton'
 import { NarratorLine } from '@/features/room/components/NarratorLine'
 import { normalizeRoomCode } from '@/features/room/lib/parse-room-input'
@@ -16,12 +19,14 @@ import { cn } from '@/lib/utils'
 import { voiceRules } from '@/features/voice/voice-rules'
 import { ActionPanel } from '../components/ActionPanel'
 import { CardTable } from '../components/CardTable'
+import { NarratorSwitch } from '../components/NarratorSwitch'
 import { Countdown } from '../components/Countdown'
 import { PlayerGrid } from '../components/PlayerGrid'
 import { PlayerAvatar } from '@/features/room/components/PlayerAvatar'
 import { RoleCard } from '../components/RoleCard'
 import { useGameStore } from '../game-store'
 import { isChatPhase, isNightPhase, isWolf, PHASE_LABEL } from '../lib/labels'
+import { useGameSounds } from '../lib/sounds'
 
 /** Game screen (design S2/S3, C1–C3, W6–W9), driven by server events. */
 export function GamePage() {
@@ -36,8 +41,9 @@ function Game({ code, session }: { code: string; session: Session }) {
   const room = useRoomStore((s) => (s.room?.code === code ? s.room : null))
   const narration = useRoomStore((s) => s.narration)
   const g = useGameStore()
-  const { join, sendAction, sendChat } = session
+  const { join, sendAction, sendChat, sendReaction } = session
   const [cardBack, setCardBack] = useState(false)
+  const sound = useGameSounds(g.phase, g.players.filter((p) => !p.alive).length)
 
   // RETURNED_TO_LOBBY (or opening /play when no game runs) goes back to the role-assignment screen.
   const backInLobby = room?.status === 'LOBBY' && g.phase === null
@@ -75,6 +81,7 @@ function Game({ code, session }: { code: string; session: Session }) {
     (id && (people.get(id)?.displayName ?? g.players.find((p) => p.id === id)?.displayName)) || '?'
   const avatars = new Map(room.players.map((p) => [p.id, p.avatarUrl]))
   const watching = mine.isSpectator || mine.isNarrator || !mine.alive
+  const isHost = room.hostId === me?.id
 
   // Who this viewer may see the role of: everyone (spectator/narrator view), the dead, the end.
   const viewRoles = new Map(g.view?.roles.map((r) => [r.playerId, r.role]))
@@ -161,6 +168,17 @@ function Game({ code, session }: { code: string; session: Session }) {
         </div>
         <div className="flex items-center gap-3">
           {g.endsAt && <Countdown endsAt={g.endsAt} className="font-mono text-lg tabular-nums" />}
+          <Button
+            type="button"
+            variant="ghost"
+            size="icon"
+            className="size-11"
+            aria-pressed={sound.on}
+            aria-label={sound.on ? 'Tắt âm thanh' : 'Bật âm thanh'}
+            onClick={sound.toggle}
+          >
+            {sound.on ? <Volume2 aria-hidden /> : <VolumeX aria-hidden />}
+          </Button>
           <LeaveRoomButton
             inGame={phase !== 'ENDED' && !watching}
             onLeave={() => {
@@ -169,6 +187,21 @@ function Game({ code, session }: { code: string; session: Session }) {
           />
         </div>
       </header>
+
+      <ConnectionBanner />
+
+      {isHost && (
+        <section aria-label="Quản lý phòng" className="flex flex-wrap items-center gap-3">
+          <LockRoomButton code={code} locked={room.locked} />
+          {phase !== 'ENDED' && (
+            <NarratorSwitch
+              code={code}
+              narratorId={g.narrator.playerId}
+              candidates={room.players.filter((p) => p.isSpectator || p.id === g.narrator.playerId)}
+            />
+          )}
+        </section>
+      )}
 
       {mine.isSpectator && (
         <p role="status" className="flex items-center gap-2 rounded-card bg-muted p-3 text-moon">
@@ -194,7 +227,7 @@ function Game({ code, session }: { code: string; session: Session }) {
 
       <VoiceBar voice={voice} rules={rules} />
 
-      <ActionPanel nameOf={nameOf} isHost={room.hostId === me?.id} send={sendAction} />
+      <ActionPanel nameOf={nameOf} isHost={isHost} send={sendAction} />
 
       {phase === 'ROLE_PICK' ? (
         <CardTable
@@ -211,7 +244,8 @@ function Game({ code, session }: { code: string; session: Session }) {
           )}
         >
           {mine.role && (
-            <div className="flex flex-col gap-2">
+            <div className="relative flex flex-col gap-2">
+              {me && <ReactionBubble playerId={me.id} className="top-2 right-2 text-4xl" />}
               <RoleCard
                 role={mine.role}
                 side={cardBack ? 'back' : 'front'}
@@ -258,6 +292,9 @@ function Game({ code, session }: { code: string; session: Session }) {
       )}
 
       <NarratorLine messages={narration} />
+
+      {/* Same rights as the room chat, so nobody gives away being awake at night. */}
+      {roomChatReason === null && !mine.isNarrator && <ReactionBar send={sendReaction} />}
 
       <div className="grid gap-4 lg:grid-cols-2">
         <ChatPanel

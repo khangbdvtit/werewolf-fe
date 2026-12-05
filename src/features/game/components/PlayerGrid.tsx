@@ -1,6 +1,7 @@
 import { Crosshair, DoorOpen, MicOff, Skull, Volume2 } from 'lucide-react'
 import type { Role } from '@/features/room/api'
 import { PlayerAvatar } from '@/features/room/components/PlayerAvatar'
+import { ReactionBubble } from '@/features/room/components/Reactions'
 import { CARD_GRID } from '@/features/room/components/RoleCountsEditor'
 import { cn } from '@/lib/utils'
 import type { GamePlayer } from '../game-store'
@@ -58,12 +59,13 @@ export function PlayerGrid({
           const body = (
             <>
               {/* The name follows, so the photo stays out of the tile's accessible name. */}
-              <span aria-hidden>
+              <span aria-hidden className="relative shrink-0">
                 <PlayerAvatar
                   name={p.displayName}
                   url={avatars.get(p.id) ?? ''}
                   className={cn('size-12', !p.alive && 'grayscale')}
                 />
+                <ReactionBubble playerId={p.id} />
               </span>
               <div className="min-w-0 flex-1 self-start pr-6 text-left">
                 <p className="truncate font-medium">
