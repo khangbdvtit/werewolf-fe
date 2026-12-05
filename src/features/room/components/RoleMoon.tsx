@@ -6,16 +6,17 @@ export function RoleMoon({ className }: { className?: string }) {
   return (
     <div aria-hidden className={className}>
       <div className="relative mx-auto aspect-square w-full">
-        <div className="absolute inset-[30%] rounded-full border border-[var(--rc-frame)] bg-[color-mix(in_oklab,var(--rc-gold)_15%,transparent)]" />
+        {/* Glowing moon (docs/design/assets/create-room-preview.html `.moonring .moon`). */}
+        <div className="absolute inset-[30%] rounded-full bg-[radial-gradient(circle_at_35%_35%,color-mix(in_oklab,var(--rc-gold)_55%,white),var(--rc-gold)_55%,color-mix(in_oklab,var(--rc-gold)_75%,black))] opacity-90 shadow-[0_0_40px_color-mix(in_oklab,var(--rc-gold)_35%,transparent)]" />
         {ROLES.map(({ role }, i) => {
           const a = (i * 2 * Math.PI) / ROLES.length - Math.PI / 2
           return (
             <RoleBadge
               key={role}
               role={role}
-              on={false}
               className="absolute size-[18%] -translate-1/2 opacity-40 lg:size-[18%] [&>svg]:size-1/2"
               style={{
+                boxShadow: 'none',
                 left: `${String(50 + 40 * Math.cos(a))}%`,
                 top: `${String(50 + 40 * Math.sin(a))}%`,
               }}

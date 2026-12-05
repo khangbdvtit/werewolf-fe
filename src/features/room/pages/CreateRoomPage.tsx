@@ -159,7 +159,7 @@ export function CreateRoomPage() {
             <Button
               type="submit"
               aria-disabled={!valid || create.isPending}
-              className="h-12 aria-disabled:opacity-60"
+              className="h-12 shadow-[0_0_28px_color-mix(in_oklab,var(--primary)_28%,transparent)] aria-disabled:bg-[color-mix(in_oklab,var(--primary)_30%,var(--card))] aria-disabled:text-foreground aria-disabled:shadow-none"
             >
               Tiếp tục: phân vai
             </Button>

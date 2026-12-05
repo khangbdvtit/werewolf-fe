@@ -29,13 +29,10 @@ export function MysticBackdrop({
   )
 }
 
-// Arcs sit 4px inside the panel's rounded outer edge (1px border + 3px offset), so their radius is
-// the card radius minus 4px: the curves share one centre with the border.
+// Two gold ticks, top-left and bottom-right (create-room-preview.html `.glass::before/::after`).
 const CORNERS = [
-  'top-1.5 left-1.5 border-t border-l rounded-tl-[calc(var(--card-radius)-4px)]',
-  'top-1.5 right-1.5 border-t border-r rounded-tr-[calc(var(--card-radius)-4px)]',
-  'bottom-1.5 left-1.5 border-b border-l rounded-bl-[calc(var(--card-radius)-4px)]',
-  'bottom-1.5 right-1.5 border-b border-r rounded-br-[calc(var(--card-radius)-4px)]',
+  'top-1.5 left-1.5 border-t border-l',
+  'right-1.5 bottom-1.5 border-r border-b',
 ] as const
 
 /** Frosted panel with gold corner arcs, the same frame language as the role card. */
@@ -67,7 +64,7 @@ export function GlassPanel({
           key={c}
           aria-hidden
           className={cn(
-            'pointer-events-none absolute size-5 border-[var(--rc-frame)]',
+            'pointer-events-none absolute size-2.5 border-[var(--rc-frame)]',
             plain && 'max-lg:hidden',
             c,
           )}
