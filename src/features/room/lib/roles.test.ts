@@ -4,6 +4,7 @@ import {
   roleCountsError,
   roomSizeFor,
   startBlocker,
+  ROLE_PRESETS,
   suggestRoles,
   totalRoles,
 } from './roles'
@@ -63,5 +64,12 @@ describe('ROLE_BY_ID', () => {
   it('has every role from ROLES, same object', () => {
     for (const r of ROLES) expect(ROLE_BY_ID[r.role]).toBe(r)
     expect(Object.keys(ROLE_BY_ID)).toHaveLength(ROLES.length)
+  })
+})
+
+describe('ROLE_PRESETS', () => {
+  it.each(ROLE_PRESETS)('$size players: right total and a valid set', ({ size, counts }) => {
+    expect(totalRoles(counts)).toBe(size)
+    expect(roleCountsError(counts)).toBe(null)
   })
 })

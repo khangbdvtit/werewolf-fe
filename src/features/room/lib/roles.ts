@@ -26,6 +26,45 @@ export const count = (counts: RoleCounts, role: Role) => counts[role] ?? 0
 export const totalRoles = (counts: RoleCounts) =>
   ROLES.reduce((sum, { role }) => sum + count(counts, role), 0)
 
+/**
+ * Hand-picked sets by table size; bigger tables add the Cursed Wolf, Silencer and Minion so the
+ * night stays busy. 8 is the smallest game the server starts (GAME_RULES §3).
+ */
+export const ROLE_PRESETS: { size: number; counts: RoleCounts }[] = [
+  { size: 8, counts: { WEREWOLF: 2, SEER: 1, BODYGUARD: 1, WITCH: 1, HUNTER: 1, VILLAGER: 2 } },
+  { size: 10, counts: { WEREWOLF: 2, SEER: 1, BODYGUARD: 1, WITCH: 1, HUNTER: 1, VILLAGER: 4 } },
+  {
+    size: 12,
+    counts: {
+      WEREWOLF: 2,
+      CURSED_WOLF: 1,
+      SEER: 1,
+      BODYGUARD: 1,
+      WITCH: 1,
+      HUNTER: 1,
+      SILENCER: 1,
+      VILLAGER: 4,
+    },
+  },
+  {
+    size: 16,
+    counts: {
+      WEREWOLF: 3,
+      CURSED_WOLF: 1,
+      MINION: 1,
+      SEER: 1,
+      BODYGUARD: 1,
+      WITCH: 1,
+      HUNTER: 1,
+      SILENCER: 1,
+      VILLAGER: 6,
+    },
+  },
+]
+
+export const sameCounts = (a: RoleCounts, b: RoleCounts) =>
+  ROLES.every(({ role }) => count(a, role) === count(b, role))
+
 /** Design S1 "Gợi ý": 1 wolf per 4 players, then Seer, Bodyguard, Witch, Hunter, rest villagers. */
 export function suggestRoles(players: number): RoleCounts {
   const wolves = Math.max(1, Math.floor(players / 4))

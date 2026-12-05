@@ -6,8 +6,11 @@ import type { RoleCounts } from '../api'
 import {
   count,
   MAX_TOTAL,
+  MIN_TOTAL,
   ROLE_BLURB,
+  ROLE_PRESETS,
   ROLES,
+  sameCounts,
   startBlocker,
   suggestRoles,
   totalRoles,
@@ -42,28 +45,45 @@ export function RoleCountsEditor({
   const room = MAX_TOTAL - total
   const blocker = startBlocker(value, playing)
   const extraPlayers = playing - total
+  // Sets for 8/10/12/16 players, plus one sized to the people in the room when it is none of those.
+  const presets = ROLE_PRESETS.map((p) => ({ label: `${String(p.size)} người`, counts: p.counts }))
+  if (playing >= MIN_TOTAL && playing <= MAX_TOTAL && !ROLE_PRESETS.some((p) => p.size === playing))
+    presets.push({ label: `Vừa ${String(playing)} người`, counts: suggestRoles(playing) })
   const set = (role: keyof RoleCounts, n: number) => {
     onChange?.({ ...value, [role]: n })
   }
 
   return (
     <section aria-labelledby="roles-title" className="flex flex-col gap-3">
-      <div className="flex items-center justify-between">
-        <h2 id="roles-title" className="font-display text-lg font-semibold">
-          Phân vai
-        </h2>
-        {onChange && (
-          <Button
-            type="button"
-            variant="ghost"
-            onClick={() => {
-              onChange(suggestRoles(Math.min(MAX_TOTAL, Math.max(total, 8))))
-            }}
-          >
-            Gợi ý
-          </Button>
-        )}
-      </div>
+      <h2 id="roles-title" className="font-display text-lg font-semibold">
+        Phân vai
+      </h2>
+
+      {onChange && (
+        <div
+          role="group"
+          aria-labelledby="presets-title"
+          className="flex flex-wrap items-center gap-2"
+        >
+          <span id="presets-title" className="text-sm text-muted-foreground">
+            Bộ vai gợi ý
+          </span>
+          {presets.map(({ label, counts }) => (
+            <Button
+              key={label}
+              type="button"
+              variant="outline"
+              aria-pressed={sameCounts(value, counts)}
+              className="h-11 aria-pressed:border-primary aria-pressed:text-primary"
+              onClick={() => {
+                onChange(counts)
+              }}
+            >
+              {label}
+            </Button>
+          ))}
+        </div>
+      )}
 
       <p
         aria-live="polite"
