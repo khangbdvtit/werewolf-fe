@@ -101,3 +101,7 @@ export type RtcToken = {
 
 export const getRtcToken = (code: string) =>
   api<RtcToken>(`/rooms/${code}/rtc-token`, { method: 'POST' })
+
+/** Host only, in the lobby: the server mutes that member's mic on LiveKit (they may turn it back on). */
+export const muteMember = (code: string, playerId: string) =>
+  api<undefined>(`/rooms/${code}/mute`, { method: 'POST', body: { playerId } })

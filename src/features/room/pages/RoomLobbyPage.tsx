@@ -3,7 +3,14 @@ import { Lock, Settings2 } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { Link, Navigate, useNavigate, useParams } from 'react-router'
 import { useAuthStore } from '@/features/auth/auth-store'
-import { leaveRoom, startGame, updateSettings, type Narrator, type RoleDealing } from '../api'
+import {
+  leaveRoom,
+  muteMember,
+  startGame,
+  updateSettings,
+  type Narrator,
+  type RoleDealing,
+} from '../api'
 import { ChatPanel } from '../components/ChatPanel'
 import { CopyButton } from '../components/CopyButton'
 import { GameSettingsDialog } from '../components/GameSettingsDialog'
@@ -23,7 +30,13 @@ import { useRoomSession, type Session } from '../RoomSession'
 import { errorMessage, isCode, JOIN_ERRORS, START_ERRORS } from '../lib/lobby-errors'
 import { useRoleDraft } from '../use-role-draft'
 import { Button } from '@/components/ui/button'
+import { useVoice } from '@/features/voice/use-voice'
+import { VoiceBar } from '@/features/voice/VoiceBar'
+import type { VoiceRules } from '@/features/voice/voice-rules'
 import { cn } from '@/lib/utils'
+
+// GAME_RULES §5: in the lobby everyone, spectators included, talks and hears in one channel.
+const LOBBY_VOICE: VoiceRules = { speakIn: 'main', hear: ['main'], reason: null }
 
 const DEALING = [
   { value: 'PICK', label: 'Tự lật thẻ' },
@@ -48,6 +61,8 @@ function Lobby({ code, session }: { code: string; session: Session }) {
   const [editing, setEditing] = useState(false)
 
   const { join, joined, sendChat } = session
+  const voice = useVoice(code, join.isSuccess, 'lobby', LOBBY_VOICE)
+  const mute = useMutation({ mutationFn: (playerId: string) => muteMember(code, playerId) })
 
   const start = useMutation({
     mutationFn: async () => {
@@ -190,7 +205,25 @@ function Lobby({ code, session }: { code: string; session: Session }) {
               <h2 id="players-title" className="font-display text-lg font-semibold">
                 Người chơi ({members.length}/{seats})
               </h2>
-              <PlayerList players={members} meId={me?.id} seats={seats} />
+              <VoiceBar voice={voice} rules={LOBBY_VOICE} />
+              <PlayerList
+                players={members}
+                meId={me?.id}
+                seats={seats}
+                voice={voice}
+                onMute={
+                  isHost
+                    ? (id) => {
+                        mute.mutate(id)
+                      }
+                    : undefined
+                }
+              />
+              {mute.isError && (
+                <p role="alert" className="text-sm text-destructive">
+                  Không tắt được mic, thử lại nhé.
+                </p>
+              )}
               <SpectatorList spectators={spectators} />
             </section>
 

@@ -32,6 +32,7 @@ export function useVoice(code: string, active: boolean, tokenKey: string, rules:
   })
   const [state, setState] = useState<ConnectionState | null>(null)
   const [speaking, setSpeaking] = useState<ReadonlySet<string>>(new Set())
+  const [micsOn, setMicsOn] = useState<ReadonlySet<string>>(new Set())
   const [live, setLive] = useState<{ token: unknown; canPublish: boolean } | null>(null)
   const [audioBlocked, setAudioBlocked] = useState(false)
   const [wantMic, setWantMic] = useState(false)
@@ -77,6 +78,27 @@ export function useVoice(code: string, active: boolean, tokenKey: string, rules:
         setAudioBlocked(!room.canPlaybackAudio)
       })
       if (ch === 'main') {
+        // Whose mic is live in the main channel (shown next to each name; the host may mute it).
+        const syncMics = () => {
+          const everyone = [room.localParticipant, ...room.remoteParticipants.values()]
+          setMicsOn(new Set(everyone.filter((p) => p.isMicrophoneEnabled).map((p) => p.identity)))
+        }
+        for (const e of [
+          RoomEvent.Connected,
+          RoomEvent.TrackMuted,
+          RoomEvent.TrackUnmuted,
+          RoomEvent.TrackPublished,
+          RoomEvent.TrackUnpublished,
+          RoomEvent.LocalTrackPublished,
+          RoomEvent.LocalTrackUnpublished,
+          RoomEvent.ParticipantDisconnected,
+        ])
+          room.on(e, syncMics)
+        // The host muted me (server mute): turn my mic button off so it says so.
+        room.on(RoomEvent.TrackMuted, (pub, p) => {
+          if (p === room.localParticipant && pub.source === Track.Source.Microphone)
+            setWantMic(false)
+        })
         room.on(RoomEvent.ConnectionStateChanged, setState)
         room.on(RoomEvent.ParticipantPermissionsChanged, (_prev, p) => {
           if (p === room.localParticipant)
@@ -96,6 +118,7 @@ export function useVoice(code: string, active: boolean, tokenKey: string, rules:
         els[ch].clear()
       }
       setSpeaking(new Set())
+      setMicsOn(new Set())
       setState(null)
     }
   }, [data, rooms])
@@ -140,6 +163,7 @@ export function useVoice(code: string, active: boolean, tokenKey: string, rules:
   return {
     status,
     speaking,
+    micsOn,
     micOn: target !== null,
     micError,
     audioBlocked,
