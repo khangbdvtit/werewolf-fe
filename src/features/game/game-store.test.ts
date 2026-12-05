@@ -120,4 +120,16 @@ describe('fromSnapshot', () => {
     expect(s.silencedId).toBe('me')
     expect(fromSnapshot(null)).toBe(initialGame)
   })
+
+  it('hands the game to a spectator narrator, and the old one spectates', () => {
+    const change = (playerId: string | null, previousId: string | null): [string, unknown] => [
+      'NARRATOR_CHANGED',
+      { playerId, previousId },
+    ]
+    const me = run([started, change('me', null)], 'me').me
+    expect(me).toMatchObject({ isNarrator: true, isSpectator: false })
+    const s = run([started, change('me', null), change(null, 'me')], 'me')
+    expect(s.me).toMatchObject({ isNarrator: false, isSpectator: true })
+    expect(s.narrator).toEqual({ mode: 'AUTO', playerId: null })
+  })
 })

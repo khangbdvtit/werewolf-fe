@@ -11,3 +11,43 @@
     @apply bg-background text-foreground antialiased;
   }
 }
+
+/* Emoji dropped on an avatar (REACTION): pops in, drifts up, fades after 3s. */
+@keyframes reaction-pop {
+  0% {
+    opacity: 0;
+    transform: translateY(4px) scale(0.6);
+  }
+  12% {
+    opacity: 1;
+    transform: translateY(0) scale(1.15);
+  }
+  20% {
+    transform: scale(1);
+  }
+  80% {
+    opacity: 1;
+    transform: translateY(-6px);
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-10px);
+  }
+}
+
+@keyframes reaction-fade {
+  0%,
+  80% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+@utility animate-reaction {
+  animation: reaction-pop 3s var(--ease-standard) forwards;
+  @media (prefers-reduced-motion: reduce) {
+    animation-name: reaction-fade;
+  }
+}

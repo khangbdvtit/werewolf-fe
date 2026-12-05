@@ -18,6 +18,7 @@ export const room = (players: Player[], hostId = players[0]?.id ?? ''): RoomDeta
   playerCount: players.length,
   maxPlayers: 12,
   hasPassword: false,
+  locked: false,
   inviteUrl: 'https://masoi.app/r/ABC123',
   players: players.map((p) => ({ ...p, isHost: p.id === hostId })),
   settings: {

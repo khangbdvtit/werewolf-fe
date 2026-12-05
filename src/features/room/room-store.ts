@@ -4,13 +4,20 @@ import type { Player, RoomDetail, RoomSettings } from './api'
 /** Public room events from `/topic/rooms/{code}` that the lobby cares about (WEBSOCKET.md). */
 export type RoomEvent =
   | { type: 'PLAYER_JOINED'; payload: { player: Player } }
-  | { type: 'PLAYER_LEFT'; payload: { playerId: string; newHostId: string | null } }
+  | {
+      type: 'PLAYER_LEFT'
+      payload: { playerId: string; newHostId: string | null; kicked?: boolean }
+    }
+  | { type: 'ROOM_LOCKED'; payload: { locked: boolean } }
+  | { type: 'NARRATOR_CHANGED'; payload: { playerId: string | null; previousId: string | null } }
   | { type: 'PLAYER_CONNECTION'; payload: { playerId: string; connected: boolean } }
   | { type: 'SETTINGS_UPDATED'; payload: { settings: RoomSettings } }
   | { type: 'GAME_STARTED'; payload: unknown }
 
 export type ChatMessage = { id: string; fromId: string; text: string }
 export type NarratorMessage = { id: string; text: string; key: string; params: unknown }
+/** Latest emoji someone dropped; `n` changes on every drop so the bubble replays. */
+export type Reaction = { emoji: string; n: number }
 
 const CHAT_LIMIT = 100
 const NARRATION_LIMIT = 3
@@ -53,6 +60,22 @@ export function applyRoomEvent(room: RoomDetail, event: { type: string; payload:
       }
     case 'GAME_STARTED':
       return { ...room, status: 'IN_GAME' as const }
+    case 'ROOM_LOCKED':
+      return { ...room, locked: e.payload.locked }
+    case 'NARRATOR_CHANGED': {
+      // The new narrator stops spectating; a person who narrated before starts.
+      const { playerId, previousId } = e.payload
+      return withPlayers(
+        room,
+        room.players.map((p) =>
+          p.id === playerId
+            ? { ...p, isSpectator: false }
+            : p.id === previousId
+              ? { ...p, isSpectator: true }
+              : p,
+        ),
+      )
+    }
     default:
       return room
   }
@@ -66,7 +89,15 @@ type RoomState = {
   narration: NarratorMessage[]
   /** Latest error from /user/queue/errors, e.g. CHAT_NOT_ALLOWED. */
   actionError: { code: string; at: number } | null
+  /** Latest emoji per player (REACTION). */
+  reactions: Record<string, Reaction>
+  /** The host removed me from this room (PLAYER_LEFT kicked). */
+  kicked: boolean
+  /** STOMP connection: null before the first connect, false while reconnecting. */
+  online: boolean | null
   setRoom: (room: RoomDetail | null) => void
+  setKicked: () => void
+  setOnline: (online: boolean) => void
   applyEvent: (event: { type: string; payload: unknown }) => void
   setActionError: (code: string | null) => void
 }
@@ -76,16 +107,40 @@ export const useRoomStore = create<RoomState>()((set) => ({
   chat: [],
   narration: [],
   actionError: null,
+  reactions: {},
+  kicked: false,
+  online: null,
   setRoom: (room) => {
     // Keep chat/narration across reloads of the same room; drop them when leaving or switching.
     set((s) =>
-      room?.code === s.room?.code ? { room } : { room, chat: [], narration: [], actionError: null },
+      room?.code === s.room?.code
+        ? { room }
+        : {
+            room,
+            chat: [],
+            narration: [],
+            actionError: null,
+            reactions: {},
+            kicked: false,
+            online: null,
+          },
     )
+  },
+  setKicked: () => {
+    set({ kicked: true })
+  },
+  setOnline: (online) => {
+    set({ online })
   },
   applyEvent: (event) => {
     set((s) => {
       if (event.type === 'CHAT_MESSAGE')
         return { chat: [...s.chat, event.payload as ChatMessage].slice(-CHAT_LIMIT) }
+      if (event.type === 'REACTION') {
+        const { fromId, emoji } = event.payload as { fromId: string; emoji: string }
+        const n = (s.reactions[fromId]?.n ?? 0) + 1
+        return { reactions: { ...s.reactions, [fromId]: { emoji, n } } }
+      }
       if (event.type === 'NARRATOR_MESSAGE')
         return {
           narration: [...s.narration, event.payload as NarratorMessage].slice(-NARRATION_LIMIT),

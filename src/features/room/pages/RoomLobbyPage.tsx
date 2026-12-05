@@ -1,9 +1,10 @@
 import { useMutation } from '@tanstack/react-query'
-import { Lock, Settings2 } from 'lucide-react'
+import { Lock, LockKeyhole, Settings2 } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { Link, Navigate, useNavigate, useParams } from 'react-router'
 import { useAuthStore } from '@/features/auth/auth-store'
 import {
+  kickMember,
   leaveRoom,
   muteMember,
   startGame,
@@ -12,7 +13,10 @@ import {
   type RoleDealing,
 } from '../api'
 import { ChatPanel } from '../components/ChatPanel'
+import { ConnectionBanner } from '../components/ConnectionBanner'
 import { CopyButton } from '../components/CopyButton'
+import { LockRoomButton } from '../components/LockRoomButton'
+import { ReactionBar } from '../components/Reactions'
 import { GameSettingsDialog } from '../components/GameSettingsDialog'
 import { LeaveRoomButton } from '../components/LeaveRoomButton'
 import { NarratorLine } from '../components/NarratorLine'
@@ -47,6 +51,9 @@ export function RoomLobbyPage() {
   const params = useParams()
   const code = normalizeRoomCode(params.code ?? '')
   const session = useRoomSession()
+  const kicked = useRoomStore((s) => s.kicked)
+  // Unmounting the lobby also drops voice.
+  if (kicked) return <LobbyError message={JOIN_ERRORS.KICKED ?? ''} />
   if (!code) return <LobbyError message="Mã phòng không hợp lệ." />
   if (code !== params.code) return <Navigate to={`/r/${code}`} replace />
   return session ? <Lobby code={code} session={session} /> : null
@@ -60,9 +67,10 @@ function Lobby({ code, session }: { code: string; session: Session }) {
   const narration = useRoomStore((s) => s.narration)
   const [editing, setEditing] = useState(false)
 
-  const { join, joined, sendChat } = session
+  const { join, joined, sendChat, sendReaction } = session
   const voice = useVoice(code, join.isSuccess, 'lobby', LOBBY_VOICE)
   const mute = useMutation({ mutationFn: (playerId: string) => muteMember(code, playerId) })
+  const kick = useMutation({ mutationFn: (playerId: string) => kickMember(code, playerId) })
 
   const start = useMutation({
     mutationFn: async () => {
@@ -126,13 +134,26 @@ function Lobby({ code, session }: { code: string; session: Session }) {
             </p>
             <SeatDots filled={members.length} total={seats} />
           </div>
-          <LeaveRoomButton
-            onLeave={() => {
-              leave.mutate()
-            }}
-            pending={leave.isPending}
-          />
+          <div className="flex flex-wrap items-center gap-2">
+            {isHost ? (
+              <LockRoomButton code={code} locked={room.locked} />
+            ) : (
+              room.locked && (
+                <span className="inline-flex items-center gap-1 text-sm text-muted-foreground">
+                  <LockKeyhole className="size-4" aria-hidden /> Phòng đã khoá
+                </span>
+              )
+            )}
+            <LeaveRoomButton
+              onLeave={() => {
+                leave.mutate()
+              }}
+              pending={leave.isPending}
+            />
+          </div>
         </header>
+
+        <ConnectionBanner />
 
         <section aria-label="Mời bạn bè" className="flex flex-wrap gap-2">
           <CopyButton text={room.inviteUrl} label="Sao chép link" />
@@ -193,6 +214,7 @@ function Lobby({ code, session }: { code: string; session: Session }) {
             )}
 
             <NarratorLine messages={narration} />
+            <ReactionBar send={sendReaction} />
             <ChatPanel players={room.players} send={sendChat} />
           </div>
 
@@ -218,10 +240,22 @@ function Lobby({ code, session }: { code: string; session: Session }) {
                       }
                     : undefined
                 }
+                onKick={
+                  isHost
+                    ? (id) => {
+                        kick.mutate(id)
+                      }
+                    : undefined
+                }
               />
               {mute.isError && (
                 <p role="alert" className="text-sm text-destructive">
                   Không tắt được mic, thử lại nhé.
+                </p>
+              )}
+              {kick.isError && (
+                <p role="alert" className="text-sm text-destructive">
+                  Không mời ra được, thử lại nhé.
                 </p>
               )}
               <SpectatorList spectators={spectators} />

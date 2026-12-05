@@ -53,6 +53,8 @@ export type RoomSummary = {
   playerCount: number
   maxPlayers: number
   hasPassword: boolean
+  /** Host locked the room: nobody new may join (members can still come back). */
+  locked: boolean
   inviteUrl: string
 }
 
@@ -101,6 +103,21 @@ export type RtcToken = {
 
 export const getRtcToken = (code: string) =>
   api<RtcToken>(`/rooms/${code}/rtc-token`, { method: 'POST' })
+
+/** Host only, in the lobby: removes the member, who cannot join this room again (403 KICKED). */
+export const kickMember = (code: string, userId: string) =>
+  api<undefined>(`/rooms/${code}/kick`, { method: 'POST', body: { userId } })
+
+/** Host only, any time: a locked room turns new people away (403 ROOM_LOCKED). */
+export const lockRoom = (code: string, locked: boolean) =>
+  api<undefined>(`/rooms/${code}/lock`, { method: 'POST', body: { locked } })
+
+/** Host only, mid-game: null hands the game to the system, otherwise to a spectator. */
+export const changeNarrator = (code: string, playerId: string | null) =>
+  api<undefined>(`/rooms/${code}/narrator`, { method: 'POST', body: { playerId } })
+
+/** Emoji anyone may drop on their own avatar (WEBSOCKET.md /react); the server accepts only these. */
+export const REACTIONS = ['👍', '😂', '😮', '😡', '😢', '🤔', '👏', '🐺'] as const
 
 /** Host only, in the lobby: the server mutes that member's mic on LiveKit (they may turn it back on). */
 export const muteMember = (code: string, playerId: string) =>

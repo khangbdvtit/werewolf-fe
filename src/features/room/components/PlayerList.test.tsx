@@ -26,4 +26,14 @@ describe('PlayerList voice', () => {
     render(<PlayerList players={players} meId="me" voice={voice} />)
     expect(screen.queryByRole('button')).not.toBeInTheDocument()
   })
+
+  it('kicks only after a second tap, never the host themself', async () => {
+    const onKick = vi.fn()
+    render(<PlayerList players={players} meId="me" onKick={onKick} />)
+    expect(screen.queryByRole('button', { name: /Mời Tôi/ })).not.toBeInTheDocument()
+    await userEvent.click(screen.getByRole('button', { name: 'Mời Lan ra khỏi phòng' }))
+    expect(onKick).not.toHaveBeenCalled()
+    await userEvent.click(screen.getByRole('button', { name: 'Mời ra' }))
+    expect(onKick).toHaveBeenCalledExactlyOnceWith('b')
+  })
 })

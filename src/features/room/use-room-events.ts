@@ -29,6 +29,10 @@ export function dispatchServerEvent(event: ServerEvent) {
     return
   }
   if (GAME_EVENTS.has(event.type)) game.apply(event, meId)
+  if (event.type === 'PLAYER_LEFT') {
+    const { playerId, kicked } = event.payload as { playerId: string; kicked?: boolean }
+    if (kicked && playerId === meId) room.setKicked()
+  }
   room.applyEvent(event) // GAME_STARTED also flips the room to IN_GAME
 }
 
@@ -48,11 +52,17 @@ export function useRoomEvents(code: string, enabled: boolean) {
       brokerURL: WS_URL,
       heartbeatIncoming: 10_000,
       heartbeatOutgoing: 10_000,
+      // The server holds a seat for 60s after the socket drops (GAME_RULES §4); retry well inside that.
+      reconnectDelay: 2_000,
+      onWebSocketClose: () => {
+        useRoomStore.getState().setOnline(false)
+      },
       beforeConnect: async (c) => {
         const token = await getAccessToken()
         c.connectHeaders = token ? { Authorization: `Bearer ${token}` } : {}
       },
       onConnect: () => {
+        useRoomStore.getState().setOnline(true)
         const sync = () => {
           client.publish({ destination: `/app/rooms/${code}/sync`, body: '{}' })
         }
@@ -84,7 +94,7 @@ export function useRoomEvents(code: string, enabled: boolean) {
   }, [code, enabled])
 
   const publish = useCallback(
-    (path: 'chat' | 'actions', body: unknown) => {
+    (path: 'chat' | 'actions' | 'react', body: unknown) => {
       const client = clientRef.current
       if (!client?.connected) return false
       client.publish({ destination: `/app/rooms/${code}/${path}`, body: JSON.stringify(body) })
@@ -100,5 +110,6 @@ export function useRoomEvents(code: string, enabled: boolean) {
     (action: { type: string } & Record<string, unknown>) => publish('actions', action),
     [publish],
   )
-  return { sendChat, sendAction }
+  const sendReaction = useCallback((emoji: string) => publish('react', { emoji }), [publish])
+  return { sendChat, sendAction, sendReaction }
 }

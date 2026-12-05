@@ -21,6 +21,21 @@ describe('applyRoomEvent', () => {
     expect(next.playerCount).toBe(1)
   })
 
+  it('locks the room and swaps the narrator in and out of spectating', () => {
+    const watching = room([player('a'), { ...player('s'), isSpectator: true }])
+    expect(applyRoomEvent(base, { type: 'ROOM_LOCKED', payload: { locked: true } }).locked).toBe(
+      true,
+    )
+    const next = applyRoomEvent(watching, {
+      type: 'NARRATOR_CHANGED',
+      payload: { playerId: 's', previousId: 'a' },
+    })
+    expect(next.players.map((p) => [p.id, p.isSpectator])).toEqual([
+      ['a', true],
+      ['s', false],
+    ])
+  })
+
   it('updates connection state', () => {
     const next = applyRoomEvent(base, {
       type: 'PLAYER_CONNECTION',

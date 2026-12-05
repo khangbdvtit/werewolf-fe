@@ -324,6 +324,20 @@ export function applyGameEvent(
     case 'NARRATOR_VIEW':
     case 'SPECTATOR_VIEW':
       return { ...s, view: event.payload as FullView }
+    case 'NARRATOR_CHANGED': {
+      // Host handed the game to the system or a spectator; a person who narrated now spectates.
+      const { playerId, previousId } = event.payload as {
+        playerId: string | null
+        previousId: string | null
+      }
+      const me =
+        meId === playerId
+          ? { ...s.me, isNarrator: true, isSpectator: false }
+          : meId === previousId
+            ? { ...s.me, isNarrator: false, isSpectator: true }
+            : s.me
+      return { ...s, narrator: { mode: playerId ? 'PLAYER' : 'AUTO', playerId }, me }
+    }
     default:
       return s
   }
@@ -349,6 +363,7 @@ export const GAME_EVENTS = new Set([
   'SEER_RESULT',
   'NARRATOR_VIEW',
   'SPECTATOR_VIEW',
+  'NARRATOR_CHANGED',
 ])
 
 type GameStore = GameState & {

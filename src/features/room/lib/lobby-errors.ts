@@ -5,6 +5,8 @@ export const JOIN_ERRORS: Record<string, string> = {
   ROOM_NOT_FOUND: 'Phòng không tồn tại hoặc đã kết thúc.',
   ROOM_FULL: 'Phòng đã đầy.',
   GAME_IN_PROGRESS: 'Ván đang diễn ra, chưa vào được.',
+  ROOM_LOCKED: 'Chủ phòng đã khoá phòng, chưa vào được.',
+  KICKED: 'Chủ phòng đã mời bạn ra khỏi phòng này.',
 }
 
 export const START_ERRORS: Record<string, string> = {
