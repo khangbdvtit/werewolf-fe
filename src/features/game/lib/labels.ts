@@ -1,5 +1,5 @@
 import type { Role } from '@/features/room/api'
-import { ROLES } from '@/features/room/lib/roles'
+import { ROLE_BY_ID } from '@/features/room/lib/roles'
 import type { Phase } from '../game-store'
 
 export const PHASE_LABEL: Record<Phase, string> = {
@@ -26,8 +26,7 @@ export const isChatPhase = (phase: Phase | null) =>
   phase === 'VOTE_RESULT' ||
   phase === 'ENDED'
 
-export const roleLabel = (role: Role | null | undefined) =>
-  ROLES.find((r) => r.role === role)?.label ?? ''
+export const roleLabel = (role: Role | null | undefined) => (role ? ROLE_BY_ID[role].label : '')
 
 export const isWolf = (role: Role | null | undefined) =>
   role === 'WEREWOLF' || role === 'CURSED_WOLF'

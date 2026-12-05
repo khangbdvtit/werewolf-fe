@@ -13,6 +13,14 @@ export const ROLES: { role: Role; label: string; team: 'WOLF' | 'VILLAGE'; uniqu
   { role: 'SILENCER', label: 'Pháp sư câm lặng', team: 'VILLAGE', unique: true },
 ]
 
+export type RoleInfo = (typeof ROLES)[number]
+
+/** Lookup by role, built once from ROLES (which stays the source and keeps display order). */
+export const ROLE_BY_ID = Object.fromEntries(ROLES.map((r) => [r.role, r])) as Record<
+  Role,
+  RoleInfo
+>
+
 export const count = (counts: RoleCounts, role: Role) => counts[role] ?? 0
 
 export const totalRoles = (counts: RoleCounts) =>

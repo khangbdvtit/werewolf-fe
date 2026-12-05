@@ -4,7 +4,7 @@ import { Button } from '@/components/ui/button'
 import type { Player } from '@/features/room/api'
 import { PlayerAvatar } from '@/features/room/components/PlayerAvatar'
 import { CARD_GRID } from '@/features/room/components/RoleCountsEditor'
-import { ROLES } from '@/features/room/lib/roles'
+import { ROLE_BY_ID } from '@/features/room/lib/roles'
 import { useRoomStore } from '@/features/room/room-store'
 import { cn } from '@/lib/utils'
 import { useShallow } from 'zustand/react/shallow'
@@ -46,7 +46,7 @@ export function CardTable({
   const [back, setBack] = useState(false)
   const taken = cards.filter((p) => p !== null).length
   const byId = (id: string) => players.find((p) => p.id === id)
-  const roleLabel = ROLES.find((r) => r.role === myRole)?.label
+  const roleLabel = myRole ? ROLE_BY_ID[myRole].label : undefined
   const error = actionError && PICK_ERRORS[actionError.code]
 
   return (

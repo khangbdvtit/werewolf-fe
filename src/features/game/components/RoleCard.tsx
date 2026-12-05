@@ -2,7 +2,7 @@ import { Eye, Moon, Sparkle } from 'lucide-react'
 import type { ReactNode } from 'react'
 import type { Role } from '@/features/room/api'
 import { RoleIcon } from '@/features/room/components/RoleBadge'
-import { ROLES } from '@/features/room/lib/roles'
+import { ROLE_BY_ID } from '@/features/room/lib/roles'
 import { cn } from '@/lib/utils'
 import { CARD_BACK, CORNERS } from '../lib/card-styles'
 import { ROLE_CARD } from '../lib/role-cards'
@@ -92,11 +92,10 @@ export function RoleCard({
   onTap: () => void
   className?: string
 }) {
-  const meta = ROLES.find((r) => r.role === role)
-  const label = meta?.label ?? role
+  const { label, team } = ROLE_BY_ID[role]
   const text = ROLE_CARD[role]
   const back = side === 'back'
-  const wolf = meta?.team === 'WOLF'
+  const wolf = team === 'WOLF'
 
   return (
     // A div, not <button>: the faces hold headings and sections, which a button may not contain.

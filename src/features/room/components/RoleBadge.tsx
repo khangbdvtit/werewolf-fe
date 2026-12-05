@@ -1,7 +1,7 @@
 import type { ComponentType, CSSProperties, SVGProps } from 'react'
 import { cn } from '@/lib/utils'
 import type { Role } from '../api'
-import { ROLES } from '../lib/roles'
+import { ROLE_BY_ID } from '../lib/roles'
 
 type Icon = ComponentType<SVGProps<SVGSVGElement>>
 
@@ -63,7 +63,7 @@ export function RoleBadge({
   style?: CSSProperties
 }) {
   const Icon = ROLE_ICON[role]
-  const wolf = ROLES.find((r) => r.role === role)?.team === 'WOLF'
+  const wolf = ROLE_BY_ID[role].team === 'WOLF'
   const team = wolf ? 'var(--wolf)' : 'var(--village)'
   return (
     <span
