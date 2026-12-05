@@ -42,6 +42,8 @@ export type Player = {
   /** Joined while a game was running: watches only, not counted in playerCount. */
   isSpectator: boolean
   connected: boolean
+  /** Practice player the server plays (GAME_RULES §4.3); always connected, never narrates. */
+  isBot: boolean
 }
 
 /** Public view of a room (GET /rooms/{code} for non-members). */
@@ -107,6 +109,9 @@ export const getRtcToken = (code: string) =>
 /** Host only, in the lobby: removes the member, who cannot join this room again (403 KICKED). */
 export const kickMember = (code: string, userId: string) =>
   api<undefined>(`/rooms/${code}/kick`, { method: 'POST', body: { userId } })
+
+/** Host only, in the lobby: adds a practice bot (remove it with kickMember). 409 ROOM_FULL when full. */
+export const addBot = (code: string) => api<RoomDetail>(`/rooms/${code}/bots`, { method: 'POST' })
 
 /** Host only, any time: a locked room turns new people away (403 ROOM_LOCKED). */
 export const lockRoom = (code: string, locked: boolean) =>

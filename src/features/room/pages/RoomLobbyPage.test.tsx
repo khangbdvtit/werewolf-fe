@@ -86,6 +86,23 @@ describe('RoomLobbyPage', () => {
     })
   })
 
+  it('host adds a practice bot', async () => {
+    const before = room([player('me', { displayName: 'Tôi' })])
+    mockFetch({
+      'POST /rooms/ABC123/join': { body: before },
+      'POST /rooms/ABC123/bots': {
+        body: room([
+          player('me', { displayName: 'Tôi' }),
+          player('bot', { displayName: 'Bot 1', isBot: true }),
+        ]),
+      },
+    })
+    renderLobby()
+    await userEvent.click(await screen.findByRole('button', { name: 'Thêm bot' }))
+    expect(await screen.findByText('Bot 1')).toBeInTheDocument()
+    expect(screen.getByText('Bot', { selector: 'span' })).toBeInTheDocument()
+  })
+
   it('copies the invite link and room code', async () => {
     const user = userEvent.setup()
     mockFetch({ 'POST /rooms/ABC123/join': { body: room([player('me')]) } })

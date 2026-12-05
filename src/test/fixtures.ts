@@ -7,6 +7,7 @@ export const player = (id: string, extra: Partial<Player> = {}): Player => ({
   isHost: false,
   isSpectator: false,
   connected: true,
+  isBot: false,
   ...extra,
 })
 

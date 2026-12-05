@@ -1,9 +1,10 @@
 import { useMutation } from '@tanstack/react-query'
-import { Lock, LockKeyhole, Settings2 } from 'lucide-react'
+import { Bot, Lock, LockKeyhole, Settings2 } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { Link, Navigate, useNavigate, useParams } from 'react-router'
 import { useAuthStore } from '@/features/auth/auth-store'
 import {
+  addBot,
   kickMember,
   leaveRoom,
   muteMember,
@@ -38,6 +39,7 @@ import { useVoice } from '@/features/voice/use-voice'
 import { VoiceBar } from '@/features/voice/VoiceBar'
 import type { VoiceRules } from '@/features/voice/voice-rules'
 import { cn } from '@/lib/utils'
+import { RulesButton } from '@/features/game/components/RulesButton'
 
 // GAME_RULES §5: in the lobby everyone, spectators included, talks and hears in one channel.
 const LOBBY_VOICE: VoiceRules = { speakIn: 'main', hear: ['main'], reason: null }
@@ -71,6 +73,7 @@ function Lobby({ code, session }: { code: string; session: Session }) {
   const voice = useVoice(code, join.isSuccess, 'lobby', LOBBY_VOICE)
   const mute = useMutation({ mutationFn: (playerId: string) => muteMember(code, playerId) })
   const kick = useMutation({ mutationFn: (playerId: string) => kickMember(code, playerId) })
+  const bot = useMutation({ mutationFn: () => addBot(code), onSuccess: setRoom })
 
   const start = useMutation({
     mutationFn: async () => {
@@ -144,6 +147,7 @@ function Lobby({ code, session }: { code: string; session: Session }) {
                 </span>
               )
             )}
+            <RulesButton />
             <LeaveRoomButton
               onLeave={() => {
                 leave.mutate()
@@ -224,9 +228,29 @@ function Lobby({ code, session }: { code: string; session: Session }) {
             className="flex flex-col gap-6 lg:sticky lg:top-(--header-h) lg:rounded-card lg:border lg:border-border lg:bg-card lg:p-4 lg:supports-backdrop-filter:bg-[color-mix(in_oklab,var(--card)_72%,transparent)] lg:supports-backdrop-filter:backdrop-blur-md"
           >
             <section aria-labelledby="players-title" className="flex flex-col gap-3">
-              <h2 id="players-title" className="font-display text-lg font-semibold">
-                Người chơi ({members.length}/{seats})
-              </h2>
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <h2 id="players-title" className="font-display text-lg font-semibold">
+                  Người chơi ({members.length}/{seats})
+                </h2>
+                {isHost && (
+                  <Button
+                    type="button"
+                    variant="outline"
+                    className="h-11"
+                    disabled={bot.isPending || members.length >= room.maxPlayers}
+                    onClick={() => {
+                      bot.mutate()
+                    }}
+                  >
+                    <Bot aria-hidden /> Thêm bot
+                  </Button>
+                )}
+              </div>
+              {bot.isError && (
+                <p role="alert" className="text-sm text-destructive">
+                  {errorMessage(bot.error, { ROOM_FULL: 'Phòng đã đủ chỗ, không thêm bot được.' })}
+                </p>
+              )}
               <VoiceBar voice={voice} rules={LOBBY_VOICE} />
               <PlayerList
                 players={members}
@@ -296,7 +320,7 @@ function Lobby({ code, session }: { code: string; session: Session }) {
               {isHost ? (
                 <>
                   <NarratorPicker
-                    players={members}
+                    players={members.filter((p) => !p.isBot)}
                     value={narrator}
                     disabled={changeNarrator.isPending}
                     onChange={(next) => {

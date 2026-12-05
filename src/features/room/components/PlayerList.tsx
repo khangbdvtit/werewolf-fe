@@ -1,4 +1,4 @@
-import { Crown, Mic, MicOff, UserX, Volume2, WifiOff } from 'lucide-react'
+import { Bot, Crown, Mic, MicOff, UserX, Volume2, WifiOff } from 'lucide-react'
 import { useState } from 'react'
 import { Button } from '@/components/ui/button'
 import type { Player } from '../api'
@@ -52,6 +52,11 @@ export function PlayerList({
               <p className="truncate font-medium">{p.displayName}</p>
               <p className="flex flex-wrap items-center gap-x-2 text-xs text-muted-foreground">
                 {p.id === meId && <span>Bạn</span>}
+                {p.isBot && (
+                  <span className="inline-flex items-center gap-1">
+                    <Bot className="size-3" aria-hidden /> Bot
+                  </span>
+                )}
                 {p.isHost && (
                   <span className="inline-flex items-center gap-1">
                     <Crown className="size-3" aria-hidden /> Chủ phòng

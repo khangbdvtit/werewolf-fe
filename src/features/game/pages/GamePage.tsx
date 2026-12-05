@@ -20,6 +20,7 @@ import { voiceRules } from '@/features/voice/voice-rules'
 import { ActionPanel } from '../components/ActionPanel'
 import { CardTable } from '../components/CardTable'
 import { NarratorSwitch } from '../components/NarratorSwitch'
+import { RulesButton } from '../components/RulesButton'
 import { Countdown } from '../components/Countdown'
 import { PlayerGrid } from '../components/PlayerGrid'
 import { PlayerAvatar } from '@/features/room/components/PlayerAvatar'
@@ -179,6 +180,7 @@ function Game({ code, session }: { code: string; session: Session }) {
           >
             {sound.on ? <Volume2 aria-hidden /> : <VolumeX aria-hidden />}
           </Button>
+          <RulesButton />
           <LeaveRoomButton
             inGame={phase !== 'ENDED' && !watching}
             onLeave={() => {
