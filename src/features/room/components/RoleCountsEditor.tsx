@@ -1,4 +1,5 @@
 import { AlertTriangle } from 'lucide-react'
+import { useState } from 'react'
 import { Button } from '@/components/ui/button'
 import { Switch } from '@/components/ui/switch'
 import { cn } from '@/lib/utils'
@@ -35,12 +36,16 @@ export const CARD_GRID =
 export function RoleCountsEditor({
   value,
   playing,
+  compact = false,
   onChange,
 }: {
   value: RoleCounts
   playing: number
+  /** Small screens: two columns, no suggested sets, blurb only when a card is tapped. */
+  compact?: boolean
   onChange?: (value: RoleCounts) => void
 }) {
+  const [open, setOpen] = useState<keyof RoleCounts | null>(null)
   const total = totalRoles(value)
   const room = MAX_TOTAL - total
   const blocker = startBlocker(value, playing)
@@ -59,7 +64,7 @@ export function RoleCountsEditor({
         Phân vai
       </h2>
 
-      {onChange && (
+      {onChange && !compact && (
         <div
           role="group"
           aria-labelledby="presets-title"
@@ -119,7 +124,7 @@ export function RoleCountsEditor({
           <h3 className="flex items-center gap-2 text-sm font-medium text-muted-foreground">
             <span className={cn('size-2 rounded-full', dot)} aria-hidden /> {label}
           </h3>
-          <ul className={CARD_GRID}>
+          <ul className={compact ? 'grid grid-cols-2 gap-2' : CARD_GRID}>
             {ROLES.filter((r) => r.team === team).map(({ role, label: name, unique }) => {
               const n = count(value, role)
               const wolf = team === 'WOLF'
@@ -136,17 +141,39 @@ export function RoleCountsEditor({
                         ? 'border-wolf/45'
                         : 'border-village/45'
                       : 'border-border opacity-70',
+                    compact && 'min-h-28 flex-col items-start justify-between',
                   )}
                 >
-                  <div className="flex min-w-0 flex-1 items-center gap-3 min-[480px]:w-full min-[480px]:flex-col min-[480px]:items-start min-[480px]:gap-2">
+                  <div
+                    className={cn(
+                      'flex min-w-0 flex-1 items-center gap-3 min-[480px]:w-full min-[480px]:flex-col min-[480px]:items-start min-[480px]:gap-2',
+                      compact && 'w-full flex-none flex-col items-start gap-2',
+                    )}
+                  >
                     <RoleBadge role={role} on={n > 0} />
                     <div className="min-w-0 min-[480px]:w-full">
-                      <span id={`role-${role}`} className="block font-display font-semibold">
-                        {name}
-                      </span>
-                      <span className="line-clamp-2 text-xs text-muted-foreground">
-                        {ROLE_BLURB[role]}
-                      </span>
+                      {compact ? (
+                        <button
+                          type="button"
+                          id={`role-${role}`}
+                          aria-expanded={open === role}
+                          className="block min-h-11 text-left font-display font-semibold"
+                          onClick={() => {
+                            setOpen(open === role ? null : role)
+                          }}
+                        >
+                          {name}
+                        </button>
+                      ) : (
+                        <span id={`role-${role}`} className="block font-display font-semibold">
+                          {name}
+                        </span>
+                      )}
+                      {(!compact || open === role) && (
+                        <span className="line-clamp-2 text-xs text-muted-foreground">
+                          {ROLE_BLURB[role]}
+                        </span>
+                      )}
                     </div>
                   </div>
                   {!onChange ? (

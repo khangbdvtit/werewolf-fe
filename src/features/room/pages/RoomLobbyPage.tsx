@@ -46,6 +46,13 @@ import { RulesButton } from '@/features/game/components/RulesButton'
 // GAME_RULES §5: in the lobby everyone, spectators included, talks and hears in one channel.
 const LOBBY_VOICE: VoiceRules = { speakIn: 'main', hear: ['main'], reason: null }
 
+type LobbyTab = 'roles' | 'players' | 'chat'
+const TABS: { id: LobbyTab; label: string }[] = [
+  { id: 'roles', label: 'Vai' },
+  { id: 'players', label: 'Người chơi' },
+  { id: 'chat', label: 'Chat' },
+]
+
 const DEALING = [
   { value: 'PICK', label: 'Tự lật thẻ' },
   { value: 'AUTO', label: 'Hệ thống chia' },
@@ -71,6 +78,16 @@ function Lobby({ code, session }: { code: string; session: Session }) {
   const narration = useRoomStore((s) => s.narration)
   const [editing, setEditing] = useState(false)
   const compact = useIsCompact()
+  // Below `lg` the lobby shows one panel at a time; from `lg` up every panel is visible.
+  const [tab, setTab] = useState<LobbyTab>('roles')
+  const chatCount = useRoomStore((s) => s.chat.length)
+  const [chatSeen, setChatSeen] = useState(0)
+  const unread = tab === 'chat' ? 0 : Math.max(0, chatCount - chatSeen)
+  const showTab = (t: LobbyTab) => {
+    if (tab === 'chat') setChatSeen(chatCount)
+    setTab(t)
+  }
+  const shown = (t: LobbyTab) => !compact || tab === t
 
   const { join, joined, sendChat, sendReaction } = session
   const voice = useVoice(code, join.isSuccess, 'lobby', LOBBY_VOICE)
@@ -213,62 +230,108 @@ function Lobby({ code, session }: { code: string; session: Session }) {
           </section>
         )}
 
+        {compact && (
+          <div
+            role="tablist"
+            aria-label="Phần của sảnh"
+            className="flex rounded-card border border-border bg-card p-1"
+          >
+            {TABS.map(({ id, label }) => (
+              <button
+                key={id}
+                type="button"
+                role="tab"
+                id={`tab-${id}`}
+                aria-selected={tab === id}
+                aria-controls={`panel-${id}`}
+                onClick={() => {
+                  showTab(id)
+                }}
+                className="h-11 flex-1 rounded-md text-sm font-medium text-muted-foreground aria-selected:bg-primary aria-selected:text-primary-foreground"
+              >
+                {label}
+                {id === 'chat' && unread > 0 && (
+                  <span className="ml-1.5 rounded-full bg-wolf px-1.5 text-xs text-white">
+                    {unread}
+                    <span className="sr-only"> tin chưa đọc</span>
+                  </span>
+                )}
+              </button>
+            ))}
+          </div>
+        )}
+
         <div className="mx-auto grid w-full max-w-180 grid-cols-[minmax(0,1fr)] gap-6 lg:max-w-none lg:grid-cols-[minmax(0,880px)_360px] lg:items-start lg:justify-center">
           <div className="flex min-w-0 flex-col gap-6">
-            <section aria-label="Cách chia vai" className="flex flex-wrap items-center gap-3">
-              <span id="dealing-label" className="font-medium">
-                Chia vai
-              </span>
-              {isHost ? (
-                <div
-                  role="radiogroup"
-                  aria-labelledby="dealing-label"
-                  className="flex rounded-md border border-border p-0.5"
-                >
-                  {DEALING.map((d) => (
-                    <Button
-                      key={d.value}
-                      type="button"
-                      role="radio"
-                      aria-checked={room.settings.roleDealing === d.value}
-                      variant={room.settings.roleDealing === d.value ? 'default' : 'ghost'}
-                      disabled={changeDealing.isPending}
-                      onClick={() => {
-                        changeDealing.mutate(d.value)
-                      }}
-                      className="h-10"
-                    >
-                      {d.label}
-                    </Button>
-                  ))}
-                </div>
-              ) : (
-                <span className="text-muted-foreground">
-                  {DEALING.find((d) => d.value === room.settings.roleDealing)?.label}
+            <div
+              id="panel-roles"
+              role={compact ? 'tabpanel' : undefined}
+              aria-labelledby={compact ? 'tab-roles' : undefined}
+              className={shown('roles') ? 'flex flex-col gap-6' : 'hidden'}
+            >
+              <section aria-label="Cách chia vai" className="flex flex-wrap items-center gap-3">
+                <span id="dealing-label" className="font-medium">
+                  Chia vai
                 </span>
+                {isHost ? (
+                  <div
+                    role="radiogroup"
+                    aria-labelledby="dealing-label"
+                    className="flex rounded-md border border-border p-0.5"
+                  >
+                    {DEALING.map((d) => (
+                      <Button
+                        key={d.value}
+                        type="button"
+                        role="radio"
+                        aria-checked={room.settings.roleDealing === d.value}
+                        variant={room.settings.roleDealing === d.value ? 'default' : 'ghost'}
+                        disabled={changeDealing.isPending}
+                        onClick={() => {
+                          changeDealing.mutate(d.value)
+                        }}
+                        className="h-10"
+                      >
+                        {d.label}
+                      </Button>
+                    ))}
+                  </div>
+                ) : (
+                  <span className="text-muted-foreground">
+                    {DEALING.find((d) => d.value === room.settings.roleDealing)?.label}
+                  </span>
+                )}
+              </section>
+
+              <RoleCountsEditor
+                value={roleCounts}
+                playing={playing}
+                compact={compact}
+                onChange={
+                  isHost
+                    ? (next) => {
+                        setDraftRoles(next)
+                      }
+                    : undefined
+                }
+              />
+              {(changeRoles.isError || changeDealing.isError) && (
+                <p role="alert" className="text-sm text-destructive">
+                  Không lưu được, thử lại nhé.
+                </p>
               )}
-            </section>
+            </div>
 
-            <RoleCountsEditor
-              value={roleCounts}
-              playing={playing}
-              onChange={
-                isHost
-                  ? (next) => {
-                      setDraftRoles(next)
-                    }
-                  : undefined
-              }
-            />
-            {(changeRoles.isError || changeDealing.isError) && (
-              <p role="alert" className="text-sm text-destructive">
-                Không lưu được, thử lại nhé.
-              </p>
-            )}
-
-            <NarratorLine messages={narration} />
-            <ReactionBar send={sendReaction} />
-            <ChatPanel players={room.players} send={sendChat} />
+            <div
+              id="panel-chat"
+              role={compact ? 'tabpanel' : undefined}
+              aria-labelledby={compact ? 'tab-chat' : undefined}
+              className={shown('chat') ? 'flex flex-col gap-6' : 'hidden'}
+            >
+              <NarratorLine messages={narration} />
+              <ReactionBar send={sendReaction} />
+              <ChatPanel players={room.players} send={sendChat} />
+            </div>
           </div>
 
           <GlassPanel
@@ -276,7 +339,12 @@ function Lobby({ code, session }: { code: string; session: Session }) {
             plain
             className="flex flex-col gap-6 lg:sticky lg:top-(--header-h) lg:rounded-card lg:border lg:border-border lg:bg-card lg:p-4 lg:supports-backdrop-filter:bg-[color-mix(in_oklab,var(--card)_72%,transparent)] lg:supports-backdrop-filter:backdrop-blur-md"
           >
-            <section aria-labelledby="players-title" className="flex flex-col gap-3">
+            <section
+              id="panel-players"
+              role={compact ? 'tabpanel' : undefined}
+              aria-labelledby="players-title"
+              className={shown('players') ? 'flex flex-col gap-3' : 'hidden'}
+            >
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <h2 id="players-title" className="font-display text-lg font-semibold">
                   Người chơi ({members.length}/{seats})
