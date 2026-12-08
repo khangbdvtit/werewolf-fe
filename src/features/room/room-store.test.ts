@@ -77,17 +77,17 @@ describe('useRoomStore', () => {
     useRoomStore.getState().setRoom(null)
   })
 
-  it('collects chat and the last 3 narrator lines, kept across reloads of the same room', () => {
+  it('collects chat and all narrator lines, kept across reloads of the same room', () => {
     const { setRoom, applyEvent } = useRoomStore.getState()
     setRoom(room([player('a')]))
     applyEvent({ type: 'CHAT_MESSAGE', payload: { id: '1', fromId: 'a', text: 'chào' } })
-    for (const id of ['1', '2', '3', '4'])
+    for (const id of ['1', '2', '3'])
       applyEvent({ type: 'NARRATOR_MESSAGE', payload: { id, text: id, key: 'K', params: {} } })
     setRoom(room([player('a'), player('b')]))
 
     const s = useRoomStore.getState()
     expect(s.chat).toEqual([{ id: '1', fromId: 'a', text: 'chào' }])
-    expect(s.narration.map((n) => n.id)).toEqual(['2', '3', '4'])
+    expect(s.narration.map((n) => n.id)).toEqual(['1', '2', '3'])
     expect(s.room?.players).toHaveLength(2)
 
     setRoom(null)

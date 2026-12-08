@@ -282,7 +282,7 @@ function Game({ code, session }: { code: string; session: Session }) {
             avatars={avatars}
             meId={me?.id}
             roleOf={roleOf}
-            silencedId={g.silencedId ?? g.view?.silencedId ?? null}
+            silencedId={g.view?.silencedId ?? null}
             selectedId={g.choice}
             selectable={selectable}
             onSelect={onSelect}

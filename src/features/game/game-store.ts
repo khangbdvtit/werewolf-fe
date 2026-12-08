@@ -86,7 +86,8 @@ export type GameState = {
   wolfChat: ChatLine[]
   spectatorChat: ChatLine[]
   view: FullView | null
-  silencedId: string | null
+  /** Night step: which role the server is waking now (null outside the night). */
+  step: Role | null
   votes: { votedCount: number; aliveCount: number } | null
   voteResult: VoteResult | null
   ended: { winner: 'VILLAGERS' | 'WEREWOLVES'; roles: FullView['roles'] } | null
@@ -120,7 +121,7 @@ export const initialGame: GameState = {
   wolfChat: [],
   spectatorChat: [],
   view: null,
-  silencedId: null,
+  step: null,
   votes: null,
   voteResult: null,
   ended: null,
@@ -145,6 +146,7 @@ type Snapshot = {
   phase: Phase
   day: number
   endsAt: string | null
+  step?: Role | null
   players: GamePlayer[]
   narrator: GameState['narrator']
   me: Partial<Me> & {
@@ -174,7 +176,7 @@ export function fromSnapshot(game: Snapshot | null, meId?: string): GameState {
     cards: (cards ?? []).map((c) => (c.mine ? (meId ?? '') : c.taken ? '' : null)),
     myCard: cards?.find((c) => c.mine)?.index ?? null,
     choice: currentChoice ?? null,
-    silencedId: me.silenced ? (meId ?? null) : null,
+    step: game.step ?? null,
     votes: game.votes ?? null,
     voteTargets: game.voteTargets ?? [],
   }
@@ -206,19 +208,28 @@ export function applyGameEvent(
       }
     }
     case 'PHASE_CHANGED': {
-      const { phase, day, endsAt } = event.payload as { phase: Phase; day: number; endsAt: string }
-      const night = phase === 'NIGHT'
+      const { phase, day, endsAt, step } = event.payload as {
+        phase: Phase
+        day: number
+        endsAt: string
+        step?: Role | null
+      }
+      // PHASE_CHANGED repeats for every night step: only a fresh night resets the night state.
+      const night =
+        (phase === 'NIGHT' || phase === 'NIGHT_WITCH') &&
+        s.phase !== 'NIGHT' &&
+        s.phase !== 'NIGHT_WITCH'
       return {
         ...s,
         phase,
         day,
         endsAt,
+        step: step ?? null,
         action: null,
         choice: null,
         curse: night ? false : s.curse,
         wolfTargets: night ? [] : s.wolfTargets,
         // The silence lasts one day; a new night lifts it.
-        silencedId: night ? null : s.silencedId,
         me: night ? { ...s.me, silenced: false } : s.me,
         votes: phase === 'DAY_VOTE' ? null : s.votes,
         voteTargets: phase === 'DAY_VOTE' || night ? [] : s.voteTargets,
@@ -254,18 +265,16 @@ export function applyGameEvent(
       return { ...s, me: { ...s.me, role, teammates: teammates ?? s.me.teammates } }
     }
     case 'NIGHT_RESULT': {
-      const { deaths, silencedId } = event.payload as {
-        deaths: { playerId: string; role?: Role | null }[]
-        silencedId: string | null
-      }
-      const next = kill(s, deaths, meId)
-      return {
-        ...s,
-        ...next,
-        silencedId,
-        me: { ...next.me, silenced: silencedId !== null && silencedId === meId },
-      }
+      const { deaths } = event.payload as { deaths: { playerId: string; role?: Role | null }[] }
+      return { ...s, ...kill(s, deaths, meId) }
     }
+    // Private line from the narrator: the only way I learn that I am silenced.
+    case 'SILENCED':
+      return { ...s, me: { ...s.me, silenced: true } }
+    case 'NARRATOR_MESSAGE':
+      return (event.payload as { key?: string }).key === 'SILENCED'
+        ? { ...s, me: { ...s.me, silenced: true } }
+        : s
     case 'PLAYER_DIED': {
       const died = event.payload as { playerId: string; cause?: 'LEFT' | 'SHOT' }
       return { ...s, ...kill(s, [died], meId, died.cause === 'LEFT') }
@@ -364,6 +373,8 @@ export const GAME_EVENTS = new Set([
   'NARRATOR_VIEW',
   'SPECTATOR_VIEW',
   'NARRATOR_CHANGED',
+  'SILENCED',
+  'NARRATOR_MESSAGE',
 ])
 
 type GameStore = GameState & {

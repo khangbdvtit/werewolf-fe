@@ -20,7 +20,7 @@ export type NarratorMessage = { id: string; text: string; key: string; params: u
 export type Reaction = { emoji: string; n: number }
 
 const CHAT_LIMIT = 100
-const NARRATION_LIMIT = 3
+const NARRATION_LIMIT = 300
 
 function withPlayers(room: RoomDetail, players: Player[], hostId = room.hostId): RoomDetail {
   return {
@@ -85,7 +85,7 @@ type RoomState = {
   room: RoomDetail | null
   /** Lobby/day chat since this page opened (the server keeps no history). */
   chat: ChatMessage[]
-  /** Last few NARRATOR_MESSAGE lines, newest last. */
+  /** Every NARRATOR_MESSAGE line (public and private) of the game, newest last. */
   narration: NarratorMessage[]
   /** Latest error from /user/queue/errors, e.g. CHAT_NOT_ALLOWED. */
   actionError: { code: string; at: number } | null

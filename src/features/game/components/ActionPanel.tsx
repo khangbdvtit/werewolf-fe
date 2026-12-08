@@ -107,7 +107,11 @@ export function ActionPanel({
   } else if (phase === 'NIGHT_WITCH' && action?.role === 'WITCH') {
     body = <WitchPanel key={action.endsAt} nameOf={nameOf} send={send} />
   } else if (phase === 'NIGHT' || phase === 'NIGHT_WITCH') {
-    body = <p className="text-muted-foreground">Làng đang ngủ…</p>
+    body = (
+      <p className="text-muted-foreground">
+        {g.step ? `Đang thức: ${roleLabel(g.step)}…` : 'Làng đang ngủ…'}
+      </p>
+    )
   } else if (phase === 'HUNTER_SHOT') {
     body = <p className="text-muted-foreground">Thợ săn đang ngắm…</p>
   } else if (phase === 'DAY_VOTE') {
@@ -116,7 +120,7 @@ export function ActionPanel({
         <p className="font-medium">Chạm vào người bạn muốn loại.</p>
         <p className="text-sm text-muted-foreground">
           {choice ? `Bạn bầu: ${nameOf(choice)}` : 'Chưa bầu.'}
-          {g.votes && ` · Đã bầu ${String(g.votes.votedCount)}/${String(g.votes.aliveCount)}`}
+          {g.votes && ` · Đã bầu ${String(g.votes.votedCount)} người`}
         </p>
         <div>
           <Button
@@ -132,7 +136,7 @@ export function ActionPanel({
     ) : (
       <p className="text-muted-foreground">
         Mọi người đang bỏ phiếu
-        {g.votes && ` (${String(g.votes.votedCount)}/${String(g.votes.aliveCount)})`}…
+        {g.votes && ` (đã bầu ${String(g.votes.votedCount)} người)`}…
       </p>
     )
   } else if (phase === 'VOTE_RESULT' && g.voteResult) {

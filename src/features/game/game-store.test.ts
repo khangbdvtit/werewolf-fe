@@ -36,18 +36,29 @@ describe('applyGameEvent', () => {
       ['PHASE_CHANGED', { phase: 'NIGHT', day: 1, endsAt: 'x' }],
       ['NIGHT_ACTION_REQUIRED', { role: 'SEER', candidates: ['b', 'c'], endsAt: 'x' }],
       ['ACTION_ACK', { actionType: 'NIGHT_TARGET', targetId: 'b' }],
-      ['NIGHT_RESULT', { day: 1, deaths: [{ playerId: 'c', role: 'WEREWOLF' }], silencedId: 'me' }],
+      ['NIGHT_RESULT', { day: 1, deaths: [{ playerId: 'c', role: 'WEREWOLF' }] }],
+      ['NARRATOR_MESSAGE', { id: 's', key: 'SILENCED', text: 'x', params: {} }],
       ['PHASE_CHANGED', { phase: 'DAY_ANNOUNCE', day: 1, endsAt: 'x' }],
     ])
     const c = day.players.find((p) => p.id === 'c')
     expect(c?.alive).toBe(false)
     expect(c?.revealedRole).toBeUndefined()
-    expect(day).toMatchObject({ silencedId: 'me', action: null, choice: null })
+    expect(day).toMatchObject({ action: null, choice: null })
     expect(day.me.silenced).toBe(true)
 
     const night = run([['PHASE_CHANGED', { phase: 'NIGHT', day: 2, endsAt: 'x' }]], 'me', day)
     expect(night.me.silenced).toBe(false)
-    expect(night.silencedId).toBe(null)
+  })
+
+  it('keeps night state across night steps and tracks who is awake', () => {
+    const s = run([
+      started,
+      ['PHASE_CHANGED', { phase: 'NIGHT', day: 1, endsAt: 'x', step: 'SEER' }],
+      ['WOLF_TARGETS', { choices: [{ wolfId: 'w', targetId: 'b' }] }],
+      ['PHASE_CHANGED', { phase: 'NIGHT', day: 1, endsAt: 'x', step: 'WEREWOLF' }],
+    ])
+    expect(s.step).toBe('WEREWOLF')
+    expect(s.wolfTargets).toHaveLength(1)
   })
 
   it('records votes and the eliminated player, including me', () => {
@@ -117,7 +128,6 @@ describe('fromSnapshot', () => {
     )
     expect(s).toMatchObject({ phase: 'ROLE_PICK', cards: ['', 'me', null], myCard: 1, choice: 'b' })
     expect(s.me).toMatchObject({ role: 'WITCH', silenced: true, teammates: [] })
-    expect(s.silencedId).toBe('me')
     expect(fromSnapshot(null)).toBe(initialGame)
   })
 

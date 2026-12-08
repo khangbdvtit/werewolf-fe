@@ -246,9 +246,9 @@ describe('GamePage', () => {
 
   it('shows deaths and the winner, then goes back to the lobby', async () => {
     const router = await renderGame({})
-    emit('NIGHT_RESULT', { day: 1, deaths: [{ playerId: 'c', role: 'SEER' }], silencedId: 'd' })
+    emit('NIGHT_RESULT', { day: 1, deaths: [{ playerId: 'c', role: 'SEER' }] })
     expect(screen.getByText('Đã loại')).toBeInTheDocument()
-    expect(screen.getByText('Câm')).toBeInTheDocument()
+    expect(screen.queryByText('Câm')).not.toBeInTheDocument()
     expect(screen.queryByText('Tiên tri')).not.toBeInTheDocument()
     emit('PHASE_CHANGED', { phase: 'ENDED', day: 1, endsAt: 'x' })
     emit('GAME_ENDED', {
