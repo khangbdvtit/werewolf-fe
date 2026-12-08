@@ -133,6 +133,11 @@ describe('GamePage', () => {
     expect(screen.getByLabelText('Tin nhắn chat')).toBeEnabled()
   })
 
+  it('says so when my own player is dead', async () => {
+    await renderGame({ role: 'SEER', alive: false })
+    expect(screen.getByText('Bạn đã chết')).toBeInTheDocument()
+  })
+
   it('spectators see every role and get their own chat', async () => {
     await renderGame({ role: null, alive: false, isSpectator: true })
     emit('SPECTATOR_VIEW', {

@@ -81,6 +81,7 @@ function Game({ code, session }: { code: string; session: Session }) {
   const nameOf = (id: string | null | undefined) =>
     (id && (people.get(id)?.displayName ?? g.players.find((p) => p.id === id)?.displayName)) || '?'
   const avatars = new Map(room.players.map((p) => [p.id, p.avatarUrl]))
+  const dead = !mine.alive && !mine.isSpectator && !mine.isNarrator
   const watching = mine.isSpectator || mine.isNarrator || !mine.alive
   const isHost = room.hostId === me?.id
 
@@ -254,8 +255,13 @@ function Game({ code, session }: { code: string; session: Session }) {
                 onTap={() => {
                   setCardBack((b) => !b)
                 }}
-                className="mx-auto max-w-60 lg:max-w-none"
+                className={cn('mx-auto max-w-60 lg:max-w-none', dead && 'opacity-40 grayscale')}
               />
+              {dead && (
+                <p className="flex items-center justify-center gap-1 text-sm font-medium">
+                  <Skull className="size-4" aria-hidden /> Bạn đã chết
+                </p>
+              )}
               {/* My tile is hidden, so who picked me shows here instead. */}
               {me && picks && (picks.by.get(me.id)?.length ?? 0) > 0 && (
                 <p className="flex flex-wrap items-center justify-center gap-2 text-sm">
