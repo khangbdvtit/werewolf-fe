@@ -1,5 +1,5 @@
 import { player, room } from '@/test/fixtures'
-import { applyRoomEvent, useRoomStore } from './room-store'
+import { applyRoomEvent, narratorText, useRoomStore } from './room-store'
 
 describe('applyRoomEvent', () => {
   const base = room([player('a'), player('b')])
@@ -69,6 +69,17 @@ describe('applyRoomEvent', () => {
     })
     expect(next.players).toHaveLength(3)
     expect(next.playerCount).toBe(2)
+  })
+})
+
+describe('narratorText', () => {
+  it('uses the server text, else builds Vietnamese from the key', () => {
+    const m = (key: string, params: unknown = {}, text?: string) => ({ id: '1', key, params, text })
+    expect(narratorText(m('NIGHT_WAKE', { role: 'SEER' }, 'Đã có'))).toBe('Đã có')
+    expect(narratorText(m('NIGHT_WAKE', { role: 'SEER' }))).toBe('Tiên tri thức dậy')
+    expect(narratorText(m('NIGHT_SLEEP', { role: 'SEER' }))).toBe('Tiên tri nhắm mắt')
+    expect(narratorText(m('BODYGUARD_PROMPT'))).toContain('hãy hành động')
+    expect(narratorText(m('SILENCED'))).toBe('Bạn bị câm lặng hôm nay')
   })
 })
 

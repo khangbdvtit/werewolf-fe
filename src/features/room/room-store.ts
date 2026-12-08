@@ -1,5 +1,6 @@
 import { create } from 'zustand'
-import type { Player, RoomDetail, RoomSettings } from './api'
+import { roleLabel } from '@/features/game/lib/labels'
+import type { Player, Role, RoomDetail, RoomSettings } from './api'
 
 /** Public room events from `/topic/rooms/{code}` that the lobby cares about (WEBSOCKET.md). */
 export type RoomEvent =
@@ -21,6 +22,20 @@ export type Reaction = { emoji: string; n: number }
 
 const CHAT_LIMIT = 100
 const NARRATION_LIMIT = 300
+
+/** The server's text when it sends one; otherwise a Vietnamese line built from the key. */
+export function narratorText(m: Omit<NarratorMessage, 'text'> & { text?: string }): string {
+  if (m.text) return m.text
+  const role = roleLabel(
+    (m.params as { role?: Role } | null)?.role ??
+      (/^[A-Z_]+(?=_PROMPT$)/.exec(m.key)?.[0] as Role | undefined),
+  )
+  if (m.key === 'NIGHT_WAKE') return `${role} thức dậy`
+  if (m.key === 'NIGHT_SLEEP') return `${role} nhắm mắt`
+  if (m.key === 'SILENCED') return 'Bạn bị câm lặng hôm nay'
+  if (m.key.endsWith('_PROMPT')) return `${role}, hãy hành động`
+  return m.key
+}
 
 function withPlayers(room: RoomDetail, players: Player[], hostId = room.hostId): RoomDetail {
   return {
@@ -143,7 +158,13 @@ export const useRoomStore = create<RoomState>()((set) => ({
       }
       if (event.type === 'NARRATOR_MESSAGE')
         return {
-          narration: [...s.narration, event.payload as NarratorMessage].slice(-NARRATION_LIMIT),
+          narration: [
+            ...s.narration,
+            (() => {
+              const m = event.payload as NarratorMessage
+              return { ...m, text: narratorText(m) }
+            })(),
+          ].slice(-NARRATION_LIMIT),
         }
       return { room: s.room && applyRoomEvent(s.room, event) }
     })
