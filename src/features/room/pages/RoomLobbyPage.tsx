@@ -39,6 +39,8 @@ import { useVoice } from '@/features/voice/use-voice'
 import { VoiceBar } from '@/features/voice/VoiceBar'
 import type { VoiceRules } from '@/features/voice/voice-rules'
 import { cn } from '@/lib/utils'
+import { useIsCompact } from '@/lib/use-media-query'
+import { LobbyMenu } from '../components/LobbyMenu'
 import { RulesButton } from '@/features/game/components/RulesButton'
 
 // GAME_RULES §5: in the lobby everyone, spectators included, talks and hears in one channel.
@@ -68,6 +70,7 @@ function Lobby({ code, session }: { code: string; session: Session }) {
   const setRoom = useRoomStore((s) => s.setRoom)
   const narration = useRoomStore((s) => s.narration)
   const [editing, setEditing] = useState(false)
+  const compact = useIsCompact()
 
   const { join, joined, sendChat, sendReaction } = session
   const voice = useVoice(code, join.isSuccess, 'lobby', LOBBY_VOICE)
@@ -121,48 +124,94 @@ function Lobby({ code, session }: { code: string; session: Session }) {
   const startHint = startBlocker(roleCounts, playing)
 
   const seats = totalRoles(roleCounts)
+  const timersSummary = `Đêm ${String(room.settings.nightSeconds)}s · Thảo luận ${String(room.settings.discussionSeconds)}s · Bỏ phiếu ${String(room.settings.voteSeconds)}s`
 
   return (
     <MysticBackdrop>
-      <main className="mx-auto flex min-h-svh max-w-6xl flex-col gap-6 p-4 pb-56 sm:p-6 sm:pb-56 lg:pb-6">
-        <header className="flex flex-wrap items-center justify-between gap-3">
-          <div>
-            <h1 className="flex items-center gap-2 font-display text-2xl font-bold">
+      <main className="mx-auto flex min-h-svh max-w-6xl flex-col gap-6 p-4 pb-40 sm:p-6 sm:pb-40 lg:pb-6">
+        <header className="flex flex-wrap items-center justify-between gap-3 max-lg:flex-nowrap">
+          <div className="min-w-0">
+            <h1 className="flex items-center gap-2 font-display text-2xl font-bold max-lg:text-xl">
               {room.hasPassword && <Lock className="size-5 shrink-0" aria-label="Có mật khẩu" />}
-              {room.name}
+              <span className="truncate">{room.name}</span>
             </h1>
-            <p className="text-sm text-muted-foreground">
-              Mã {room.code}
-              {spectators.length > 0 && ` · 👁 ${String(spectators.length)}`}
-            </p>
-            <SeatDots filled={members.length} total={seats} />
-          </div>
-          <div className="flex flex-wrap items-center gap-2">
-            {isHost ? (
-              <LockRoomButton code={code} locked={room.locked} />
-            ) : (
-              room.locked && (
-                <span className="inline-flex items-center gap-1 text-sm text-muted-foreground">
-                  <LockKeyhole className="size-4" aria-hidden /> Phòng đã khoá
+            {compact ? (
+              <p className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-muted-foreground">
+                <SeatDots filled={members.length} total={seats} />
+                <span>
+                  {members.length}/{seats} người
+                  {spectators.length > 0 && ` · 👁 ${String(spectators.length)}`}
                 </span>
-              )
+              </p>
+            ) : (
+              <>
+                <p className="text-sm text-muted-foreground">
+                  Mã {room.code}
+                  {spectators.length > 0 && ` · 👁 ${String(spectators.length)}`}
+                </p>
+                <SeatDots filled={members.length} total={seats} />
+              </>
             )}
-            <RulesButton />
-            <LeaveRoomButton
-              onLeave={() => {
-                leave.mutate()
-              }}
-              pending={leave.isPending}
-            />
           </div>
+          {compact ? (
+            <div className="flex shrink-0 items-center gap-2">
+              <CopyButton text={room.code} label={room.code} />
+              <LobbyMenu
+                timers={timersSummary}
+                onEditTimers={
+                  isHost
+                    ? () => {
+                        setEditing(true)
+                      }
+                    : undefined
+                }
+              >
+                <CopyButton text={room.inviteUrl} label="Sao chép link" />
+                {isHost && <LockRoomButton code={code} locked={room.locked} />}
+                {!isHost && room.locked && (
+                  <span className="inline-flex items-center gap-1 text-sm text-muted-foreground">
+                    <LockKeyhole className="size-4" aria-hidden /> Phòng đã khoá
+                  </span>
+                )}
+                <RulesButton />
+                <LeaveRoomButton
+                  onLeave={() => {
+                    leave.mutate()
+                  }}
+                  pending={leave.isPending}
+                />
+              </LobbyMenu>
+            </div>
+          ) : (
+            <div className="flex flex-wrap items-center gap-2">
+              {isHost ? (
+                <LockRoomButton code={code} locked={room.locked} />
+              ) : (
+                room.locked && (
+                  <span className="inline-flex items-center gap-1 text-sm text-muted-foreground">
+                    <LockKeyhole className="size-4" aria-hidden /> Phòng đã khoá
+                  </span>
+                )
+              )}
+              <RulesButton />
+              <LeaveRoomButton
+                onLeave={() => {
+                  leave.mutate()
+                }}
+                pending={leave.isPending}
+              />
+            </div>
+          )}
         </header>
 
         <ConnectionBanner />
 
-        <section aria-label="Mời bạn bè" className="flex flex-wrap gap-2">
-          <CopyButton text={room.inviteUrl} label="Sao chép link" />
-          <CopyButton text={room.code} label="Sao chép mã phòng" />
-        </section>
+        {!compact && (
+          <section aria-label="Mời bạn bè" className="flex flex-wrap gap-2">
+            <CopyButton text={room.inviteUrl} label="Sao chép link" />
+            <CopyButton text={room.code} label="Sao chép mã phòng" />
+          </section>
+        )}
 
         <div className="mx-auto grid w-full max-w-180 grid-cols-[minmax(0,1fr)] gap-6 lg:max-w-none lg:grid-cols-[minmax(0,880px)_360px] lg:items-start lg:justify-center">
           <div className="flex min-w-0 flex-col gap-6">
@@ -285,27 +334,26 @@ function Lobby({ code, session }: { code: string; session: Session }) {
               <SpectatorList spectators={spectators} />
             </section>
 
-            <section
-              aria-label="Thời gian các pha"
-              className="flex flex-wrap items-center gap-2 text-sm"
-            >
-              <span className="text-muted-foreground">
-                Đêm {room.settings.nightSeconds}s · Thảo luận {room.settings.discussionSeconds}s ·
-                Bỏ phiếu {room.settings.voteSeconds}s
-              </span>
-              {isHost && (
-                <Button
-                  type="button"
-                  variant="outline"
-                  className="h-11"
-                  onClick={() => {
-                    setEditing(true)
-                  }}
-                >
-                  <Settings2 aria-hidden /> Thời gian
-                </Button>
-              )}
-            </section>
+            {!compact && (
+              <section
+                aria-label="Thời gian các pha"
+                className="flex flex-wrap items-center gap-2 text-sm"
+              >
+                <span className="text-muted-foreground">{timersSummary}</span>
+                {isHost && (
+                  <Button
+                    type="button"
+                    variant="outline"
+                    className="h-11"
+                    onClick={() => {
+                      setEditing(true)
+                    }}
+                  >
+                    <Settings2 aria-hidden /> Thời gian
+                  </Button>
+                )}
+              </section>
+            )}
             {editing && (
               <GameSettingsDialog
                 room={room}
@@ -316,23 +364,28 @@ function Lobby({ code, session }: { code: string; session: Session }) {
               />
             )}
 
-            <footer className="flex flex-col gap-3 border-t border-border pt-4 max-lg:fixed max-lg:inset-x-0 max-lg:bottom-0 max-lg:z-10 max-lg:border-t max-lg:bg-background/95 max-lg:p-4 max-lg:backdrop-blur">
+            <footer className="flex flex-col gap-3 border-t border-border pt-4 max-lg:fixed max-lg:inset-x-0 max-lg:bottom-0 max-lg:z-10 max-lg:grid max-lg:grid-cols-2 max-lg:items-end max-lg:gap-2 max-lg:border-t max-lg:bg-background/95 max-lg:p-3 max-lg:backdrop-blur">
               {isHost ? (
                 <>
                   <NarratorPicker
                     players={members.filter((p) => !p.isBot)}
                     value={narrator}
+                    compact={compact}
                     disabled={changeNarrator.isPending}
                     onChange={(next) => {
                       changeNarrator.mutate(next)
                     }}
                   />
                   {changeNarrator.isError && (
-                    <p role="alert" className="text-sm text-destructive">
+                    <p role="alert" className="text-sm text-destructive max-lg:col-span-2">
                       Không đổi được quản trò, thử lại nhé.
                     </p>
                   )}
-                  <p id="start-hint" role="status" className="text-sm text-muted-foreground">
+                  <p
+                    id="start-hint"
+                    role="status"
+                    className="text-sm text-muted-foreground max-lg:order-first max-lg:col-span-2 max-lg:text-xs"
+                  >
                     {start.isError ? errorMessage(start.error, START_ERRORS) : startHint}
                   </p>
                   <Button
@@ -349,7 +402,7 @@ function Lobby({ code, session }: { code: string; session: Session }) {
                   </Button>
                 </>
               ) : (
-                <div className="flex flex-col gap-1 text-muted-foreground">
+                <div className="flex flex-col gap-1 text-muted-foreground max-lg:col-span-2">
                   <p>Quản trò: {narratorLabel(narrator, room.players)}</p>
                   <p>Đang chờ chủ phòng bắt đầu…</p>
                 </div>
