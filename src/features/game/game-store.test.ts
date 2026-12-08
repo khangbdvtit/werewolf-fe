@@ -61,6 +61,23 @@ describe('applyGameEvent', () => {
     expect(s.wolfTargets).toHaveLength(1)
   })
 
+  it('follows the new night order: minion and cursed wolf steps, witch mid-night', () => {
+    const step = (phase: string, role: string): [string, unknown] => [
+      'PHASE_CHANGED',
+      { phase, day: 1, endsAt: 'x', step: role },
+    ]
+    const s = run([
+      started,
+      step('NIGHT', 'MINION'),
+      ['WOLF_TARGETS', { choices: [{ wolfId: 'w', targetId: 'b' }] }],
+      step('NIGHT', 'CURSED_WOLF'),
+      step('NIGHT_WITCH', 'WITCH'),
+      step('NIGHT', 'SEER'),
+    ])
+    expect(s).toMatchObject({ phase: 'NIGHT', step: 'SEER', curse: false })
+    expect(s.wolfTargets).toHaveLength(1)
+  })
+
   it('records votes and the eliminated player, including me', () => {
     const s = run([
       started,

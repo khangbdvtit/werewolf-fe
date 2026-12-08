@@ -34,7 +34,7 @@ export const isWolf = (role: Role | null | undefined) =>
 /** One-line instruction for NIGHT_ACTION_REQUIRED (design W6). */
 export const NIGHT_PROMPT: Partial<Record<Role, string>> = {
   WEREWOLF: 'Chọn người để tấn công',
-  CURSED_WOLF: 'Chọn người để tấn công (hoặc nguyền)',
+  CURSED_WOLF: 'Chọn người để tấn công',
   SEER: 'Chọn người để soi',
   BODYGUARD: 'Chọn người để bảo vệ',
   SILENCER: 'Chọn người để câm lặng ngày mai',

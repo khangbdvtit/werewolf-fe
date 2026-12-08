@@ -43,6 +43,8 @@ export type ActionRequired = {
     cannotProtect?: string | null
     cannotSilence?: string | null
     bittenId?: string | null
+    /** CURSED_WOLF step only: the one-time curse is still unused. */
+    curseAvailable?: boolean
     potions?: { heal: boolean; poison: boolean }
   }
 }

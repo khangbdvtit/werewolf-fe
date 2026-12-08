@@ -229,6 +229,32 @@ describe('GamePage', () => {
     expect(screen.queryByLabelText('Tin nhắn chat sói')).not.toBeInTheDocument()
   })
 
+  it('cursed wolf curses only at its own CURSED_WOLF step', async () => {
+    const user = userEvent.setup()
+    await renderGame({ role: 'CURSED_WOLF' }, { phase: 'NIGHT' })
+    emit('PHASE_CHANGED', { phase: 'NIGHT', day: 1, endsAt: 'x', step: 'WEREWOLF' })
+    emit('NIGHT_ACTION_REQUIRED', { role: 'CURSED_WOLF', candidates: ['b', 'c'], endsAt: 'x' })
+    expect(screen.getByText('Chọn người để tấn công')).toBeInTheDocument()
+    expect(screen.queryByRole('switch')).not.toBeInTheDocument()
+    emit('PHASE_CHANGED', { phase: 'NIGHT', day: 1, endsAt: 'x', step: 'CURSED_WOLF' })
+    emit('NIGHT_ACTION_REQUIRED', {
+      role: 'CURSED_WOLF',
+      candidates: [],
+      endsAt: 'x',
+      constraints: { curseAvailable: true },
+    })
+    await user.click(screen.getByRole('switch', { name: /Nguyền mục tiêu/ }))
+    expect(sendAction).toHaveBeenCalledWith({ type: 'CURSE', enabled: true })
+  })
+
+  it('shows who is awake for the minion and cursed wolf steps', async () => {
+    await renderGame({ role: 'VILLAGER' }, { phase: 'NIGHT' })
+    emit('PHASE_CHANGED', { phase: 'NIGHT', day: 1, endsAt: 'x', step: 'MINION' })
+    expect(screen.getByText('Đang thức: Kẻ phản bội…')).toBeInTheDocument()
+    emit('PHASE_CHANGED', { phase: 'NIGHT', day: 1, endsAt: 'x', step: 'CURSED_WOLF' })
+    expect(screen.getByText('Đang thức: Sói nguyền…')).toBeInTheDocument()
+  })
+
   it('witch saves the bitten player and poisons someone', async () => {
     const user = userEvent.setup()
     await renderGame({ role: 'WITCH' }, { phase: 'NIGHT_WITCH' })

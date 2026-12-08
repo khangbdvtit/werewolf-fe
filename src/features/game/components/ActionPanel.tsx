@@ -60,6 +60,25 @@ export function ActionPanel({
             : ` Đồng đội Sói: ${me.teammates.map(nameOf).join(', ')}.`)}
       </p>
     )
+  } else if (
+    phase === 'NIGHT' &&
+    g.step === 'CURSED_WOLF' &&
+    action?.role === 'CURSED_WOLF' &&
+    action.constraints?.curseAvailable
+  ) {
+    // Own night step: the curse is a switch, there is no target to pick.
+    body = (
+      <div className="flex items-center gap-3">
+        <Switch
+          id="curse"
+          checked={g.curse}
+          onCheckedChange={(on) => {
+            if (send({ type: 'CURSE', enabled: on })) useGameStore.getState().setCurse(on)
+          }}
+        />
+        <Label htmlFor="curse">Nguyền mục tiêu đêm nay thay vì giết (một lần mỗi ván)</Label>
+      </div>
+    )
   } else if ((phase === 'NIGHT' || phase === 'HUNTER_SHOT') && action && action.role !== 'WITCH') {
     body = (
       <div className="flex flex-col gap-2">
@@ -74,18 +93,6 @@ export function ActionPanel({
               .map((t) => `${nameOf(t.wolfId)} → ${t.targetId ? nameOf(t.targetId) : 'chưa chọn'}`)
               .join(' · ')}
           </p>
-        )}
-        {me.role === 'CURSED_WOLF' && (
-          <div className="flex items-center gap-3">
-            <Switch
-              id="curse"
-              checked={g.curse}
-              onCheckedChange={(on) => {
-                if (send({ type: 'CURSE', enabled: on })) useGameStore.getState().setCurse(on)
-              }}
-            />
-            <Label htmlFor="curse">Nguyền thay vì giết (một lần mỗi ván)</Label>
-          </div>
         )}
         <div>
           <Button
