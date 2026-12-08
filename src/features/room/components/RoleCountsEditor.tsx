@@ -147,7 +147,7 @@ export function RoleCountsEditor({
                   <div
                     className={cn(
                       'flex min-w-0 flex-1 items-center gap-3 min-[480px]:w-full min-[480px]:flex-col min-[480px]:items-start min-[480px]:gap-2',
-                      compact && 'w-full flex-none flex-col items-start gap-2',
+                      compact && 'w-full flex-none items-start gap-2',
                     )}
                   >
                     <RoleBadge role={role} on={n > 0} />

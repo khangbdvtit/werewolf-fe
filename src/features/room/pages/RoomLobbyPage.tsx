@@ -173,16 +173,7 @@ function Lobby({ code, session }: { code: string; session: Session }) {
           {compact ? (
             <div className="flex shrink-0 items-center gap-2">
               <CopyButton text={room.code} label={room.code} />
-              <LobbyMenu
-                timers={timersSummary}
-                onEditTimers={
-                  isHost
-                    ? () => {
-                        setEditing(true)
-                      }
-                    : undefined
-                }
-              >
+              <LobbyMenu timers={timersSummary}>
                 <CopyButton text={room.inviteUrl} label="Sao chép link" />
                 {isHost && <LockRoomButton code={code} locked={room.locked} />}
                 {!isHost && room.locked && (
@@ -191,6 +182,18 @@ function Lobby({ code, session }: { code: string; session: Session }) {
                   </span>
                 )}
                 <RulesButton />
+                {isHost && (
+                  <Button
+                    type="button"
+                    variant="outline"
+                    className="h-11"
+                    onClick={() => {
+                      setEditing(true)
+                    }}
+                  >
+                    <Settings2 aria-hidden /> Thời gian
+                  </Button>
+                )}
                 <LeaveRoomButton
                   onLeave={() => {
                     leave.mutate()
@@ -277,7 +280,7 @@ function Lobby({ code, session }: { code: string; session: Session }) {
                   <div
                     role="radiogroup"
                     aria-labelledby="dealing-label"
-                    className="flex rounded-md border border-border p-0.5"
+                    className="flex rounded-lg border border-border p-0.5"
                   >
                     {DEALING.map((d) => (
                       <Button

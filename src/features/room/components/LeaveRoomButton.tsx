@@ -31,7 +31,7 @@ export function LeaveRoomButton({
           variant="outline"
           className="h-11 border-wolf/50 bg-transparent text-wolf hover:bg-wolf-surface hover:text-wolf"
         >
-          Rời phòng
+          <DoorOpen aria-hidden /> Rời phòng
         </Button>
       </DialogTrigger>
       <DialogContent className="flex flex-col gap-4 rounded-card sm:h-[320px] sm:max-w-[480px]">

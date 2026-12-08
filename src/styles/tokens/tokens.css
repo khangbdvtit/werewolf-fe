@@ -94,7 +94,7 @@
 
   /* radius */
   --radius: 0.75rem; /* shadcn reads this */
-  --card-radius: 0.75rem; /* role card, 12px */
+  --card-radius: 0.875rem; /* role card, 14px */
   --tile-radius: 0.875rem; /* video tile */
 
   /* motion */

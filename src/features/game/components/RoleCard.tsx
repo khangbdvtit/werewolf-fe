@@ -13,7 +13,7 @@ export type RoleCardSide = 'sealed' | 'front' | 'back'
 const emphasize = (text: string) =>
   text.split('**').map((part, i) =>
     i % 2 ? (
-      <b key={i} className="font-semibold text-[var(--rc-gold)]">
+      <b key={i} className="font-semibold text-(--rc-gold)">
         {part}
       </b>
     ) : (
@@ -33,7 +33,7 @@ function Name({ label }: { label: string }) {
     <>
       <h3
         className={cn(
-          'mt-3 text-center font-display leading-tight font-bold text-[var(--rc-gold)] uppercase',
+          'mt-3 text-center font-display leading-tight font-bold text-(--rc-gold) uppercase',
           label.length > 10 ? 'text-[19px] tracking-[0.08em]' : 'text-[26px] tracking-[0.16em]',
         )}
       >
@@ -42,7 +42,7 @@ function Name({ label }: { label: string }) {
       {/* Divider with a gold diamond in the middle. */}
       <div
         aria-hidden
-        className="relative my-2 h-[9px] w-[70%] bg-[linear-gradient(90deg,transparent,var(--rc-frame)_40%,transparent)] bg-[length:100%_1px] bg-center bg-no-repeat after:absolute after:top-1/2 after:left-1/2 after:size-1.5 after:-translate-1/2 after:rotate-45 after:bg-[var(--rc-gold)] after:content-['']"
+        className="relative my-2 h-2.25 w-[70%] bg-[linear-gradient(90deg,transparent,var(--rc-frame)_40%,transparent)] bg-size-[100%_1px] bg-center bg-no-repeat after:absolute after:top-1/2 after:left-1/2 after:size-1.5 after:-translate-1/2 after:rotate-45 after:bg-(--rc-gold) after:content-['']"
       />
     </>
   )
@@ -50,8 +50,8 @@ function Name({ label }: { label: string }) {
 
 function Section({ icon, title, children }: { icon: ReactNode; title: string; children: string }) {
   return (
-    <div className="mt-2 w-full rounded-lg border border-[var(--rc-section-border)] bg-[var(--rc-section-bg)] px-[11px] py-[9px]">
-      <h4 className="mb-1 flex items-center gap-1.5 text-[10.5px] tracking-[0.1em] text-[var(--rc-gold)] uppercase [&_svg]:size-[13px]">
+    <div className="mt-2 w-full rounded-lg border border-(--rc-section-border) bg-(--rc-section-bg) px-3 py-2">
+      <h4 className="text-(--rc-gold)] mb-1 flex items-center gap-1.5 text-[10.5px] tracking-widest uppercase [&_svg]:size-3.25">
         {icon}
         {title}
       </h4>
@@ -65,12 +65,12 @@ function Art({ role }: { role: Role }) {
   return (
     <div
       aria-hidden
-      className="relative w-full flex-[0_0_62%] overflow-hidden rounded-lg border border-[var(--rc-frame)] bg-[radial-gradient(75%_75%_at_50%_38%,var(--rc-bg-2),var(--rc-bg))]"
+      className="relative w-full flex-[0_0_62%] overflow-hidden rounded-lg border border-(--rc-frame) bg-[radial-gradient(75%_75%_at_50%_38%,var(--rc-bg-2),var(--rc-bg))]"
     >
-      <div className="absolute top-[8%] left-1/2 aspect-square w-[80%] -translate-x-1/2 rounded-full bg-[var(--rc-gold)] shadow-[0_0_48px_color-mix(in_oklab,var(--rc-gold)_45%,transparent)]" />
+      <div className="absolute top-[8%] left-1/2 aspect-square w-[80%] -translate-x-1/2 rounded-full bg-(--rc-gold) shadow-[0_0_48px_color-mix(in_oklab,var(--rc-gold)_45%,transparent)]" />
       <RoleIcon
         role={role}
-        className="absolute top-[20%] left-1/2 block aspect-square w-[52%] -translate-x-1/2 text-[var(--rc-bg)]"
+        className="absolute top-[20%] left-1/2 block aspect-square w-[52%] -translate-x-1/2 text-(--rc-bg)"
       />
     </div>
   )
@@ -116,7 +116,7 @@ export function RoleCard({
           : `Thẻ ${label}, ${back ? 'mặt sau' : 'mặt trước'}. Nhấn để lật`
       }
       className={cn(
-        '@container relative grid aspect-[5/7] w-full max-w-80 cursor-pointer rounded-card text-left perspective-[1200px] focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-[var(--rc-gold)]',
+        '@container relative grid aspect-5/7 w-full max-w-80 cursor-pointer rounded-card text-left perspective-distant focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-(--rc-gold)',
         className,
       )}
     >
